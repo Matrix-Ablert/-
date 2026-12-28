@@ -1,0 +1,365 @@
+\documentclass[zihao=5, a4paper]{ctexart}
+
+% ==================== 页面与宏包配置 ====================
+\usepackage[a4paper, top=1.95cm, bottom=1.85cm, left=1.95cm, right=1.95cm, headheight=14pt]{geometry}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{booktabs, array, multirow}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{xcolor}
+
+% 颜色定义（纯黑白灰打印友好）
+\definecolor{warnbg}{gray}{0.86}
+\definecolor{bannerbg}{gray}{0.84}
+
+% 页眉页脚（中山大学期末试卷标准无水印样式）
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[C]{\small\kaishu 【中山大学本科生期末考试试卷】}
+\fancyfoot[C]{\small 第 \thepage\ 页\quad 共 \pageref{LastPage}\ 页}
+
+% 列表与段落间距微调（紧凑清晰版）
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlist[enumerate,1]{label=\arabic*., leftmargin=1.8em, itemsep=5pt, topsep=3pt, parsep=2pt}
+\setlist[enumerate,2]{label=(\arabic*), leftmargin=2.0em, itemsep=2pt, topsep=2pt}
+
+% 选择题四选项排版命令
+\newcommand{\fourchoices}[4]{%
+  \par\nopagebreak\vspace{2pt}%
+  \begin{tabular}{@{}p{0.47\linewidth}p{0.47\linewidth}@{}}
+    A.\ #1 & B.\ #2 \\[2pt]
+    C.\ #3 & D.\ #4
+  \end{tabular}\par%
+}
+\newcommand{\onecolchoices}[4]{%
+  \par\nopagebreak\vspace{2pt}%
+  \begin{tabular}{@{}p{0.97\linewidth}@{}}
+    A.\ #1 \\[1.5pt]
+    B.\ #2 \\[1.5pt]
+    C.\ #3 \\[1.5pt]
+    D.\ #4
+  \end{tabular}\par%
+}
+
+\begin{document}
+
+% ==================== 中山大学标准试卷头 ====================
+\begin{center}
+  {\fontsize{20pt}{26pt}\selectfont\bfseries 中山大学本科生期末考试}\\[6pt]
+  {\large\bfseries 考试科目：《算法设计与分析》（2023 学年完善打印版）}
+\end{center}
+
+\vspace{4pt}
+\noindent
+\begin{minipage}[t]{0.42\textwidth}
+  \renewcommand{\arraystretch}{1.55}
+  \begin{tabular}{@{}l@{}}
+    考试方式：\textbf{闭卷} \\
+    考试时长：\textbf{120 分钟} \\
+    卷面总分：\textbf{100 分}
+  \end{tabular}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.55\textwidth}
+  \renewcommand{\arraystretch}{1.55}
+  \begin{tabular}{@{}r@{\;}p{5.8cm}@{}}
+    姓\hspace{2em}名： & \hrulefill \\
+    学\hspace{2em}号： & \hrulefill \\
+    年级专业： & \hrulefill \\
+    班\hspace{2em}别： & \hrulefill
+  \end{tabular}
+\end{minipage}
+
+\vspace{6pt}
+\noindent
+\begin{tikzpicture}
+  \node[fill=warnbg, rounded corners=2pt, inner xsep=8pt, inner ysep=4pt, font=\bfseries\small] (w) at (0,0) {警\quad 示};
+  \node[anchor=west, font=\small\kaishu] at ([xshift=6pt]w.east)
+    {《中山大学授予学士学位工作细则》第八条：“考试作弊者，不授予学士学位。”};
+\end{tikzpicture}
+
+\vspace{4pt}
+\noindent
+\begin{tikzpicture}
+  \draw[line width=0.7pt] (0,0) -- (\linewidth,0);
+  \node[fill=bannerbg, inner xsep=14pt, inner ysep=3.5pt, font=\footnotesize\bfseries] at (0.5\linewidth, 0)
+    {以下为试题区域，共 4 道大题，满分 100 分，考生请在答题纸上作答};
+\end{tikzpicture}
+
+\vspace{6pt}
+
+% ==================== 一、单项选择题 ====================
+\textbf{\large 一、单项选择题（本大题共 5 小题，每小题 4 分，共 20 分）}
+
+\begin{enumerate}
+  \item 设函数 $f(n) = 3n^2 \log_2 n + 5n^2 + 8n(\log_2 n)^2 + 10$，则下列关于 $f(n)$ 渐近界的表述中，\textbf{正确}的是（\qquad）。
+  \fourchoices
+    {$f(n) = O(n^2)$}
+    {$f(n) = \Theta(n^2 \log n)$}
+    {$f(n) = \omega(n^2 \log n)$}
+    {$f(n) = \Omega(n^3)$}
+
+  \item 回溯算法（Backtracking）在问题的隐式状态空间树中搜索可行解或最优解时，所基于的基本搜索方法是（\qquad）。
+  \onecolchoices
+    {深度优先搜索（DFS）并结合约束函数或限界函数进行剪枝}
+    {广度优先搜索（BFS）并按层一次性扩展所有活结点}
+    {自底向上填表记录所有重叠子问题最优值的动态规划方法}
+    {每一步仅作唯一局部最优选择且永不回退的贪心搜索方法}
+
+  \item 采用动态规划（Dynamic Programming）算法高效求解多阶段最优化问题时，问题必须具备的核心性质是（\qquad）。
+  \onecolchoices
+    {最优子结构性质与子问题相互独立性质}
+    {贪心选择性质与多米诺（Domino）性质}
+    {最优子结构性质、重叠子问题性质与无后效性}
+    {贪心选择性质与重叠子问题性质}
+
+  \item 采用贪心法（Greedy Approach）求解最优化问题并保证能求得全局最优解，问题通常需要同时满足的两个基本条件是（\qquad）。
+  \fourchoices
+    {多米诺性质与无后效性}
+    {重叠子问题性质与子问题空间有界}
+    {子问题相互独立与线性松弛可行性}
+    {贪心选择性质与最优子结构性质}
+
+  \item 关于求解单源最短路径的 Dijkstra 算法，下列关于其适用条件与边权要求的叙述中，\textbf{正确}的是（\qquad）。
+  \onecolchoices
+    {只能处理有向无环图（DAG），但允许图中存在负权边}
+    {可处理带权有向图或无向图，只要图中不存在源点可达的负权回路即可包含负权边}
+    {可处理带权有向图或无向图，但要求图中所有边的权值均为非负实数（即 $w(e) \ge 0$）}
+    {只能处理所有边权均相等（如边权均为 $1$）的连通无向图}
+\end{enumerate}
+
+\newpage
+
+% ==================== 二、计算题 ====================
+\textbf{\large 二、计算题（本大题共 2 小题，每小题 10 分，共 20 分）}
+
+\begin{enumerate}
+  \item \textbf{（10 分）求解递推方程（要求求出精确闭合表达式，不能只求渐近复杂度）}
+
+  设输入规模满足 $n = 3^k$（$k$ 为非负整数），已知递推方程：
+  \[
+    T(n) = \begin{cases}
+      4T(n/3) + n^2 - 7n + 5, & n > 1, \\[2pt]
+      1, & n = 1.
+    \end{cases}
+  \]
+  \begin{enumerate}
+    \item 试用换元迭代法（或递归树求和法）求解 $T(n)$ 关于 $n$ 的\textbf{精确表达式}（幂次项可保留 $n^{\log_3 4}$ 形式）；
+    \item 根据所得结果或利用主定理（Master Theorem）指出 $T(n)$ 的渐近紧确界 $\Theta(\cdot)$（若用主定理需验证对应条件）。
+  \end{enumerate}
+
+  \item \textbf{（10 分）对偶线性规划与互补松弛性}
+
+  考虑如下两个原始线性规划问题 $(P_1)$ 与 $(P_2)$：
+  \[
+    (P_1)\;\;
+    \begin{aligned}
+      \max \quad & z_1 = x_1 + x_2 \\
+      \text{s.t.} \quad & x_1 \le 5 \\
+      & x_2 \le 3 \\
+      & x_1 + 3x_2 \le 11 \\
+      & x_1, x_2 \ge 0
+    \end{aligned}
+    \hspace{2.4cm}
+    (P_2)\;\;
+    \begin{aligned}
+      \min \quad & z_2 = x_1 - x_2 \\
+      \text{s.t.} \quad & 2x_1 + 3x_2 \le 14 \\
+      & -x_1 + x_2 \le 3 \\
+      & x_1 \le 4 \\
+      & x_1, x_2 \ge 0
+    \end{aligned}
+  \]
+  试对 $(P_1)$（5 分）和 $(P_2)$（5 分）分别完成以下计算：
+  \begin{enumerate}
+    \item 写出其对偶线性规划 $(D_1)$ 和 $(D_2)$；
+    \item 用图解法（或极点检验法）求出原始规划的一个最优解，并\textbf{根据互补松弛性定理}求出对偶规划的最优解；
+    \item 分别计算原始规划与对偶规划在各自最优解处的目标函数值，验证它们确实都是最优解。
+  \end{enumerate}
+\end{enumerate}
+
+\vspace{6pt}
+
+% ==================== 三、算法理解题 ====================
+\textbf{\large 三、算法理解题（本大题共 2 小题，每小题 10 分，共 20 分）}
+
+\begin{enumerate}
+  \item \textbf{（10 分）动态规划求解有向多段图源点到终点的最短路径}
+
+  给定如图 1 所示的有向加权多段图 $G = (V, E, W)$，其中每条边方向均自左向右，边旁数字表示边权（路径长度）。现要求采用\textbf{动态规划算法}计算从源点 $S$ 到终点 $T$ 的最短路径。
+
+  \begin{center}
+  \begin{tikzpicture}[
+    xscale=1.08, yscale=0.68,
+    stnode/.style={rectangle, draw=black, thick, fill=gray!18, minimum size=6.2mm, inner sep=1pt, font=\small\bfseries},
+    midnode/.style={circle, draw=black, thick, fill=white, minimum size=6.4mm, inner sep=0.5pt, font=\small},
+    edge/.style={->, >=Stealth, semithick, draw=black!85},
+    wlbl/.style={fill=white, inner sep=1pt, font=\footnotesize}
+  ]
+    % 源点与终点
+    \node[stnode] (S) at (0, 0) {$S$};
+    \node[stnode] (T) at (10.4, 0) {$T$};
+
+    % A 层
+    \node[midnode] (A1) at (2.5,  2.25) {$A_1$};
+    \node[midnode] (A2) at (2.5,  0.75) {$A_2$};
+    \node[midnode] (A3) at (2.5, -0.75) {$A_3$};
+    \node[midnode] (A4) at (2.5, -2.25) {$A_4$};
+
+    % B 层
+    \node[midnode] (B1) at (5.2,  3.0) {$B_1$};
+    \node[midnode] (B2) at (5.2,  1.5) {$B_2$};
+    \node[midnode] (B3) at (5.2,  0.0) {$B_3$};
+    \node[midnode] (B4) at (5.2, -1.5) {$B_4$};
+    \node[midnode] (B5) at (5.2, -3.0) {$B_5$};
+
+    % C 层
+    \node[midnode] (C1) at (7.9,  2.25) {$C_1$};
+    \node[midnode] (C2) at (7.9,  0.75) {$C_2$};
+    \node[midnode] (C3) at (7.9, -0.75) {$C_3$};
+    \node[midnode] (C4) at (7.9, -2.25) {$C_4$};
+
+    % S -> A
+    \draw[edge] (S) -- node[wlbl, pos=0.55] {4} (A1);
+    \draw[edge] (S) -- node[wlbl, pos=0.58] {5} (A2);
+    \draw[edge] (S) -- node[wlbl, pos=0.58] {4} (A3);
+    \draw[edge] (S) -- node[wlbl, pos=0.55] {3} (A4);
+
+    % A -> B
+    \draw[edge] (A1) -- node[wlbl] {3} (B1);
+    \draw[edge] (A1) -- node[wlbl] {4} (B2);
+    \draw[edge] (A2) -- node[wlbl] {3} (B2);
+    \draw[edge] (A2) -- node[wlbl] {2} (B3);
+    \draw[edge] (A3) -- node[wlbl] {3} (B3);
+    \draw[edge] (A3) -- node[wlbl] {1} (B4);
+    \draw[edge] (A4) -- node[wlbl] {2} (B4);
+    \draw[edge] (A4) -- node[wlbl] {5} (B5);
+
+    % B -> C
+    \draw[edge] (B1) -- node[wlbl] {9} (C1);
+    \draw[edge] (B2) -- node[wlbl] {3} (C1);
+    \draw[edge] (B2) -- node[wlbl] {6} (C2);
+    \draw[edge] (B3) -- node[wlbl] {4} (C2);
+    \draw[edge] (B3) -- node[wlbl] {2} (C3);
+    \draw[edge] (B4) -- node[wlbl] {1} (C3);
+    \draw[edge] (B4) -- node[wlbl] {4} (C4);
+    \draw[edge] (B5) -- node[wlbl] {3} (C4);
+
+    % C -> T
+    \draw[edge] (C1) -- node[wlbl, pos=0.45] {2} (T);
+    \draw[edge] (C2) -- node[wlbl, pos=0.42] {3} (T);
+    \draw[edge] (C3) -- node[wlbl, pos=0.42] {7} (T);
+    \draw[edge] (C4) -- node[wlbl, pos=0.45] {1} (T);
+  \end{tikzpicture}\\[2pt]
+  {\small 图 1\quad 有向多段加权网络 $G$}
+  \end{center}
+
+  \begin{enumerate}
+    \item 说明该最短路径问题是否满足\textbf{最优性原理（优化原则）}，并用反证法简述理由；
+    \item 划分阶段，定义状态优化函数 $F(v)$ 表示从结点 $v$ 到终点 $T$ 的最短路径长度，写出\textbf{逆向动态规划递推方程}及边界初值；
+    \item 按阶段自后向前依次计算图 1 中各结点的 $F(v)$ 值与最优后继决策，给出从 $S$ 到 $T$ 的最短路径长度及所有最短路径；
+    \item 分析该动态规划算法在一般多段有向无环图 $G=(V,E)$ 上的时间复杂度，并说明其相比蛮力路径枚举法的优势。
+  \end{enumerate}
+
+  \item \textbf{（10 分）Prim 算法求解最小生成树}
+
+  给定如图 2 所示的带权连通无向图 $G = (V, E, W)$，其中 $V = \{1, 2, 3, 4, 5, 6\}$，边旁数字为边权。
+
+  \begin{center}
+  \begin{tikzpicture}[
+    scale=0.88,
+    vnode/.style={circle, draw=black, thick, fill=white, minimum size=6.6mm, inner sep=1pt, font=\small\bfseries},
+    uedge/.style={thick, draw=black!85},
+    wlbl/.style={fill=white, inner sep=1.2pt, font=\footnotesize}
+  ]
+    \node[vnode] (v3) at (0, 0) {3};
+    \node[vnode] (v1) at (0, 2.15) {1};
+    \node[vnode] (v2) at (-2.35, 0.45) {2};
+    \node[vnode] (v4) at ( 2.35, 0.45) {4};
+    \node[vnode] (v5) at (-1.45, -1.85) {5};
+    \node[vnode] (v6) at ( 1.45, -1.85) {6};
+
+    \draw[uedge] (v1) -- node[wlbl, above left=0pt] {6} (v2);
+    \draw[uedge] (v1) -- node[wlbl, right=1pt] {1} (v3);
+    \draw[uedge] (v1) -- node[wlbl, above right=0pt] {5} (v4);
+    \draw[uedge] (v2) -- node[wlbl, above=1pt] {5} (v3);
+    \draw[uedge] (v3) -- node[wlbl, above=1pt] {5} (v4);
+    \draw[uedge] (v2) -- node[wlbl, left=1pt] {3} (v5);
+    \draw[uedge] (v3) -- node[wlbl, above left=-1pt] {6} (v5);
+    \draw[uedge] (v3) -- node[wlbl, above right=-1pt] {4} (v6);
+    \draw[uedge] (v4) -- node[wlbl, right=1pt] {2} (v6);
+    \draw[uedge] (v5) -- node[wlbl, below=1pt] {6} (v6);
+  \end{tikzpicture}\\[2pt]
+  {\small 图 2\quad 带权无向连通图 $G$}
+  \end{center}
+
+  \begin{enumerate}
+    \item 简述 Prim 算法求解最小生成树的设计思想与贪心选择准则；
+    \item 以顶点 $1$ 作为初始顶点（即初始 $S = \{1\}$）执行 Prim 算法，按步骤列出每一步选入的树边 $e$（及边权）、新加入的顶点 $j$ 以及集合 $S$ 的变化，画出最终所得最小生成树 $T$ 并计算总权值 $W(T)$；
+    \item 简述如何利用生成树“加入非树边形成唯一回路”的性质证明 Prim 算法的正确性，并给出朴素实现与二叉堆优先队列优化下的时间复杂度（设 $\lvert V \rvert = n, \lvert E \rvert = m$）。
+  \end{enumerate}
+\end{enumerate}
+
+\vspace{2pt}
+
+% ==================== 四、算法设计题 ====================
+\textbf{\large 四、算法设计题（本大题共 3 小题，第 1、2 题各 13 分，第 3 题 14 分，共 40 分）}
+
+\begin{enumerate}
+  \item \textbf{（13 分）移掉 $k$ 位数字问题（贪心法）}
+
+  给定一个以字符串表示的 $n$ 位非负整数 $\mathit{num}$（除 \texttt{"0"} 本身外不含前导零）和一个非负整数 $k$（$0 \le k \le n$），要求从 $\mathit{num}$ 中移除恰好 $k$ 位数字（保持其余数字的相对顺序不变），使得剩下的数字构成的新非负整数最小。最终输出的字符串不应包含前导零（若移除后所有位均被删空或全为零，则输出 \texttt{"0"}）。
+
+  例如：当 $\mathit{num} = \text{\texttt{"1432219"}},\; k = 3$ 时，移除 \texttt{4, 3, 2} 得到最小数 \texttt{"1219"}；当 $\mathit{num} = \text{\texttt{"10200"}},\; k = 1$ 时，移除首位的 \texttt{1} 并消去前导零得到 \texttt{"200"}。
+
+  试采用\textbf{贪心法}求解该问题：
+  \begin{enumerate}
+    \item 说明算法的贪心选择策略，以及遍历结束后若仍未删满 $k$ 位数字或出现前导零时的边界处理规则；（4 分）
+    \item 证明该贪心选择策略的正确性（可结合交换论证与数学归纳法）；（4 分）
+    \item 写出算法的伪代码描述，并分析最坏情况下的时间复杂度与空间复杂度。（5 分）
+  \end{enumerate}
+
+  \item \textbf{（13 分）亚二次时间求最长单调递增子序列（动态规划）}
+
+  设 $A = \langle x_1, x_2, \dots, x_n \rangle$ 是由 $n$ 个整数构成的序列。若下标序列满足 $1 \le i_1 < i_2 < \dots < i_l \le n$ 且元素严格递增 $x_{i_1} < x_{i_2} < \dots < x_{i_l}$，则称 $\langle x_{i_1}, x_{i_2}, \dots, x_{i_l} \rangle$ 为 $A$ 的一个长度为 $l$ 的\textbf{单调递增子序列}。
+
+  试基于\textbf{动态规划}思想，设计一个\textbf{最坏情况时间复杂度为 $o(n^2)$}（注意为小 $o$ 记号，即渐近阶严格低于 $n^2$）的算法，求出 $A$ 的一个最长单调递增子序列（要求输出具体的子序列本身，而不仅是长度）：
+  \begin{enumerate}
+    \item 说明常规动态规划为何不满足 $o(n^2)$ 复杂度要求；定义状态/辅助数组 $d[l]$（长度为 $l$ 的递增子序列的最小末尾元素）及用于还原解的标记数组，阐述其单调性与结合二分检索的状态更新原理；（5 分）
+    \item 给出算法的完整伪代码（包含构造并输出一个最长单调递增子序列的回溯追踪过程）；（5 分）
+    \item 分析算法在最坏情况下的时间复杂度（验证其属于 $o(n^2)$）与空间复杂度。（3 分）
+  \end{enumerate}
+
+  \item \textbf{（14 分）四季度生产与库存计划：最小费用流与运输问题}
+
+  某制造企业与用户签订了为期一年（共 4 个季度）的机器供货合同，规定在每个季度末按期交付机器。表 1 列出了该企业每个季度的最大生产能力、合同规定的交货量以及生产每台机器的单位成本。当季生产且当季交付的机器不产生库存费；若当季生产的机器未在当季交付，则每台剩余机器保存在仓库中每跨过一个季度需支付库存保管费 $0.1$ 万元（假定第 1 季度初无初始库存，且不允许缺货或延后交货）。试制订各季度的生产方案，使得全年总成本（生产成本与库存费之和）最低。
+
+  \begin{center}
+  \begin{minipage}{0.88\linewidth}
+  \centering
+  {\small 表 1\quad 企业各季度的生产能力、交货量与单位生产成本}\\[3pt]
+  \begin{tabular}{cccc}
+    \toprule
+    季度 & 生产能力 / 台 & 交货量 / 台 & 生产成本 /（万元/台） \\
+    \midrule
+    1 & 25 & 15 & 12.0 \\
+    2 & 35 & 20 & 11.0 \\
+    3 & 30 & 25 & 11.5 \\
+    4 & 20 & 20 & 12.5 \\
+    \bottomrule
+  \end{tabular}
+  \end{minipage}
+  \end{center}
+
+  \begin{enumerate}
+    \item \textbf{建立最小费用网络流模型}：构造容量-费用网络 $N = \langle V, E, c, w, s, t \rangle$，画出网络图并明确说明顶点集、每条有向边的容量 $c(e)$ 与单位费用 $w(e)$，以及目标流量 $v_0$；（6 分）
+    \item \textbf{建立运输问题模型并求解}：将该问题转化为产销平衡的运输问题（写出单位成本矩阵，妥善处理总产能大于总交货量的产销不平衡约束以及“后季生产不能供应前季交货”的约束），并利用表上作业法（位势算法）求出最优调运表、各季度最优生产台数以及最低全年总成本。（8 分）
+  \end{enumerate}
+\end{enumerate}
+
+\end{document}

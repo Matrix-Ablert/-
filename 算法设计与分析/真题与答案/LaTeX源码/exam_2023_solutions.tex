@@ -1,0 +1,751 @@
+\documentclass[zihao=5, a4paper]{ctexart}
+
+% ==================== 页面与宏包配置 ====================
+\usepackage[a4paper, top=2.1cm, bottom=2.0cm, left=2.0cm, right=2.0cm, headheight=15pt]{geometry}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{booktabs, array, multirow}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable, skins}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{xcolor}
+
+% 颜色体系（彩色电子阅读美观、黑白打印高对比）
+\definecolor{sysugreen}{RGB}{0, 88, 38}
+\definecolor{boxbg}{gray}{0.96}
+\definecolor{codebg}{gray}{0.97}
+\definecolor{optred}{RGB}{190, 25, 25}
+
+% 页眉页脚
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\kaishu 中山大学《算法设计与分析》2023 年期末考试}
+\fancyhead[R]{\small\kaishu 参考答案、考点溯源与评分解析}
+\fancyfoot[C]{\small 第 \thepage\ 页\quad 共 \pageref{LastPage}\ 页}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist[enumerate,1]{leftmargin=1.8em, itemsep=3pt, topsep=2pt}
+\setlist[itemize,1]{leftmargin=1.6em, itemsep=2pt, topsep=2pt}
+
+% 考点溯源框与伪代码框
+\newtcolorbox{sourcebox}{
+  enhanced, breakable,
+  colback=boxbg, colframe=black!55,
+  boxrule=0.5pt, leftrule=3pt, arc=1.5pt,
+  left=7pt, right=7pt, top=4pt, bottom=4pt,
+  fontupper=\small
+}
+
+\newtcolorbox{pseudobox}[1]{
+  enhanced, breakable,
+  colback=codebg, colframe=black!65,
+  boxrule=0.5pt, arc=2pt,
+  title={\small\bfseries #1},
+  colbacktitle=black!78, coltitle=white,
+  left=8pt, right=8pt, top=5pt, bottom=5pt,
+  fontupper=\small
+}
+
+\newcommand{\pts}[1]{\textbf{\textcolor{sysugreen}{[#1]}}}
+
+\begin{document}
+
+% ==================== 标题与速查总表 ====================
+\begin{center}
+  {\fontsize{18pt}{24pt}\selectfont\bfseries 中山大学《算法设计与分析》（2023 学年）}\\[4pt]
+  {\large\bfseries 期末考试参考答案、课件溯源与评分标准}
+\end{center}
+
+\vspace{4pt}
+\begin{sourcebox}
+\textbf{说明}：本解析严格依据中山大学《算法设计与分析》授课课件（戴智明老师 PPT，第 1--7 章）及配套教材《算法设计与分析（第 2 版）》（屈婉玲、刘田、张立昂、王捍贫编著，清华大学出版社）编写。所有伪代码遵循课程约定（赋值号 $\leftarrow$、数组下标从 $1$ 开始、控制结构 \texttt{if...then...else} / \texttt{for...do} / \texttt{while...do}）。
+\end{sourcebox}
+
+\textbf{\large 全卷答案与核心结论速查表}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.28}
+\small
+\begin{tabular}{p{2.3cm}p{5.8cm}p{7.4cm}}
+  \toprule
+  \textbf{题号（分值）} & \textbf{核心答案 / 最终结论} & \textbf{课件与教材精确出处} \\
+  \midrule
+  一、1--5（20 分） & \textbf{1.\ B\quad 2.\ A\quad 3.\ C\quad 4.\ D\quad 5.\ C} & 第 1、3、4、5 章基础性质与最短路小结 \\
+  二、1（10 分） & $T(n) = \frac{9}{5}n^2 + 21n - \frac{302}{15}n^{\log_3 4} - \frac{5}{3} = \Theta(n^2)$ & 第 1 章 PPT P.138--142（换元迭代）、P.163--168（主定理） \\
+  二、2（10 分） & $(P_1)$: $x^*=(5,2)^T, y^*=(\frac{2}{3},0,\frac{1}{3})^T$, 值 $7$；\newline $(P_2)$: $x^*=(1,4)^T$（或 $(0,3)^T$）, $y^*=(0,1,0)^T$, 值 $-3$ & 第 6 章 PPT P.67--74（对偶与互补松弛定理 6.8）；\newline \textbf{教材第 6 章习题 6.15 \& 习题 6.4(1)(2)} \\
+  三、1（10 分） & 最短距离 $F(S)=10$，共 $2$ 条最优路径：\newline $S\to A_3\to B_4\to C_4\to T$ 与 $S\to A_4\to B_4\to C_4\to T$ & 第 3 章 PPT \textbf{首个完整实例} P.14--20（多段图逆向 DP）；教材 3.1.1 节 \\
+  三、2（10 分） & 依次选边 $\{1,3\},\{3,6\},\{6,4\},\{3,2\},\{2,5\}$，\newline 最小生成树总权值 $W(T) = 15$ & 第 4 章 PPT P.69--81（Prim 算法、割回路替换归纳证明）；教材 4.4.2 节 \\
+  四、1（13 分） & 单调不降栈删逆序峰值 + 末尾截断 + 去前导零；时间 $\Theta(n)$，空间 $O(n)$ & 第 4 章贪心交换论证 + LeetCode 402（经典删数问题） \\
+  四、2（13 分） & 维护长度为 $l$ 的最小尾元素 $d[l]$ + 二分检索 + 前驱回溯；时间 $O(n\log n) = o(n^2)$ & 第 3 章动态规划 + 第 1 章二分检索；\newline \textbf{教材第 3 章习题 3.2 进阶} \\
+  四、3（14 分） & 四个季度最优产量分别为 \textbf{15, 35, 30, 0 台}，\newline 全年最低总成本为 \textbf{913.5 万元} & 第 7 章 PPT P.110--174（最小费用流、产销不平衡运输问题位势法）；\textbf{教材习题 7.21（表 7.8）} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{4pt}
+
+% ==================== 一、单项选择题解析 ====================
+\section*{一、单项选择题（每小题 4 分，共 20 分）}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item \textbf{答案：B}\quad \textit{（溯源：第 1 章 PPT P.85 定义 1.1、P.99 定理 1.1 极限判定法、P.111 对数换底性质）}
+
+  \textbf{解析}：在 $f(n) = 3n^2\log_2 n + 5n^2 + 8n(\log_2 n)^2 + 10$ 中，最高阶主项为 $3n^2\log_2 n$（因对任意 $\varepsilon > 0$ 有 $\log^b n = o(n^\varepsilon)$，且对数底数常数换底满足 $\log_2 n = \Theta(\log n)$）。由定理 1.1（极限判定法）：
+  \[
+    \lim_{n\to\infty} \frac{f(n)}{n^2\log_2 n} = \lim_{n\to\infty}\left(3 + \frac{5}{\log_2 n} + \frac{8\log_2 n}{n} + \frac{10}{n^2\log_2 n}\right) = 3 > 0 \implies f(n) = \Theta(n^2\log n).
+  \]
+  故 B 正确。A 错在 $f(n)/n^2 \to +\infty$（实为 $\omega(n^2)$，不满足 $O(n^2)$）；C 错在比值极限为常数 $3$ 而非 $+\infty$；D 错在 $f(n)/n^3 \to 0$（实为 $o(n^3)$，不满足 $\Omega(n^3)$）。
+
+  \item \textbf{答案：A}\quad \textit{（溯源：第 5 章 PPT P.10 搜索算法谱系、P.12--14 回溯框架与剪枝）}
+
+  \textbf{解析}：课件明确给出：\textbf{回溯算法 $=$ 深度优先搜索（DFS）$+$ 剪枝策略}（利用约束函数剪去非法子树、利用限界函数剪去非最优子树，要求性质满足多米诺性质）；而选项 B（BFS / 优先队列 $+$ 剪枝）对应的是\textbf{分支限界法（Branch-and-Bound）}。
+
+  \item \textbf{答案：C}\quad \textit{（溯源：第 3 章 PPT P.4 无后效性、P.5--8 最优性原理、P.11 两个适用条件）}
+
+  \textbf{解析}：动态规划适用的问题需满足：（1）\textbf{最优子结构性质}（最优策略的子策略必最优，反例如最长简单路径、模 10 最小路径）；（2）\textbf{重叠子问题性质}（消除重复递归计算）；（3）\textbf{无后效性}（给定当前阶段状态后，后续过程不受此前历史决策路径影响）。A 中“子问题相互独立”是分治策略的特征；B、D 中的“贪心选择性质”是贪心法的要求，“多米诺性质”是回溯法剪枝的前提。
+
+  \item \textbf{答案：D}\quad \textit{（溯源：第 4 章 PPT P.4--6 贪心法性质及与动态规划对比表）}
+
+  \textbf{解析}：贪心法能够求得全局最优解依赖两大性质：\textbf{贪心选择性质}（整体最优解可通过一系列局部最优选择自顶向下达到）与\textbf{最优子结构性质}（每次贪心选择后留下的唯一子问题的最优解与该选择组合成原问题最优解）。贪心法每步只走单一路径，不需要重叠子问题性质。
+
+  \item \textbf{答案：C}\quad \textit{（溯源：第 4 章 PPT P.99--111 Dijkstra 归纳证明、P.116--123 负权边失效反例、P.289 小结表）}
+
+  \textbf{解析}：Dijkstra 算法的归纳正确性证明关键依赖于“路径离开已确定集 $S$ 后在 $V-S$ 中继续行进的距离 $d(y,v) \ge 0$”，因此必须要求\textbf{所有边权非负（$w(e) \ge 0$）}，图本身可以是有向图或无向图（也可含正权环）。一旦出现负权边，即使没有负权回路（如课件 P.123 反例 $s\to i(3), s\to j(1), i\to j(-3), j\to k(1)$），已并入 $S$ 的顶点距离也无法被正确重松弛，此时应改用 Bellman-Ford 或 SPFA 算法（选项 B）。
+\end{enumerate}
+
+% ==================== 二、计算题解析 ====================
+\section*{二、计算题（每小题 10 分，共 20 分）}
+
+\subsection*{1. 精确求解递推方程（10 分）}
+
+\begin{sourcebox}
+\textbf{考点溯源}：第 1 章课件 \texttt{P.138--142}（换元迭代法）、\texttt{P.122}（等比级数求和）、\texttt{P.111}（对数换底恒等式 $a^{\log_b n} = n^{\log_b a}$）、\texttt{P.163--168}（主定理定理 1.6 情况 3 与正则条件）。注：原回忆版试卷中印作 $4(n/3)$，系漏写函数符号 $T$ 的笔误。
+\end{sourcebox}
+
+\textbf{解}：
+
+\textbf{（1）换元迭代法求精确闭合表达式} \pts{7 分}
+
+设 $n = 3^k$（即 $k = \log_3 n$，其中 $k \ge 0$ 为整数），代入原递推方程并逐步向下迭代展开：
+\begin{align*}
+  T(3^k) &= 4T(3^{k-1}) + 9^k - 7\cdot 3^k + 5 \\
+         &= 4\bigl[4T(3^{k-2}) + 9^{k-1} - 7\cdot 3^{k-1} + 5\bigr] + 9^k - 7\cdot 3^k + 5 \\
+         &= 4^2 T(3^{k-2}) + \bigl(9^k + 4\cdot 9^{k-1}\bigr) - 7\bigl(3^k + 4\cdot 3^{k-1}\bigr) + 5(1 + 4) \\
+         &\;\;\vdots \\
+         &= 4^k T(1) + \sum_{j=0}^{k-1} 4^j \cdot 9^{k-j} - 7\sum_{j=0}^{k-1} 4^j \cdot 3^{k-j} + 5\sum_{j=0}^{k-1} 4^j. \quad \pts{+3 分}
+\end{align*}
+分别计算三组有限等比级数的精确和：
+\begin{itemize}
+  \item 第一项和式：$S_1 = 9^k \sum_{j=0}^{k-1} \left(\frac{4}{9}\right)^j = 9^k \cdot \frac{1 - (4/9)^k}{1 - 4/9} = \frac{9}{5}\bigl(9^k - 4^k\bigr)$；
+  \item 第二项和式：$S_2 = -7\cdot 3^k \sum_{j=0}^{k-1} \left(\frac{4}{3}\right)^j = -7\cdot 3^k \cdot \frac{(4/3)^k - 1}{4/3 - 1} = -21\bigl(4^k - 3^k\bigr) = 21\cdot 3^k - 21\cdot 4^k$；
+  \item 第三项和式：$S_3 = 5\sum_{j=0}^{k-1} 4^j = 5\cdot \frac{4^k - 1}{4 - 1} = \frac{5}{3}\cdot 4^k - \frac{5}{3}$。\quad \pts{+2 分}
+\end{itemize}
+将 $S_1, S_2, S_3$ 合并并按同类幂次整理（设一般初值为 $T(1)$）：
+\[
+  T(3^k) = \frac{9}{5}\cdot 9^k + 21\cdot 3^k + \left(T(1) - \frac{9}{5} - 21 + \frac{5}{3}\right) 4^k - \frac{5}{3}
+         = \frac{9}{5}\cdot 9^k + 21\cdot 3^k + \left(T(1) - \frac{317}{15}\right) 4^k - \frac{5}{3}.
+\]
+利用 $3^k = n,\; 9^k = n^2$ 以及对数恒等式 $4^k = 4^{\log_3 n} = n^{\log_3 4}$，并代入初值 $T(1) = 1$（此时 $1 - \frac{317}{15} = -\frac{302}{15}$），即得 $T(n)$ 的精确表达式：
+\[
+  T(n) = \frac{9}{5}n^2 + 21n - \frac{302}{15}n^{\log_3 4} - \frac{5}{3}. \quad \pts{+2 分}
+\]
+\textit{（校核：当 $n=1$ 时，$\frac{9}{5} + 21 - \frac{302}{15} - \frac{5}{3} = \frac{27 + 315 - 302 - 25}{15} = 1 = T(1)$；当 $n=3$ 时，$\frac{81}{5} + 63 - \frac{1208}{15} - \frac{5}{3} = -3$，而直接由递推式算得 $4(1) + 9 - 21 + 5 = -3$，完全吻合！）}
+
+\medskip
+\textbf{（2）渐近紧确界判定与主定理验证} \pts{3 分}
+
+由于 $\log_3 4 \approx 1.2619 < 2$，在精确解中最高阶项为 $\frac{9}{5}n^2$，故直接有 $T(n) = \Theta(n^2)$。
+
+若用\textbf{主定理（定理 1.6）}验证：此处 $a = 4,\; b = 3,\; f(n) = n^2 - 7n + 5 = \Theta(n^2)$，临界幂为 $n^{\log_b a} = n^{\log_3 4}$。
+\begin{itemize}
+  \item 取常数 $\varepsilon = 2 - \log_3 4 > 0.73 > 0$，则 $f(n) = \Omega\!\left(n^{\log_3 4 + \varepsilon}\right)$；
+  \item \textbf{验证情况 3 正则性条件}：计算 $a f(n/b) = 4\left(\frac{n^2}{9} - \frac{7n}{3} + 5\right) = \frac{4}{9}n^2 - \frac{28}{3}n + 20$。取常数 $c = \frac{1}{2} < 1$，由于 $\frac{1}{2}f(n) - 4f(n/3) = \frac{1}{18}n^2 + \frac{35}{6}n - \frac{35}{2} \ge 0$ 对一切 $n \ge 3$ 均成立，即对充分大的 $n$ 有 $4f(n/3) \le \frac{1}{2}f(n)$。
+\end{itemize}
+满足主定理\textbf{情况 3}，故 $T(n) = \Theta(f(n)) = \Theta(n^2)$。\quad \pts{+3 分}
+
+\bigskip
+\subsection*{2. 对偶线性规划与互补松弛性（10 分）}
+
+\begin{sourcebox}
+\textbf{考点溯源}：教材《算法设计与分析（第 2 版）》第 6 章 \textbf{习题 6.15}（第 169 页）及所引用的 \textbf{习题 6.4(1)(2)}（第 166 页）；对应第 6 章课件 \texttt{P.67--69}（对偶规划定义与对照表）、\texttt{P.70}（定理 6.6 最优性充分条件）、\texttt{P.73--74}（定理 6.8 互补松弛性定理）。
+\end{sourcebox}
+
+\textbf{复习回顾（定理 6.8 互补松弛性定理）}：设原始对称规划 $(P): \max\{c^T x \mid Ax \le b,\, x \ge 0\}$ 与对偶规划 $(D): \min\{b^T y \mid A^T y \ge c,\, y \ge 0\}$ 的可行解分别为 $x$ 和 $y$，则 $x, y$ 均为最优解当且仅当：
+\[
+  \Bigl(b_i - \sum_{j=1}^n a_{ij}x_j\Bigr) y_i = 0 \;\;(1 \le i \le m), \qquad
+  x_j \Bigl(\sum_{i=1}^m a_{ij}y_i - c_j\Bigr) = 0 \;\;(1 \le j \le n).
+\]
+
+\subsubsection*{第一部分：线性规划 $(P_1)$ 的求解（5 分）}
+
+\textbf{(1) 写出对偶规划 $(D_1)$} \pts{1.5 分}：$(P_1)$ 已是标准对称最大化形式，设三个不等式约束对应的对偶变量依次为 $y_1, y_2, y_3 \ge 0$，直接写出对偶规划：
+\[
+  (D_1)\;\;
+  \begin{aligned}
+    \min \quad & w_1 = 5y_1 + 3y_2 + 11y_3 \\
+    \text{s.t.} \quad & y_1 + y_3 \ge 1 \\
+    & y_2 + 3y_3 \ge 1 \\
+    & y_1, y_2, y_3 \ge 0
+  \end{aligned}
+\]
+
+\textbf{(2) 求原始最优解并利用互补松弛性求对偶最优解} \pts{2.5 分}：
+\begin{itemize}
+  \item 在平面直角坐标系中画出 $(P_1)$ 的可行域凸多边形，其全部 5 个极点分别为 $(0,0),\; (5,0),\; (5,2),\; (2,3),\; (0,3)$，对应目标函数值 $z_1 = x_1 + x_2$ 依次为 $0,\; 5,\; \mathbf{7},\; 5,\; 3$。故 $(P_1)$ 的唯一最优解为 $x^* = (5, 2)^T$。
+  \item 代入互补松弛条件求 $(D_1)$ 的最优解 $y^* = (y_1^*, y_2^*, y_3^*)^T$：
+    \begin{enumerate}[label=\textcircled{\small\arabic*}]
+      \item 检查原始约束松弛量：第 1 式 $5 - 5 = 0$（紧），第 2 式 $3 - 2 = 1 > 0$（\textbf{严格松弛}），第 3 式 $11 - (5 + 3\times 2) = 0$（紧）。由 $(3 - x_2^*)y_2^* = 0$ 立即推出 $y_2^* = 0$；
+      \item 检查原始变量非零性：因 $x_1^* = 5 > 0$ 且 $x_2^* = 2 > 0$，对偶规划的两个约束必须同时取等号：
+      \[
+        \begin{cases}
+          y_1^* + y_3^* = 1, \\
+          y_2^* + 3y_3^* = 1.
+        \end{cases}
+      \]
+      将 $y_2^* = 0$ 代入第 2 式得 $y_3^* = \frac{1}{3}$，再代入第 1 式得 $y_1^* = 1 - \frac{1}{3} = \frac{2}{3}$。
+    \end{enumerate}
+  验证 $y^* = \left(\frac{2}{3},\, 0,\, \frac{1}{3}\right)^T \ge 0$ 满足 $(D_1)$ 的全部约束，故 $y^*$ 为 $(D_1)$ 的最优解。
+\end{itemize}
+
+\textbf{(3) 目标函数值验证} \pts{1 分}：
+\[
+  z_1^* = 5 + 2 = 7, \qquad w_1^* = 5\times\frac{2}{3} + 3\times 0 + 11\times\frac{1}{3} = \frac{10 + 11}{3} = 7.
+\]
+因 $x^*, y^*$ 分别为 $(P_1), (D_1)$ 的可行解且 $z_1^* = w_1^* = 7$，由最优性准则（定理 6.6）确认二者均为最优解。
+
+\medskip
+\subsubsection*{第二部分：线性规划 $(P_2)$ 的求解（5 分）}
+
+\textbf{(1) 写出对偶规划 $(D_2)$} \pts{1.5 分}：将 $(P_2)$ 的目标改写为等价形式 $\max z_2' = -x_1 + x_2$（注意原目标值 $z_2 = -z_2'$），约束已是 $Ax \le b,\; x \ge 0$；或直接将各约束两边乘 $-1$ 化为 $\ge$ 后取最小化问题的对偶。采用非负对偶变量 $y_1, y_2, y_3 \ge 0$（即将 $(P_2)$ 两边约束乘 $-1$ 为 $-2x_1 - 3x_2 \ge -14,\; x_1 - x_2 \ge -3,\; -x_1 \ge -4$，对 $\min c^T x \text{ s.t. } \tilde{A}x \ge \tilde{b}, x\ge 0$ 取对偶 $\max \tilde{b}^T y \text{ s.t. } \tilde{A}^T y \le c, y\ge 0$），得 $(P_2)$ 的对偶规划为：
+\[
+  (D_2)\;\;
+  \begin{aligned}
+    \max \quad & w_2 = -14y_1 - 3y_2 - 4y_3 \\
+    \text{s.t.} \quad & -2y_1 + y_2 - y_3 \le 1 \\
+    & -3y_1 - y_2 \le -1 \quad (\text{即 } 3y_1 + y_2 \ge 1) \\
+    & y_1, y_2, y_3 \ge 0
+  \end{aligned}
+\]
+\textit{（注：若设非正对偶变量 $u_1, u_2, u_3 \le 0$，写成 $\max\; 14u_1 + 3u_2 + 4u_3 \;\text{s.t.}\; 2u_1 - u_2 + u_3 \le 1,\; 3u_1 + u_2 \le -1,\; u \le 0$，令 $u = -y$ 完全等价，同样给满分。）}
+
+\textbf{(2) 求原始最优解并利用互补松弛性求对偶最优解} \pts{2.5 分}：
+\begin{itemize}
+  \item 求 $(P_2)$ 最优解：注意第 2 条约束为 $-x_1 + x_2 \le 3 \iff x_1 - x_2 \ge -3$，即目标函数天然有下界 $z_2 \ge -3$！在可行域中考察直线 $-x_1 + x_2 = 3$：它与边界 $x_1 = 0$ 交于极点 $A(0, 3)$，与 $2x_1 + 3x_2 = 14$ 交于极点 $B(1, 4)$（两者均满足 $x_1 \le 4,\; x_1,x_2 \ge 0$）。故线段 $AB$ 上所有点 $\{(t, t+3)^T \mid 0 \le t \le 1\}$ 均为 $(P_2)$ 的最优解，最小目标值为 $-3$。
+  \item 任取其中一个最优极点代入互补松弛条件（此处同时展示两个极点，任选其一即可）：
+    \begin{itemize}
+      \item \textbf{若取 $x^* = (0, 3)^T$}：第 1 式 $2(0)+3(3)=9 < 14 \Rightarrow y_1^* = 0$；第 3 式 $0 < 4 \Rightarrow y_3^* = 0$；又因 $x_2^* = 3 > 0$，对偶第 2 式必须取等号 $-3y_1^* - y_2^* = -1 \Rightarrow y_2^* = 1$。检验对偶第 1 式：$-2(0)+1-0 = 1 \le 1$ 成立！
+      \item \textbf{若取 $x^* = (1, 4)^T$}：第 3 式 $1 < 4 \Rightarrow y_3^* = 0$；因 $x_1^* = 1 > 0,\; x_2^* = 4 > 0$，对偶两条约束均须取等号：$-2y_1^* + y_2^* = 1$ 且 $-3y_1^* - y_2^* = -1$，两式相加得 $-5y_1^* = 0 \Rightarrow y_1^* = 0,\; y_2^* = 1$。
+    \end{itemize}
+  无论选取哪个原始最优解，均唯一解得 $(D_2)$ 的最优解为 $y^* = (0, 1, 0)^T$。
+\end{itemize}
+
+\textbf{(3) 目标函数值验证} \pts{1 分}：
+\[
+  z_2^* = 1 - 4 = -3 \;\;(\text{或 } 0 - 3 = -3), \qquad
+  w_2^* = -14\times 0 - 3\times 1 - 4\times 0 = -3.
+\]
+两者均为可行解且目标函数值相等（$z_2^* = w_2^* = -3$），由弱/强对偶定理验证二者确为最优解。
+
+% ==================== 三、算法理解题解析 ====================
+\section*{三、算法理解题（每小题 10 分，共 20 分）}
+
+\subsection*{1. 动态规划求解有向多段图源点到终点的最短路径（10 分）}
+
+\begin{sourcebox}
+\textbf{考点溯源}：第 3 章课件\textbf{第一个完整算法实例} \texttt{P.14--20}（多段图最短路径问题与逆向递推，另可对比 \texttt{P.6} 例 1 最优性原理证明与 \texttt{P.21} 模 10 最短路径反例）；教材 3.1.1 节。注：本题将课件 \texttt{P.15} 的左端与右端收敛为单源点 $S$ 与单终点 $T$，中间三层 $A, B, C$ 的拓扑及各顶点 $F(v)$ 数值与课件 \texttt{P.17} 完全一致。
+\end{sourcebox}
+
+\textbf{解}：
+
+\textbf{（1）满足最优性原理（优化原则）的证明} \pts{2 分}
+
+该问题\textbf{满足} Bellman 最优性原理。
+\textbf{反证法}：设 $p: S \leadsto u \leadsto T$ 是从 $S$ 到 $T$ 的一条最短路径，若其后半段子路径 $p_{uT}: u \leadsto T$ 不是从 $u$ 到 $T$ 的最短路径，则存在另一条从 $u$ 到 $T$ 的路径 $p'_{uT}$ 使得 $W(p'_{uT}) < W(p_{uT})$。由于图是有向分段的（无后效性，不会产生环路冲突），将前半段 $p_{Su}: S \leadsto u$ 与 $p'_{uT}$ 拼接可得一条新的 $S \to T$ 合法路径 $p'$，其总长度 $W(p') = W(p_{Su}) + W(p'_{uT}) < W(p_{Su}) + W(p_{uT}) = W(p)$，与 $p$ 是最短路径矛盾！
+
+\medskip
+\textbf{（2）阶段划分、状态定义与逆向递推方程} \pts{3 分}
+
+按边所跨越的层将求解过程自右向左划分为 $4$ 个阶段（阶段 1：$C\to T$；阶段 2：$B\to C$；阶段 3：$A\to B$；阶段 4：$S\to A$）。定义状态优化函数 $F(v)$ 为从结点 $v$ 到终点 $T$ 的最短路径长度，边界初值为 $F(T) = 0$。逆向动态规划递推方程（后边界 $T$ 固定，前边界逐阶段前移）为：
+\[
+  \begin{cases}
+    F(T) = 0, & \text{（边界初值）} \\[3pt]
+    F(C_l) = w(C_l, T) + F(T) = w(C_l, T), & l = 1, 2, 3, 4 \quad \text{（阶段 1）} \\[3pt]
+    F(B_k) = \min\limits_{(B_k, C_l)\in E} \bigl\{\, w(B_k, C_l) + F(C_l) \,\bigr\}, & k = 1, 2, 3, 4, 5 \quad \text{（阶段 2）} \\[3pt]
+    F(A_j) = \min\limits_{(A_j, B_k)\in E} \bigl\{\, w(A_j, B_k) + F(B_k) \,\bigr\}, & j = 1, 2, 3, 4 \quad \text{（阶段 3）} \\[3pt]
+    F(S) = \min\limits_{1 \le j \le 4} \bigl\{\, w(S, A_j) + F(A_j) \,\bigr\}. & \text{（阶段 4）}
+  \end{cases}
+\]
+同时用标记函数 $\mathit{next}[v]$ 记录取得最小值时的最优后继结点。
+
+\medskip
+\textbf{（3）分阶段逆向填表计算与最优路径追踪} \pts{3 分}
+
+\begin{itemize}
+  \item \textbf{阶段 1（$C$ 层）}：
+    $F(C_1) = 2$（$\to T$），$F(C_2) = 3$（$\to T$），$F(C_3) = 7$（$\to T$），$F(C_4) = 1$（$\to T$）。
+  \item \textbf{阶段 2（$B$ 层）}：
+    \begin{itemize}
+      \item $F(B_1) = 9 + F(C_1) = 9 + 2 = 11$，$\mathit{next}[B_1] = C_1$；
+      \item $F(B_2) = \min\{3 + F(C_1),\; 6 + F(C_2)\} = \min\{5,\; 9\} = 5$，$\mathit{next}[B_2] = C_1$；
+      \item $F(B_3) = \min\{4 + F(C_2),\; 2 + F(C_3)\} = \min\{7,\; 9\} = 7$，$\mathit{next}[B_3] = C_2$；
+      \item $F(B_4) = \min\{1 + F(C_3),\; 4 + F(C_4)\} = \min\{8,\; 5\} = 5$，$\mathit{next}[B_4] = C_4$；
+      \item $F(B_5) = 3 + F(C_4) = 3 + 1 = 4$，$\mathit{next}[B_5] = C_4$。
+    \end{itemize}
+  \item \textbf{阶段 3（$A$ 层）}：
+    \begin{itemize}
+      \item $F(A_1) = \min\{3 + 11,\; 4 + 5\} = 9$，$\mathit{next}[A_1] = B_2$；
+      \item $F(A_2) = \min\{3 + 5,\; 2 + 7\} = 8$，$\mathit{next}[A_2] = B_2$；
+      \item $F(A_3) = \min\{3 + 7,\; 1 + 5\} = 6$，$\mathit{next}[A_3] = B_4$；
+      \item $F(A_4) = \min\{2 + 5,\; 5 + 4\} = 7$，$\mathit{next}[A_4] = B_4$。
+    \end{itemize}
+  \item \textbf{阶段 4（源点 $S$）}：
+    \[
+      F(S) = \min\bigl\{\, 4 + 9,\;\; 5 + 8,\;\; 4 + 6,\;\; 3 + 7 \,\bigr\} = \min\{13,\; 13,\; \mathbf{10},\; \mathbf{10}\} = \mathbf{10}, \quad \mathit{next}[S] \in \{A_3, A_4\}.
+    \]
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[
+  xscale=1.08, yscale=0.66,
+  stnode/.style={rectangle, draw=black, thick, fill=gray!18, minimum size=6.0mm, inner sep=1pt, font=\small\bfseries},
+  midnode/.style={circle, draw=black, thick, fill=white, minimum size=6.2mm, inner sep=0.5pt, font=\small},
+  edge/.style={->, >=Stealth, semithick, draw=black!55},
+  optedge/.style={->, >=Stealth, ultra thick, draw=optred},
+  wlbl/.style={fill=white, inner sep=0.8pt, font=\scriptsize},
+  flbl/.style={text=optred, font=\scriptsize\bfseries}
+]
+  \node[stnode, label={[flbl]above:{$F=10$}}] (S) at (0, 0) {$S$};
+  \node[stnode, label={[flbl]above:{$F=0$}}] (T) at (10.4, 0) {$T$};
+
+  \node[midnode, label={[flbl]above:{$9\,(B_2)$}}] (A1) at (2.5,  2.3) {$A_1$};
+  \node[midnode, label={[flbl]above:{$8\,(B_2)$}}] (A2) at (2.5,  0.75) {$A_2$};
+  \node[midnode, label={[flbl]above:{$6\,(B_4)$}}] (A3) at (2.5, -0.75) {$A_3$};
+  \node[midnode, label={[flbl]below:{$7\,(B_4)$}}] (A4) at (2.5, -2.3) {$A_4$};
+
+  \node[midnode, label={[flbl]above:{$11\,(C_1)$}}] (B1) at (5.2,  3.1) {$B_1$};
+  \node[midnode, label={[flbl]above:{$5\,(C_1)$}}]  (B2) at (5.2,  1.55) {$B_2$};
+  \node[midnode, label={[flbl]above:{$7\,(C_2)$}}]  (B3) at (5.2,  0.0) {$B_3$};
+  \node[midnode, label={[flbl]above:{$5\,(C_4)$}}]  (B4) at (5.2, -1.55) {$B_4$};
+  \node[midnode, label={[flbl]below:{$4\,(C_4)$}}]  (B5) at (5.2, -3.1) {$B_5$};
+
+  \node[midnode, label={[flbl]above:{$2\,(T)$}}] (C1) at (7.9,  2.3) {$C_1$};
+  \node[midnode, label={[flbl]above:{$3\,(T)$}}] (C2) at (7.9,  0.75) {$C_2$};
+  \node[midnode, label={[flbl]above:{$7\,(T)$}}] (C3) at (7.9, -0.75) {$C_3$};
+  \node[midnode, label={[flbl]below:{$1\,(T)$}}] (C4) at (7.9, -2.3) {$C_4$};
+
+  \draw[edge] (S) -- node[wlbl, pos=0.55] {4} (A1);
+  \draw[edge] (S) -- node[wlbl, pos=0.58] {5} (A2);
+  \draw[optedge] (S) -- node[wlbl, pos=0.58] {4} (A3);
+  \draw[optedge] (S) -- node[wlbl, pos=0.55] {3} (A4);
+
+  \draw[edge] (A1) -- node[wlbl] {3} (B1);
+  \draw[edge] (A1) -- node[wlbl] {4} (B2);
+  \draw[edge] (A2) -- node[wlbl] {3} (B2);
+  \draw[edge] (A2) -- node[wlbl] {2} (B3);
+  \draw[edge] (A3) -- node[wlbl] {3} (B3);
+  \draw[optedge] (A3) -- node[wlbl] {1} (B4);
+  \draw[optedge] (A4) -- node[wlbl] {2} (B4);
+  \draw[edge] (A4) -- node[wlbl] {5} (B5);
+
+  \draw[edge] (B1) -- node[wlbl] {9} (C1);
+  \draw[edge] (B2) -- node[wlbl] {3} (C1);
+  \draw[edge] (B2) -- node[wlbl] {6} (C2);
+  \draw[edge] (B3) -- node[wlbl] {4} (C2);
+  \draw[edge] (B3) -- node[wlbl] {2} (C3);
+  \draw[edge] (B4) -- node[wlbl] {1} (C3);
+  \draw[optedge] (B4) -- node[wlbl] {4} (C4);
+  \draw[edge] (B5) -- node[wlbl] {3} (C4);
+
+  \draw[edge] (C1) -- node[wlbl, pos=0.45] {2} (T);
+  \draw[edge] (C2) -- node[wlbl, pos=0.42] {3} (T);
+  \draw[edge] (C3) -- node[wlbl, pos=0.42] {7} (T);
+  \draw[optedge] (C4) -- node[wlbl, pos=0.45] {1} (T);
+\end{tikzpicture}\\[2pt]
+{\small 图 3-1\quad 逆向动态规划各结点 $F(v)$（括号内为 $\mathit{next}[v]$）与两条最短路径（粗线）}
+\end{center}
+
+顺着标记追踪，从 $S$ 到 $T$ 的\textbf{最短路径长度为 $10$}，共有 \textbf{2 条最短路径}：
+\[
+  P_1:\; S \xrightarrow{4} A_3 \xrightarrow{1} B_4 \xrightarrow{4} C_4 \xrightarrow{1} T \quad (4+1+4+1=10), \qquad
+  P_2:\; S \xrightarrow{3} A_4 \xrightarrow{2} B_4 \xrightarrow{4} C_4 \xrightarrow{1} T \quad (3+2+4+1=10).
+\]
+
+\textbf{（4）时间复杂度与优势分析} \pts{2 分}
+
+动态规划自后向前依次扫描每个顶点，每条有向边 $(u, v) \in E$ 仅在计算 $F(u)$ 时被考察 $1$ 次，故总时间复杂度为 $\Theta(\lvert V \rvert + \lvert E \rvert)$（线性时间），空间复杂度为 $\Theta(\lvert V \rvert)$。而蛮力枚举法需要遍历从 $S$ 到 $T$ 的所有可能路径，若图有 $k$ 段且每点平均出度为 $d \ge 2$，路径总数达 $\Omega(d^k)$（指数级）；动态规划通过\textbf{记录并复用重叠子问题（如 $F(B_4), F(C_4)$）的最优值}将指数级开销降为了线性时间。
+
+\bigskip
+\subsection*{2. Prim 算法求解最小生成树（10 分）}
+
+\begin{sourcebox}
+\textbf{考点溯源}：第 4 章课件 \texttt{P.69--81}（图完全对应课件 \texttt{P.70/P.76} 及教材 4.4.2 节图 4.9，归纳证明见课件 \texttt{P.77--80}，堆优化说明见 \texttt{P.81} 与 \texttt{P.112--115}）。
+\end{sourcebox}
+
+\textbf{解}：
+
+\textbf{（1）设计思想与贪心选择准则} \pts{2 分}
+
+Prim 算法按顶点逐步生长构造最小生成树：维护已并入生成树的顶点子集 $S$（初始 $S = \{1\}$）和已选树边集 $T = \emptyset$。每一步采用如下\textbf{贪心选择准则}：在所有一个端点属于 $S$、另一个端点属于 $V - S$ 的横跨割边中，选择\textbf{权值最小}的一条边 $e = \{u, j\}$（$u \in S,\; j \in V-S$），将 $e$ 并入 $T$、将 $j$ 并入 $S$（天然不会与 $T$ 中已有边构成回路），重复 $n - 1$ 步直到 $S = V$。
+
+\medskip
+\textbf{（2）逐步执行过程表与最小生成树图示} \pts{5 分}
+
+记候选最短横跨边距离 $\mathit{lowcost}[v] = \min_{u \in S} w(u, v)$（对 $v \in V - S$），从顶点 $1$ 出发的 5 步执行过程如下表所示：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{cccccc}
+  \toprule
+  \textbf{步数} & \textbf{选入最小割边 $e$（权值）} & \textbf{新入顶点 $j$} & \textbf{更新后集合 $S$} & \textbf{$V-S$ 中各点候选最小边（权）} \\
+  \midrule
+  初始 & — & — & $\{1\}$ & $2:\{1,2\}(6),\; \mathbf{3:\{1,3\}(1)},\; 4:\{1,4\}(5),\; 5:\infty,\; 6:\infty$ \\
+  1 & $\{1, 3\}$（$1$） & $3$ & $\{1, 3\}$ & $2:\{3,2\}(5),\; 4:\{1,4\}(5),\; 5:\{3,5\}(6),\; \mathbf{6:\{3,6\}(4)}$ \\
+  2 & $\{3, 6\}$（$4$） & $6$ & $\{1, 3, 6\}$ & $2:\{3,2\}(5),\; \mathbf{4:\{6,4\}(2)},\; 5:\{3,5\}(6)$ \\
+  3 & $\{6, 4\}$（$2$） & $4$ & $\{1, 3, 6, 4\}$ & $\mathbf{2:\{3,2\}(5)},\; 5:\{3,5\}(6)$ \\
+  4 & $\{3, 2\}$（$5$） & $2$ & $\{1, 3, 6, 4, 2\}$ & $\mathbf{5:\{2,5\}(3)}$ \\
+  5 & $\{2, 5\}$（$3$） & $5$ & $\{1, 3, 6, 4, 2, 5\}$ & $V - S = \emptyset$（算法终止） \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[
+  scale=0.82,
+  vnode/.style={circle, draw=black, thick, fill=white, minimum size=6.2mm, inner sep=1pt, font=\small\bfseries},
+  mstedge/.style={ultra thick, draw=optred},
+  bgdedge/.style={dashed, draw=black!30},
+  wlbl/.style={fill=white, inner sep=1pt, font=\footnotesize\bfseries, text=optred}
+]
+  \node[vnode] (v3) at (0, 0) {3};
+  \node[vnode] (v1) at (0, 2.05) {1};
+  \node[vnode] (v2) at (-2.25, 0.42) {2};
+  \node[vnode] (v4) at ( 2.25, 0.42) {4};
+  \node[vnode] (v5) at (-1.4, -1.75) {5};
+  \node[vnode] (v6) at ( 1.4, -1.75) {6};
+
+  % 非树边（虚线淡化参照）
+  \draw[bgdedge] (v1) -- (v2);
+  \draw[bgdedge] (v1) -- (v4);
+  \draw[bgdedge] (v3) -- (v4);
+  \draw[bgdedge] (v3) -- (v5);
+  \draw[bgdedge] (v5) -- (v6);
+
+  % MST 树边
+  \draw[mstedge] (v1) -- node[wlbl, right=1pt] {1} (v3);
+  \draw[mstedge] (v3) -- node[wlbl, above=1pt] {5} (v2);
+  \draw[mstedge] (v2) -- node[wlbl, left=1pt] {3} (v5);
+  \draw[mstedge] (v3) -- node[wlbl, above right=-1pt] {4} (v6);
+  \draw[mstedge] (v6) -- node[wlbl, right=1pt] {2} (v4);
+\end{tikzpicture}\\[2pt]
+{\small 图 3-2\quad Prim 算法生成的最小生成树 $T$（实粗线为树边，虚线为未选边）}
+\end{center}
+
+最终所得最小生成树边集为 $T = \bigl\{\{1,3\},\, \{3,6\},\, \{6,4\},\, \{3,2\},\, \{2,5\}\bigr\}$，总权值为：
+\[
+  W(T) = 1 + 4 + 2 + 5 + 3 = \mathbf{15}.
+\]
+
+\textbf{（3）正确性证明要点与时间复杂度} \pts{3 分}
+
+\begin{itemize}
+  \item \textbf{正确性证明（对步数 $k$ 归纳）}：命题“对任意 $1 \le k \le n-1$，存在一棵最小生成树包含算法前 $k$ 步选出的边集 $\{e_1, \dots, e_k\}$”。假设前 $k$ 步成立，存在 MST $T^*$ 包含 $\{e_1, \dots, e_k\}$（其端点集为 $S$）。设第 $k+1$ 步选出连接 $S$ 与 $V-S$ 的最小权边 $e_{k+1}$。若 $e_{k+1} \notin T^*$，将 $e_{k+1}$ 加入 $T^*$ 会\textbf{形成唯一一条回路 $C$}；因 $e_{k+1}$ 两端分属 $S$ 与 $V-S$，回路 $C$ 必含有\textbf{另一条}连接 $S$ 与 $V-S$ 的树边 $e' \in T^*$。由贪心选择规则知 $w(e_{k+1}) \le w(e')$，令 $\tilde{T} = (T^* - \{e'\}) \cup \{e_{k+1}\}$，则 $\tilde{T}$ 仍为连通无圈的生成树，且 $W(\tilde{T}) = W(T^*) + w(e_{k+1}) - w(e') \le W(T^*)$，故 $\tilde{T}$ 也是包含 $\{e_1, \dots, e_{k+1}\}$ 的最小生成树。归纳至 $k = n-1$ 得证。
+  \item \textbf{时间复杂度}：
+    \begin{itemize}
+      \item \textbf{朴素实现（邻接矩阵 $+$ 数组扫描）}：共 $n - 1$ 轮，每轮找最小 $\mathit{lowcost}$ 与松弛邻点各需 $O(n)$，总时间复杂度为 \textbf{$O(n^2)$}（适合稠密图）；
+      \item \textbf{二叉堆（最小优先队列）$+$ 邻接表优化}：$n$ 次 \texttt{ExtractMin} 耗时 $O(n\log n)$，至多 $m$ 次边松弛触发 \texttt{DecreaseKey} 耗时 $O(m\log n)$，连通图中 $m \ge n - 1$，总时间复杂度为 \textbf{$O(m\log n)$}（适合稀疏图）。
+    \end{itemize}
+\end{itemize}
+
+% ==================== 四、算法设计题解析 ====================
+\section*{四、算法设计题（第 1、2 题各 13 分，第 3 题 14 分，共 40 分）}
+
+\subsection*{1. 移掉 $k$ 位数字问题（贪心法，13 分）}
+
+\begin{sourcebox}
+\textbf{考点溯源}：原回忆版指定题目 \texttt{LeetCode 402 (Remove K Digits)}，亦为算法设计经典“删数问题”；对应第 4 章课件 \texttt{P.2--6}（贪心选择性质与最优子结构）、\texttt{P.31--40}（交换论证证明法）。
+\end{sourcebox}
+
+\textbf{解}：
+
+\textbf{（1）贪心选择策略与边界处理规则} \pts{4 分}
+
+\begin{itemize}
+  \item \textbf{核心观察}：从 $n$ 位整数中删去 $k$ 位后，任何合法方案留下的数字位数固定为 $n - k$ 位（含暂未剥离的前导零）。两个位数相同的非负整数比较大小时，\textbf{完全取决于从高到低（从左到右）第一个不同的数位}——该位数字越小，整体数值就严格越小。
+  \item \textbf{贪心选择准则}：每删去 $1$ 位数字时，应从左向右扫描，找到\textbf{第一个严格大于其紧邻右位数字的位置 $i$}（即满足 $d_1 \le d_2 \le \dots \le d_i$ 且 $d_i > d_{i+1}$ 的首个“逆序峰值” $d_i$），将 $d_i$ 删除（使原位置被更小的 $d_{i+1}$ 顶替）；重复该操作 $k$ 次。在线性实现上，只需维护一个\textbf{单调不降栈} $S$：从左到右遍历每个字符 $c$，只要剩余删除配额 $k > 0$、栈非空且 $\text{栈顶} > c$，就不断弹出栈顶并令 $k \leftarrow k - 1$，随后将 $c$ 压入栈中。
+  \item \textbf{两项边界处理}：
+    \begin{enumerate}[label=\textcircled{\small\arabic*}]
+      \item \textbf{遍历结束仍有 $k > 0$}：此时栈内序列已满足全段单调不降 $s_1 \le s_2 \le \dots \le s_m$（不存在逆序对），最高位均已尽可能小，应直接\textbf{从栈顶（即最右端低位）截去最后 $k$ 个字符}；
+      \item \textbf{前导零与空串处理}：从栈底（最高位）向右跳过所有前导字符 \texttt{'0'}；若跳过后结果为空（例如 \texttt{num = "10", k = 2} 或剩 \texttt{"00"}），则返回单个字符 \texttt{"0"}。
+    \end{enumerate}
+\end{itemize}
+
+\medskip
+\textbf{（2）贪心选择策略的正确性证明} \pts{4 分}
+
+分两步证明（先证 $k = 1$ 的贪心选择性质，再对 $k$ 做数学归纳）：
+\begin{itemize}
+  \item \textbf{引理（$k = 1$ 时的交换论证）}：设 $n$ 位数字串为 $D = d_1 d_2 \dots d_n$。
+    \begin{itemize}
+      \item 若存在逆序，设最小的满足 $d_i > d_{i+1}$ 的下标为 $i$（从而 $d_1 \le d_2 \le \dots \le d_i$ 且 $d_i > d_{i+1}$）。记删去第 $j$ 位后所得 $(n-1)$ 位数为 $N_j$。
+        \begin{enumerate}[label=(\alph*)]
+          \item 对任意 $j > i$：$N_i$ 与 $N_j$ 的前 $i - 1$ 位完全相同；在第 $i$ 位上，$N_i$ 的数字是 $d_{i+1}$，而 $N_j$ 的数字是 $d_i$。因 $d_{i+1} < d_i$，即使 $N_i$ 的后续低位全取 $9$、$N_j$ 的后续低位全取 $0$，也有 $N_j - N_i \ge (d_i - d_{i+1})\cdot 10^{n-1-i} - (10^{n-1-i} - 1) \ge 1 > 0$，故 $N_i < N_j$；
+          \item 对任意 $j < i$：因 $d_j \le d_{j+1} \le \dots \le d_i$，$N_j$ 在第 $j \sim i-1$ 位上依次是 $d_{j+1}, \dots, d_i$，与 $N_i$ 的对应位 $d_j, \dots, d_{i-1}$ 逐位比较均有 $d_{t+1} \ge d_t$，且到第 $i$ 位时 $N_j$ 的 $d_{i+1}$ 至多与 $N_i$ 的 $d_{i+1}$ 持平（仅当 $d_j = d_{j+1} = \dots = d_i$ 时删同一连串相等数字中的任意一个结果完全相同，即 $N_j = N_i$；否则在首个严格不等处即有 $N_i < N_j$）。
+        \end{enumerate}
+      \item 若全串单调不降 $d_1 \le d_2 \le \dots \le d_n$，则对任意 $j < n$，删去第 $j$ 位会使第 $j \sim n-1$ 位依次变为更大的 $d_{j+1}, \dots, d_n \ge d_j, \dots, d_{n-1}$，故删去最末位 $d_n$ 满足 $N_n \le N_j$。
+    \end{itemize}
+    综上，删去首个逆序峰值（无逆序则删末位）必得到 $k = 1$ 时的全局最小数！
+  \item \textbf{最优子结构与对 $k$ 的归纳}：设从 $D$ 中删 $k$ 位（$k \ge 2$）等价于依次删 $k$ 个位置。由于对任意两个 $(n-1)$ 位数 $A \le B$（按十进制对齐），从更小的数 $A$（每一位在最早分叉处严格更小）中再最优删去 $k - 1$ 位所能达到的最小值，不可能劣于从 $B$ 中删去 $k-1$ 位（更严谨地：在任意最优保留子序列 $d_{r_1} d_{r_2} \dots d_{r_{n-k}}$ 中，若首个逆序峰值 $d_i$ 被保留为某个 $d_{r_t}$：当 $r_t$ 之后未被选入的位置含 $i+1$ 时，用 $d_{i+1} < d_i$ 替换 $d_{r_t}$ 会使结果严格变小，矛盾！而若 $i+1$ 已被选为 $r_{t+1}$，则 $r_1, \dots, r_t$ 只能在 $\{1, \dots, i\}$ 中取至多 $i$ 个下标，此时必有某个 $j \le i$ 未被选入，而 $d_j \le \dots \le d_i$，同样违背最优或等价于删去 $d_i$）。因此必存在全局最优解删去了首个逆序峰值 $d_i$！将 $D' = D - \{d_i\}$ 作为规模 $(n-1, k-1)$ 的子问题，由归纳假设即证算法得到的解全局最优。$\square$
+\end{itemize}
+
+\medskip
+\textbf{（3）伪代码描述与复杂度分析} \pts{5 分}
+
+\begin{pseudobox}{算法 4.1\quad RemoveKDigits($\mathit{num}, n, k$)}
+\textbf{输入}：长度为 $n$ 的数字字符数组 $\mathit{num}[1..n]$，待移除位数 $k$（$0 \le k \le n$）\\
+\textbf{输出}：移除 $k$ 位数字后所得最小非负整数的字符串表示
+\begin{enumerate}[label=\arabic*., leftmargin=2.2em, itemsep=1.5pt]
+  \item \textbf{if} $k = n$ \textbf{then return} \texttt{"0"}
+  \item 新建字符栈数组 $S[1..n]$，$\mathit{top} \leftarrow 0$，$\mathit{rem} \leftarrow k$
+  \item \textbf{for} $i \leftarrow 1$ \textbf{to} $n$ \textbf{do}
+  \item \hspace{1.5em}\textbf{while} $\mathit{top} > 0$ \textbf{and} $\mathit{rem} > 0$ \textbf{and} $S[\mathit{top}] > \mathit{num}[i]$ \textbf{do}
+  \item \hspace{3.0em}$\mathit{top} \leftarrow \mathit{top} - 1$;\quad $\mathit{rem} \leftarrow \mathit{rem} - 1$ \hfill // 弹出左侧更大的逆序峰值数字
+  \item \hspace{1.5em}$\mathit{top} \leftarrow \mathit{top} + 1$;\quad $S[\mathit{top}] \leftarrow \mathit{num}[i]$
+  \item $\mathit{top} \leftarrow \mathit{top} - \mathit{rem}$ \hfill // 若仍未删满 $k$ 位，截去末尾单调不降段最后 $\mathit{rem}$ 位
+  \item $p \leftarrow 1$
+  \item \textbf{while} $p \le \mathit{top}$ \textbf{and} $S[p] = \text{\texttt{'0'}}$ \textbf{do} $p \leftarrow p + 1$ \hfill // 跳过前导零
+  \item \textbf{if} $p > \mathit{top}$ \textbf{then return} \texttt{"0"}
+  \item \textbf{else return} 子串 $S[p..\mathit{top}]$
+\end{enumerate}
+\end{pseudobox}
+
+\textbf{复杂度分析}：
+\begin{itemize}
+  \item \textbf{时间复杂度}：外层 \texttt{for} 循环执行 $n$ 次；每个字符 $\mathit{num}[i]$ 恰好入栈 $1$ 次、至多出栈 $1$ 次，故内层 \texttt{while} 循环在整个算法生命周期内累计执行不超过 $k \le n$ 次；末尾截断与跳过前导零耗时 $O(n)$。最坏情况总时间复杂度为 \textbf{$\Theta(n)$}（线性时间）。
+  \item \textbf{空间复杂度}：仅使用一个容量为 $n$ 的辅助栈数组 $S[1..n]$，空间复杂度为 \textbf{$\Theta(n)$}。
+\end{itemize}
+
+\newpage
+\subsection*{2. 亚二次时间 $o(n^2)$ 求最长单调递增子序列（动态规划，13 分）}
+
+\begin{sourcebox}
+\textbf{考点溯源}：教材第 3 章 \textbf{习题 3.2}（第 83 页）的进阶版（结合第 1 章课件 \texttt{P.85, P.99} 小 $o$ 渐近记号定义与 \texttt{P.126} 二分检索）。注意题干中要求的是 \textbf{$o(n^2)$（严格亚二次时间）}，直接写常规双重循环 $\Theta(n^2)$ 动态规划不能满足复杂度要求！
+\end{sourcebox}
+
+\textbf{解}：
+
+\textbf{（1）常规 DP 瓶颈分析、最小末尾状态定义与二分更新原理} \pts{5 分}
+
+\begin{itemize}
+  \item \textbf{常规 DP 为何不满足 $o(n^2)$}：常规状态设 $dp[i]$ 为以 $x_i$ 结尾的 LIS 长度，转移方程为 $dp[i] = 1 + \max_{1 \le j < i,\, x_j < x_i} \{0, dp[j]\}$。对每个 $i$ 需线性扫描前 $i-1$ 个元素，总比较次数为 $\sum_{i=1}^n (i-1) = \frac{n(n-1)}{2} = \Theta(n^2)$，由于 $\lim_{n\to\infty} \frac{\Theta(n^2)}{n^2} = c > 0 \ne 0$，它\textbf{不属于 $o(n^2)$}。
+  \item \textbf{状态压缩与贪心-DP 融合表示}：考察依次处理前缀 $A[1..i]$ 时的所有递增子序列。对于同样长度为 $l$ 的多个递增子序列，\textbf{末尾元素越小的子序列，后续越容易接上更多元素}（更具扩展潜力）。因此定义：
+    \begin{itemize}
+      \item $L$：当前已找到的最长单调递增子序列的长度（初始 $L = 0$）；
+      \item $d[l]$（$1 \le l \le L$）：当前所有长度为 $l$ 的单调递增子序列中，\textbf{末尾元素的最小值}；
+      \item $\mathit{pos}[l]$（$1 \le l \le L$）：当前取得 $d[l]$ 的那个元素在原序列 $A$ 中的\textbf{下标}（满足 $x_{\mathit{pos}[l]} = d[l]$）；
+      \item $\mathit{pre}[i]$（$1 \le i \le n$）：以 $x_i$ 结尾的最优递增子序列中，$x_i$ 的\textbf{前驱元素在 $A$ 中的下标}（无前驱则记为 $0$），用于最终逆向回溯构造具体子序列。
+    \end{itemize}
+  \item \textbf{严格单调性证明}：任意时刻必有 $d[1] < d[2] < \dots < d[L]$。反证：若存在 $1 \le u < v \le L$ 使 $d[u] \ge d[v]$，取末尾为 $d[v]$ 的长度为 $v$ 的严格递增子序列，其第 $u$ 个元素 $z$ 必严格小于第 $v$ 个元素 $d[v]$，即 $z < d[v] \le d[u]$，从而其前 $u$ 项构成了一个长度为 $u$ 且末尾元素 $z < d[u]$ 的递增子序列，与 $d[u]$ 的最小性矛盾！
+  \item \textbf{二分检索更新}：当扫描到新元素 $x_i$ 时，因 $d[1..L]$ 严格递增，可在 $d[1..L]$ 上用\textbf{二分检索}在 $O(\log L)$ 时间内找到满足 $d[l] < x_i$ 的最大下标 $l$（若所有元素均 $\ge x_i$ 则 $l = 0$）：
+    \begin{itemize}
+      \item 将 $x_i$ 接在长度为 $l$ 的递增子序列（末尾下标为 $\mathit{pos}[l]$）之后，得到长度为 $l + 1$ 的递增子序列，记录前驱 $\mathit{pre}[i] \leftarrow \mathit{pos}[l]$（当 $l = 0$ 时 $\mathit{pre}[i] \leftarrow 0$）；
+      \item 若 $l = L$，说明最长长度突破为 $L \leftarrow L + 1$，直接令 $d[L] \leftarrow x_i,\; \mathit{pos}[L] \leftarrow i$；
+      \item 若 $l < L$，此时必有 $d[l] < x_i \le d[l+1]$，用更优（或相等）的末尾值更新 $d[l+1] \leftarrow x_i,\; \mathit{pos}[l+1] \leftarrow i$（保持 $d$ 数组严格递增不变！）。
+    \end{itemize}
+\end{itemize}
+
+\medskip
+\textbf{（2）完整算法伪代码（含二分更新与前驱回溯输出）} \pts{5 分}
+
+\begin{pseudobox}{算法 4.2\quad FastLIS($A, n$)}
+\textbf{输入}：含 $n$ 个整数的序列 $A[1..n] = \langle x_1, x_2, \dots, x_n \rangle$（$n \ge 1$）\\
+\textbf{输出}：$A$ 的一个最长严格单调递增子序列 $R[1..L]$
+\begin{enumerate}[label=\arabic*., leftmargin=2.2em, itemsep=1.5pt]
+  \item 新建数组 $d[1..n],\; \mathit{pos}[0..n],\; \mathit{pre}[1..n]$
+  \item $L \leftarrow 0$;\quad $\mathit{pos}[0] \leftarrow 0$
+  \item \textbf{for} $i \leftarrow 1$ \textbf{to} $n$ \textbf{do}
+  \item \hspace{1.5em}// 在严格递增数组 $d[1..L]$ 中二分查找满足 $d[l] < A[i]$ 的最大下标 $l \in [0, L]$
+  \item \hspace{1.5em}$\mathit{low} \leftarrow 1$;\quad $\mathit{high} \leftarrow L$;\quad $l \leftarrow 0$
+  \item \hspace{1.5em}\textbf{while} $\mathit{low} \le \mathit{high}$ \textbf{do}
+  \item \hspace{3.0em}$\mathit{mid} \leftarrow \lfloor (\mathit{low} + \mathit{high}) / 2 \rfloor$
+  \item \hspace{3.0em}\textbf{if} $d[\mathit{mid}] < A[i]$ \textbf{then} $l \leftarrow \mathit{mid}$;\quad $\mathit{low} \leftarrow \mathit{mid} + 1$
+  \item \hspace{3.0em}\textbf{else} $\mathit{high} \leftarrow \mathit{mid} - 1$
+  \item \hspace{1.5em}$\mathit{pre}[i] \leftarrow \mathit{pos}[l]$ \hfill // 记录 $A[i]$ 在长度为 $l+1$ 的递增子序列中的前驱下标
+  \item \hspace{1.5em}$d[l + 1] \leftarrow A[i]$;\quad $\mathit{pos}[l + 1] \leftarrow i$
+  \item \hspace{1.5em}\textbf{if} $l + 1 > L$ \textbf{then} $L \leftarrow l + 1$
+  \item // 从当前长度为 $L$ 的递增子序列末尾下标 $\mathit{pos}[L]$ 逆向回溯还原完整子序列
+  \item 新建结果数组 $R[1..L]$;\quad $p \leftarrow \mathit{pos}[L]$
+  \item \textbf{for} $k \leftarrow L$ \textbf{downto} $1$ \textbf{do}
+  \item \hspace{1.5em}$R[k] \leftarrow A[p]$;\quad $p \leftarrow \mathit{pre}[p]$
+  \item \textbf{return} $R[1..L]$
+\end{enumerate}
+\end{pseudobox}
+
+\begin{sourcebox}
+\textbf{高频易错点警示（结合教材习题 3.2 实例 $A = \langle 2, 8, 4, -4, 5, 9, 11 \rangle$）}：\\
+算法结束时数组 $d[1..L]$ 为 $\langle -4, 4, 5, 9, 11 \rangle$，\textbf{绝不能直接将 $d[1..L]$ 当作最终子序列输出}！因为 $-4$（下标 $4$）出现在 $4$（下标 $3$）之后，$\langle -4, 4, \dots \rangle$ 违背了子序列下标递增约束。通过 $\mathit{pos}[5] = 7$ 沿 $\mathit{pre}$ 数组逆向回溯（$7 \to 6 \to 5 \to 3 \to 1$），才能正确还原合法的最长单调递增子序列 $\langle 2, 4, 5, 9, 11 \rangle$（长度 $L = 5$）。
+\end{sourcebox}
+
+\textbf{（3）时间与空间复杂度分析} \pts{3 分}
+
+\begin{itemize}
+  \item \textbf{最坏情况时间复杂度}：外层循环共 $n$ 步，第 $i$ 步在长度至多为 $L \le i \le n$ 的有序数组上执行一次二分检索，最坏比较次数为 $O(\log n)$，其余赋值均为 $O(1)$；最后回溯输出耗时 $O(L) = O(n)$。故最坏情况总时间复杂度为 $W(n) = O(n\log n)$。由于：
+  \[
+    \lim_{n\to\infty} \frac{n\log n}{n^2} = \lim_{n\to\infty} \frac{\log n}{n} = 0 \implies O(n\log n) = o(n^2),
+  \]
+  严格满足题干 $o(n^2)$ 的亚二次时间要求！
+  \item \textbf{空间复杂度}：使用了辅助数组 $d,\; \mathit{pos},\; \mathit{pre},\; R$，长度均为 $O(n)$，故空间复杂度为 \textbf{$\Theta(n)$}。
+\end{itemize}
+
+\bigskip
+\subsection*{3. 四季度生产与库存计划：最小费用流与运输问题（14 分）}
+
+\begin{sourcebox}
+\textbf{考点溯源}：100\% 对应教材第 7 章 \textbf{习题 7.21 及表 7.8}（第 205--206 页）；对应第 7 章课件 \texttt{P.110--136}（最小费用流建模）、\texttt{P.137--148, P.173--174}（运输问题产销不平衡虚拟销地处理与位势法表上作业）。
+\end{sourcebox}
+
+\textbf{解}：
+
+\textbf{（1）建立最小费用网络流模型} \pts{6 分}
+
+引入发点（源点）$s$、收点（汇点）$t$ 以及分别代表第 $1, 2, 3, 4$ 季度的结点 $Q_1, Q_2, Q_3, Q_4$，构造容量-费用网络 $N = \langle V, E, c, w, s, t \rangle$：
+\begin{itemize}
+  \item \textbf{顶点集}：$V = \{s,\; Q_1,\; Q_2,\; Q_3,\; Q_4,\; t\}$（共 $6$ 个顶点）；
+  \item \textbf{有向边集、容量 $c(e)$ 与单位费用 $w(e)$}（共 $11$ 条有向边，单位：容量为“台”，单位费用为“万元/台”）：
+    \begin{enumerate}[label=\arabic*)]
+      \item \textbf{生产边 $\langle s, Q_i \rangle$（$i = 1,2,3,4$）}：流过该边的流量 $f(s, Q_i)$ 表示第 $i$ 季度实际生产的机器台数。容量受当季最大生产能力限制，费用为当季单位生产成本：
+      \[
+        \begin{aligned}
+          &c(s, Q_1) = 25,\;\; w(s, Q_1) = 12.0; \qquad &&c(s, Q_2) = 35,\;\; w(s, Q_2) = 11.0; \\
+          &c(s, Q_3) = 30,\;\; w(s, Q_3) = 11.5; \qquad &&c(s, Q_4) = 20,\;\; w(s, Q_4) = 12.5.
+        \end{aligned}
+      \]
+      \item \textbf{交货边 $\langle Q_i, t \rangle$（$i = 1,2,3,4$）}：流过该边的流量 $f(Q_i, t)$ 表示第 $i$ 季度末向用户交付的机器台数。容量设为当季合同交货量，交货动作本身无额外成本：
+      \[
+        c(Q_1, t) = 15,\quad c(Q_2, t) = 20,\quad c(Q_3, t) = 25,\quad c(Q_4, t) = 20;\qquad w(Q_i, t) = 0 \;\;(1 \le i \le 4).
+      \]
+      \item \textbf{跨季库存边 $\langle Q_i, Q_{i+1} \rangle$（$i = 1,2,3$）}：流过该边的流量 $f(Q_i, Q_{i+1})$ 表示第 $i$ 季度末结余并存入仓库转入第 $i+1$ 季度的机器台数。仓库无容量上限，每台每季度保管费 $0.1$ 万元：
+      \[
+        c(Q_i, Q_{i+1}) = +\infty \quad (\text{或取上界 } 80), \qquad w(Q_i, Q_{i+1}) = 0.1 \quad (i = 1, 2, 3).
+      \]
+    \end{enumerate}
+  \item \textbf{目标求解问题}：求该容量-费用网络中从 $s$ 到 $t$ \textbf{目标流量为 $v_0 = 15 + 20 + 25 + 20 = 80$（台）的最小费用流}（因交货边总容量恰为 $80$，等价于求该网络的\textbf{最小费用最大流}，此时每条交货边必满流，且每个中间点 $Q_i$ 的流量守恒方程“当季产量 $+$ 上季结转库存 $=$ 当季交货量 $+$ 本季末结转库存”自然成立）。
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[
+  xscale=1.15, yscale=0.95,
+  nd/.style={circle, draw=black, thick, fill=white, minimum size=7.2mm, inner sep=1pt, font=\small\bfseries},
+  st/.style={circle, draw=black, thick, fill=gray!18, minimum size=7.2mm, inner sep=1pt, font=\small\bfseries},
+  arc/.style={->, >=Stealth, semithick, draw=black!85},
+  lbl/.style={fill=white, inner sep=1.2pt, font=\scriptsize}
+]
+  \node[st] (s)  at (4.8,  2.05) {$s$};
+  \node[nd] (q1) at (0.0,  0.0)  {$Q_1$};
+  \node[nd] (q2) at (3.2,  0.0)  {$Q_2$};
+  \node[nd] (q3) at (6.4,  0.0)  {$Q_3$};
+  \node[nd] (q4) at (9.6,  0.0)  {$Q_4$};
+  \node[st] (t)  at (4.8, -2.05) {$t$};
+
+  % s -> Qi（上方无交叉扇出）
+  \draw[arc] (s) -- node[lbl, pos=0.52, above left=-2pt] {$(25,\; 12.0)$} (q1);
+  \draw[arc] (s) -- node[lbl, pos=0.55] {$(35,\; 11.0)$} (q2);
+  \draw[arc] (s) -- node[lbl, pos=0.55] {$(30,\; 11.5)$} (q3);
+  \draw[arc] (s) -- node[lbl, pos=0.52, above right=-2pt] {$(20,\; 12.5)$} (q4);
+
+  % Qi -> Qi+1（中间水平时序库存边）
+  \draw[arc] (q1) -- node[lbl, above=2pt] {$(\infty,\; 0.1)$} (q2);
+  \draw[arc] (q2) -- node[lbl, above=2pt] {$(\infty,\; 0.1)$} (q3);
+  \draw[arc] (q3) -- node[lbl, above=2pt] {$(\infty,\; 0.1)$} (q4);
+
+  % Qi -> t（下方无交叉汇入）
+  \draw[arc] (q1) -- node[lbl, pos=0.48, below left=-2pt] {$(15,\; 0)$} (t);
+  \draw[arc] (q2) -- node[lbl, pos=0.45] {$(20,\; 0)$} (t);
+  \draw[arc] (q3) -- node[lbl, pos=0.45] {$(25,\; 0)$} (t);
+  \draw[arc] (q4) -- node[lbl, pos=0.48, below right=-2pt] {$(20,\; 0)$} (t);
+\end{tikzpicture}\\[2pt]
+{\small 图 4-1\quad 四季度生产与库存的最小费用流网络模型（边旁标注格式为 $(\text{容量 } c,\; \text{单位费用 } w)$，目标流量 $v_0 = 80$）}
+\end{center}
+\textit{（注：若按课件 P.140 将下述平衡运输问题的 4 个产地 $A_1..A_4$ 与 5 个销地 $B_1..B_5$ 直接建成二部图最小费用流网络，目标流量 $v_0 = 110$，两种建模在数学上完全等价，同样给满分。）}
+
+\medskip
+\textbf{（2）建立运输问题模型并用表上作业法（位势算法）求解} \pts{8 分}
+
+\textbf{第一步：构造产销平衡运输问题模型} \pts{3 分}
+\begin{itemize}
+  \item 将第 $i$ 季度的生产视作\textbf{产地 $A_i$}，产量为生产能力 $a_i$：$a = (25, 35, 30, 20)$，总产能 $\sum_{i=1}^4 a_i = 110$ 台；
+  \item 将第 $j$ 季度末的交货需求视作\textbf{销地 $B_j$}，销量为合同交货量 $b_j$：$b = (15, 20, 25, 20)$，总销量 $\sum_{j=1}^4 b_j = 80$ 台；
+  \item \textbf{产销不平衡处理（产大于销）}：按第 7 章课件 \texttt{P.139} 规则，引入\textbf{虚拟销地 $B_5$}，其销量为剩余未动用产能 $b_5 = 110 - 80 = 30$ 台；调运给 $B_5$ 的流量 $x_{i5}$ 表示第 $i$ 季度闲置不生产的额度，故单位费用 $w_{i5} = 0$（$1 \le i \le 4$）；
+  \item \textbf{单位运价（成本）$w_{ij}$ 的确定}（对 $1 \le i, j \le 4$）：
+    \begin{itemize}
+      \item 当 $i \le j$ 时，第 $i$ 季度生产并在第 $j$ 季度末交货需保存 $j - i$ 个季度，单位总成本为 $w_{ij} = c_i + 0.1(j - i)$；
+      \item 当 $i > j$ 时，因不允许缺货或用后续季度生产的机器供应前季交货，该路径不可行，令单位成本为\textbf{充分大正数 $M$（即 $+\infty$）}以禁止分配流量。
+    \end{itemize}
+\end{itemize}
+记决策变量 $x_{ij} \ge 0$ 为第 $i$ 季度生产用于第 $j$ 季度交货（$j=5$ 为闲置产能）的台数，即得 $4 \times 5$ 产销平衡运输问题 $\min \sum_{i=1}^4 \sum_{j=1}^5 w_{ij} x_{ij}$，满足行和 $\sum_{j=1}^5 x_{ij} = a_i$、列和 $\sum_{i=1}^4 x_{ij} = b_j$。
+
+\medskip
+\textbf{第二步：构造初始调运方案与位势法最优性检验} \pts{5 分}
+
+对真实需求列 $B_1 \sim B_4$ 按最小元素法优先分配（再将剩余产能配给虚拟销地 $B_5$）：
+\begin{enumerate}[label=\arabic*)]
+  \item $B_1$ 列（需 $15$）：仅 $A_1$ 可供货，取 $x_{11} = 15$（$B_1$ 满足，$A_1$ 剩 $10$）；
+  \item 在剩余真实需求 $B_2, B_3, B_4$ 中，$A_2$ 行的成本最低（$11.0, 11.1, 11.2$）：先令 $x_{22} = 20$（$B_2$ 满足，$A_2$ 剩 $15$），再令 $x_{23} = 15$（$A_2$ 用尽，$B_3$ 尚需 $10$）；
+  \item 在剩余 $B_3(10), B_4(20)$ 中，$A_3$ 行成本最低（$11.5, 11.6$）：令 $x_{33} = 10$（$B_3$ 满足），$x_{34} = 20$（$B_4$ 与 $A_3$ 同时恰好用尽——\textbf{出现退化}！按课件 \texttt{P.142} 规则在 $A_3$ 行补选一条零流量基边 $x_{35} = 0$ 以保持选中边连通且凑足 $m + n - 1 = 4 + 5 - 1 = 8$ 个基变量）；
+  \item 剩余产能全部配入虚拟销地 $B_5$：$x_{15} = 10,\; x_{45} = 20$（恰好 $10 + 0 + 20 = 30 = b_5$）。
+\end{enumerate}
+
+对上述 $8$ 条选中基边 $T = \{(A_1,B_1),(A_1,B_5),(A_2,B_2),(A_2,B_3),(A_3,B_3),(A_3,B_4),(A_3,B_5),(A_4,B_5)\}$ 求解位势方程 $u_i + v_j = w_{ij}$：令 $v_5 = 0$，由 $(A_1,B_5),(A_3,B_5),(A_4,B_5) \in T$ 立得 $u_1 = u_3 = u_4 = 0$；由 $(A_1,B_1) \in T$ 得 $v_1 = 12.0$；由 $(A_3,B_3),(A_3,B_4) \in T$ 得 $v_3 = 11.5,\; v_4 = 11.6$；由 $(A_2,B_3) \in T$ 得 $u_2 = 11.1 - 11.5 = -0.4$；由 $(A_2,B_2) \in T$ 得 $v_2 = 11.0 - (-0.4) = 11.4$。
+
+据此计算全部非基格的检验数 $\lambda_{ij} = w_{ij} - u_i - v_j$，汇总为完整表上作业表如下（每个单元格上方为运价 $w_{ij}$，下方粗体为基变量调运量 $\mathbf{x_{ij}}$，非基格方括号内为检验数 $[\lambda_{ij}]$）：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{4.5pt}
+\footnotesize
+\begin{tabular}{c|ccccc|c|c}
+  \toprule
+  \textbf{产地 $\backslash$ 销地} & $B_1$（Q1 交货） & $B_2$（Q2 交货） & $B_3$（Q3 交货） & $B_4$（Q4 交货） & $B_5$（虚拟闲置） & \textbf{产能 $a_i$} & \textbf{位势 $u_i$} \\
+  \midrule
+  \multirow{2}{*}{$A_1$（Q1 生产）} & $w=12.0$ & $w=12.1$ & $w=12.2$ & $w=12.3$ & $w=0$ & \multirow{2}{*}{$25$} & \multirow{2}{*}{$0$} \\
+   & $\mathbf{x_{11}=15}$ & $[\lambda=+0.7]$ & $[\lambda=+0.7]$ & $[\lambda=+0.7]$ & $\mathbf{x_{15}=10}$ & & \\
+  \hline
+  \multirow{2}{*}{$A_2$（Q2 生产）} & $w=M$ & $w=11.0$ & $w=11.1$ & $w=11.2$ & $w=0$ & \multirow{2}{*}{$35$} & \multirow{2}{*}{$-0.4$} \\
+   & $[\lambda=M]$ & $\mathbf{x_{22}=20}$ & $\mathbf{x_{23}=15}$ & $[\lambda=0.0]$ & $[\lambda=+0.4]$ & & \\
+  \hline
+  \multirow{2}{*}{$A_3$（Q3 生产）} & $w=M$ & $w=M$ & $w=11.5$ & $w=11.6$ & $w=0$ & \multirow{2}{*}{$30$} & \multirow{2}{*}{$0$} \\
+   & $[\lambda=M]$ & $[\lambda=M]$ & $\mathbf{x_{33}=10}$ & $\mathbf{x_{34}=20}$ & $\mathbf{x_{35}=0}$ & & \\
+  \hline
+  \multirow{2}{*}{$A_4$（Q4 生产）} & $w=M$ & $w=M$ & $w=M$ & $w=12.5$ & $w=0$ & \multirow{2}{*}{$20$} & \multirow{2}{*}{$0$} \\
+   & $[\lambda=M]$ & $[\lambda=M]$ & $[\lambda=M]$ & $[\lambda=+0.9]$ & $\mathbf{x_{45}=20}$ & & \\
+  \midrule
+  \textbf{需求量 $b_j$} & $15$ & $20$ & $25$ & $20$ & $30$ & $\mathbf{110}$ & — \\
+  \textbf{位势 $v_j$} & $12.0$ & $11.4$ & $11.5$ & $11.6$ & $0$ & — & — \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{最优性判定与最终生产方案结论}：
+\begin{itemize}
+  \item 表中\textbf{所有检验数均满足 $\lambda_{ij} \ge 0$}（其中 $\lambda_{24} = 0$ 仅代表库存先进先出/后进先出的记账多重表出，四个季度的实际生产总量唯一不变），由\textbf{定理 7.7} 知该调运方案即为全局最优解！
+  \item \textbf{最优季度生产与库存方案}（第 $i$ 季度实际产量 $= a_i - x_{i5}$）：
+    \begin{itemize}
+      \item \textbf{第 1 季度}：生产 $\mathbf{15}$ 台，当季末交付 $15$ 台，季末库存 $0$ 台；
+      \item \textbf{第 2 季度}：满负荷生产 $\mathbf{35}$ 台，当季末交付 $20$ 台，季末存入仓库 $\mathbf{15}$ 台；
+      \item \textbf{第 3 季度}：满负荷生产 $\mathbf{30}$ 台（连同上季库存共 $45$ 台），当季末交付 $25$ 台，季末存入仓库 $\mathbf{20}$ 台；
+      \item \textbf{第 4 季度}：生产 $\mathbf{0}$ 台（停产，直接动用上季库存的 $20$ 台完成交付），季末库存 $0$ 台。
+    \end{itemize}
+  \item \textbf{全年最低总成本}：
+  \[
+    w_{\min} = 15\times 12.0 + 20\times 11.0 + 15\times 11.1 + 10\times 11.5 + 20\times 11.6
+             = 180 + 220 + 166.5 + 115 + 232 = \mathbf{913.5}\;\text{（万元）}.
+  \]
+  \textit{（核对：总生产成本 $= 15\times 12.0 + 35\times 11.0 + 30\times 11.5 = 910.0$ 万元，总库存费 $= (15 + 20)\times 0.1 = 3.5$ 万元，合计 $910.0 + 3.5 = 913.5$ 万元。）}
+\end{itemize}
+
+\end{document}
