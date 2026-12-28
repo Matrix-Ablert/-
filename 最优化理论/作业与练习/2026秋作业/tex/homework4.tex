@@ -1,0 +1,96 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[left=2.5cm,right=2.5cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+
+\pagestyle{plain}
+\linespread{1.25}
+\setlength{\parskip}{4pt}
+\setlist[enumerate,1]{label=\arabic*.,leftmargin=*,itemsep=12pt}
+\setlist[enumerate,2]{label=(\arabic*),leftmargin=2em,itemsep=4pt,topsep=4pt}
+
+\newcommand{\srcnote}[1]{{\unskip\nobreak\hfill\penalty50\hskip1em\hbox{}\nobreak\hfill\mbox{\footnotesize\color{gray}[#1]}}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE 最优化理论（2026 秋）}\\[8pt]
+  {\Large 第四章习题：约束优化算法}\\[8pt]
+  {\small\color{gray} 整理自 2026.11.23、2026.11.25 课件内嵌作业（共 4 题）}
+\end{center}
+\vspace{8pt}
+
+\begin{enumerate}
+
+\item 考虑一般约束优化问题\srcnote{罚函数法，11.23 p.9，8/65}
+\[
+  \min_{x} \; f_0(x) \quad \text{s.t.} \quad x \in \mathcal{X},
+\]
+其中 $\mathcal{X} \subseteq \mathbb{R}^n$ 为可行域。
+  \begin{enumerate}
+    \item 解释为什么无约束优化算法通常不能直接用于求解该问题。
+    \item 以梯度下降法为例，说明为什么更新
+    \[
+      x^{k+1} = x^k - \alpha_k \nabla f_0(x^k)
+    \]
+    可能产生不可行点。
+    \item 说明为什么约束优化问题的最优解 $x^*$ 处未必满足 $\nabla f_0(x^*) = 0$。
+    \item 给出一个一维或二维例子，说明约束导致最优点出现在边界上。
+    \item 简要说明“如何处理约束”为什么是约束优化算法的核心问题。
+  \end{enumerate}
+
+\item 考虑等式约束优化问题\srcnote{罚函数法，11.23 p.10，9/65}
+\[
+  \begin{aligned}
+    \min_{x} \quad & f_0(x) \\
+    \text{s.t.} \quad & h_i(x) = 0, \quad i = 1, \dots, p,
+  \end{aligned}
+\]
+其中 $f_0, h_i$ 均连续可微。
+  \begin{enumerate}
+    \item 说明在什么情况下可以通过求解约束方程组消去部分变量。
+    \item 给出一个可通过变量消去转化为无约束优化问题的简单例子。
+    \item 为什么一般非线性等式约束很难通过变量消去处理？
+    \item 阐述罚函数法的算法框架。
+    \item 比较变量消去法与罚函数法在适用范围上的差异。
+  \end{enumerate}
+
+\item 考虑等式约束问题\srcnote{增广拉格朗日乘子法，11.25 p.29，27/65}
+\[
+  \begin{aligned}
+    \min_{x} \quad & f_0(x) \\
+    \text{s.t.} \quad & h_i(x) = 0, \quad i = 1, \dots, p.
+  \end{aligned}
+\]
+  \begin{enumerate}
+    \item 写出其 Lagrange 函数。
+    \item 写出其二次罚函数。
+    \item 写出增广拉格朗日函数
+    \[
+      L_\sigma(x, \lambda) = f_0(x) + \sum_{i=1}^p \lambda_i h_i(x) + \frac{\sigma}{2}\sum_{i=1}^p |h_i(x)|^2.
+    \]
+    \item 说明增广拉格朗日函数为什么可以看成 Lagrange 函数与二次罚函数的组合。
+    \item 比较 $L_\sigma(x, \lambda)$ 与 $P_E(x, \sigma)$ 的差别。
+  \end{enumerate}
+
+\item 考虑等式约束问题的增广拉格朗日函数法：\srcnote{增广拉格朗日乘子法，11.25 p.30，28/65}
+\[
+  \begin{cases}
+    x^{k+1} \in \arg\min_x L_{\sigma_k}(x, \lambda^k), \\
+    \lambda_i^{k+1} = \lambda_i^k + \sigma_k h_i(x^{k+1}), \quad i = 1, \dots, p, \\
+    \sigma_{k+1} = \rho \sigma_k.
+  \end{cases}
+\]
+  \begin{enumerate}
+    \item 解释 $x$-子问题的含义。
+    \item 解释乘子更新公式的来源。
+    \item 说明为什么 $\lambda_i^k + \sigma_k h_i(x^{k+1})$ 可以看作对 $\lambda_i^*$ 的近似。
+    \item 与二次罚函数法相比，ALM 为什么可以减弱对 $\sigma_k \to +\infty$ 的依赖？
+    \item 当 $\lambda^k = 0$ 时，ALM 子问题与二次罚函数子问题有什么关系？
+  \end{enumerate}
+
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,439 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[left=2.4cm,right=2.4cm,top=2.3cm,bottom=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+
+\definecolor{sysugreen}{HTML}{005A32}
+\definecolor{subgray}{HTML}{555555}
+
+\pagestyle{plain}
+\linespread{1.25}
+\setlength{\parskip}{4pt}
+\setlist[enumerate,1]{label=(\arabic*),leftmargin=2em,itemsep=6pt,topsep=4pt}
+
+\newcommand{\probtitle}[2]{%
+  \vspace{10pt}\noindent
+  {\large\bfseries\color{sysugreen} #1}\hfill{\footnotesize\color{subgray}[#2]}%
+  \par\vspace{2pt}\noindent{\color{sysugreen!35}\hrule height 0.6pt}\vspace{4pt}%
+}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE 最优化理论（2026 秋）}\\[8pt]
+  {\Large 第一章习题参考解答：凸集、凸函数与凸优化}\\[8pt]
+  {\small\color{subgray} 对应 \texttt{homework1.pdf}（共 13 题）}
+\end{center}
+\vspace{4pt}
+
+% ============================================================
+\probtitle{习题 1（Cauchy-Schwarz 与 Hölder 不等式）}{基础知识，09.14 p.8，33/123}
+
+\begin{enumerate}
+  \item \textbf{Cauchy-Schwarz 不等式}：对任意 $x, y \in \mathbb{R}^n$，有
+  \[
+    |x^\top y| \le \|x\|_2 \|y\|_2 = \left(\sum_{i=1}^n x_i^2\right)^{\!1/2}\left(\sum_{i=1}^n y_i^2\right)^{\!1/2},
+  \]
+  当且仅当 $x$ 与 $y$ 线性相关时等号成立。
+
+  \item \textbf{与 Hölder 不等式的关系}：Cauchy-Schwarz 不等式是 Hölder 不等式在共轭指标取 $p = q = 2$（满足 $\frac{1}{2} + \frac{1}{2} = 1$）时的特例。
+
+  \item \textbf{Hölder 不等式}：对 $p, q > 1$ 且 $\frac{1}{p} + \frac{1}{q} = 1$，对任意 $x, y \in \mathbb{R}^n$，有
+  \[
+    |x^\top y| \le \sum_{i=1}^n |x_i y_i| \le \|x\|_p \|y\|_q = \left(\sum_{i=1}^n |x_i|^p\right)^{\!1/p}\left(\sum_{i=1}^n |y_i|^q\right)^{\!1/q}.
+  \]
+
+  \item \textbf{证明 $|x^\top y| \le \|x\|_\infty \|y\|_1$}：
+  对任意 $p > 1$，令 $q = \frac{p}{p - 1} > 1$，满足 $\frac{1}{p} + \frac{1}{q} = 1$。由 Hölder 不等式有
+  \[
+    |x^\top y| \le \|x\|_p \|y\|_q.
+  \]
+  令 $p \to +\infty$，此时 $q = \frac{p}{p - 1} \to 1^+$：
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item 一方面，对任意 $p > 1$ 均有 $\|x\|_\infty \le \|x\|_p \le n^{1/p}\|x\|_\infty$，由于 $\lim_{p\to+\infty} n^{1/p} = 1$，由夹逼定理得 $\lim_{p\to+\infty} \|x\|_p = \|x\|_\infty$；
+    \item 另一方面，有限和函数 $q \mapsto \left(\sum_{i=1}^n |y_i|^q\right)^{1/q}$ 在 $q = 1$ 处连续，故 $\lim_{q\to 1^+} \|y\|_q = \sum_{i=1}^n |y_i| = \|y\|_1$。
+  \end{itemize}
+  在不等式 $|x^\top y| \le \|x\|_p \|y\|_q$ 两端取极限 $p \to +\infty$，即得
+  \[
+    |x^\top y| \le \|x\|_\infty \|y\|_1.
+  \]
+  （注：该不等式即为 Hölder 不等式在端点指标 $p = \infty, q = 1$ 处的推广，也可直接由 $|x^\top y| \le \sum_{i=1}^n |x_i|\,|y_i| \le (\max_j |x_j|)\sum_{i=1}^n |y_i| = \|x\|_\infty \|y\|_1$ 验证。）
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 2（常用函数的梯度与 Hessian 计算）}{基础知识，09.14 p.9，34/123}
+
+\begin{enumerate}
+  \item $f(x) = \frac{1}{2}x^\top Q x + q^\top x + r$（$Q \in \mathbb{S}^n$，即 $Q^\top = Q$）：
+  \[
+    \nabla f(x) = \frac{1}{2}(Q + Q^\top)x + q = Qx + q, \qquad \nabla^2 f(x) = Q.
+  \]
+
+  \item $f(x) = \frac{1}{2}\|Ax - b\|_2^2$（$A \in \mathbb{R}^{m\times n},\, b \in \mathbb{R}^m$）：
+  展开得
+  \[
+    f(x) = \frac{1}{2}(Ax - b)^\top (Ax - b) = \frac{1}{2}x^\top (A^\top A)x - (A^\top b)^\top x + \frac{1}{2}b^\top b.
+  \]
+  注意到 $A^\top A \in \mathbb{S}^n$，由 (1) 立得
+  \[
+    \nabla f(x) = A^\top A x - A^\top b = A^\top(Ax - b), \qquad \nabla^2 f(x) = A^\top A.
+  \]
+
+  \item $f(x) = \log\left(e^{x_1} + e^{x_2} + \cdots + e^{x_n}\right)$：
+  令 $z_i = e^{x_i} > 0$，$z = (z_1, \dots, z_n)^\top$，$S = \sum_{k=1}^n z_k = \mathbf{1}^\top z$。则
+  \[
+    \frac{\partial f}{\partial x_i}(x) = \frac{e^{x_i}}{\sum_{k=1}^n e^{x_k}} = \frac{z_i}{\mathbf{1}^\top z}, \qquad
+    \text{故 } \nabla f(x) = \frac{1}{\mathbf{1}^\top z}\,z.
+  \]
+  再求二阶偏导数：
+  \[
+    \frac{\partial^2 f}{\partial x_i^2}(x) = \frac{z_i S - z_i^2}{S^2}, \qquad
+    \frac{\partial^2 f}{\partial x_i \partial x_j}(x) = -\frac{z_i z_j}{S^2} \quad (i \neq j),
+  \]
+  写成矩阵形式为
+  \[
+    \nabla^2 f(x) = \frac{1}{(\mathbf{1}^\top z)^2}\left[(\mathbf{1}^\top z)\operatorname{diag}(z) - z z^\top\right].
+  \]
+
+  \item $f(x) = \|x\|_2^2 = x^\top x = \frac{1}{2}x^\top (2I) x$：
+  即 (1) 中取 $Q = 2I,\, q = 0,\, r = 0$，故
+  \[
+    \nabla f(x) = 2x, \qquad \nabla^2 f(x) = 2I.
+  \]
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 3（Taylor 展开与下降方向）}{基础知识，09.14 p.10，35/123}
+
+\begin{enumerate}
+  \item \textbf{一阶 Taylor 展开式}（$f$ 连续可微）：
+  \[
+    f(x + d) = f(x) + \nabla f(x)^\top d + o(\|d\|) \qquad (d \to 0).
+  \]
+  （或拉格朗日中值余项形式：$f(x + d) = f(x) + \nabla f(x + \theta d)^\top d$，其中 $\theta \in (0, 1)$。）
+
+  \item \textbf{二阶 Taylor 展开式}（$f$ 二阶连续可微）：
+  \[
+    f(x + d) = f(x) + \nabla f(x)^\top d + \frac{1}{2} d^\top \nabla^2 f(x) d + o(\|d\|^2) \qquad (d \to 0).
+  \]
+  （或中值余项形式：$f(x + d) = f(x) + \nabla f(x)^\top d + \frac{1}{2} d^\top \nabla^2 f(x + \theta d) d$，其中 $\theta \in (0, 1)$。）
+
+  \item \textbf{下降方向证明}：
+  由 $\nabla f(x)^\top d < 0$ 知 $d \neq 0$。对任意 $t > 0$，应用一阶 Taylor 展开：
+  \[
+    f(x + td) - f(x) = t \nabla f(x)^\top d + o(t\|d\|) = t\left(\nabla f(x)^\top d + \frac{o(t)}{t}\right).
+  \]
+  因为 $\lim_{t \to 0^+} \frac{o(t)}{t} = 0$ 且 $\nabla f(x)^\top d < 0$，由极限保号性，存在常数 $T > 0$，使得对所有 $t \in (0, T)$ 均有
+  \[
+    \nabla f(x)^\top d + \frac{o(t)}{t} < 0,
+  \]
+  从而 $f(x + td) < f(x)$ 对一切 $t \in (0, T)$ 成立。按定义，$d$ 是 $f$ 在 $x$ 处的一个下降方向。
+
+  \item \textbf{负梯度方向为下降方向}：
+  取 $d = -\nabla f(x)$。当前提 $\nabla f(x) \neq 0$ 成立时，有
+  \[
+    \nabla f(x)^\top d = \nabla f(x)^\top \big(-\nabla f(x)\big) = -\|\nabla f(x)\|_2^2 < 0.
+  \]
+  由第 (3) 问的结论可知，$-\nabla f(x)$ 是 $f$ 在 $x$ 处的一个下降方向（且在所有单位方向中使方向导数最小，即最速下降方向）。
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 4（锥、凸锥与闭凸锥的判别）}{凸集，09.21 p.8，53/123}
+
+课程定义回顾：集合 $C \subseteq \mathbb{R}^n$ 为\textbf{锥}，若 $\forall x \in C,\; \forall \theta \ge 0$ 有 $\theta x \in C$（$\theta = 0$ 蕴含非空锥必含原点 $0$）；既是锥又是凸集称\textbf{凸锥}；若同时为闭集称\textbf{闭凸锥}。
+
+\begin{enumerate}
+  \item $C_1 = \mathbb{R}_+^n$：\textbf{是锥、凸锥、闭凸锥}。对任意 $x, y \in \mathbb{R}_+^n$ 与 $\theta_1, \theta_2 \ge 0$，各分量 $\theta_1 x_i + \theta_2 y_i \ge 0$，故是凸锥；又 $C_1 = \bigcap_{i=1}^n \{x : -x_i \le 0\}$ 为有限个闭半空间的交，是闭集。
+
+  \item $C_2 = \{x \in \mathbb{R}^2 : x_2 \ge |x_1|\}$：\textbf{是锥、凸锥、闭凸锥}。对任意 $x, y \in C_2$ 与 $\theta_1, \theta_2 \ge 0$，有 $|\theta_1 x_1 + \theta_2 y_1| \le \theta_1 |x_1| + \theta_2 |y_1| \le \theta_1 x_2 + \theta_2 y_2$，故为凸锥；因 $h(x) = |x_1| - x_2$ 连续，$C_2 = h^{-1}((-\infty, 0])$ 为闭集。
+
+  \item $C_3 = \{x \in \mathbb{R}^2 : x_1^2 + x_2^2 \le 1\}$：\textbf{不是锥、不是凸锥、不是闭凸锥}（仅是闭凸集）。反例：$x = (1,0)^\top \in C_3$，$\theta = 2 \ge 0$ 时 $\theta x = (2,0)^\top \notin C_3$。
+
+  \item $C_4 = \{x \in \mathbb{R}^2 : x_1 > 0, x_2 > 0\}$：\textbf{按课程 $\theta \ge 0$ 定义，不是锥、不是凸锥、不是闭凸锥}（仅是开凸集）。取 $x = (1,1)^\top \in C_4$ 与 $\theta = 0$ 得 $0 \notin C_4$，不含原点故非锥；且 $C_4$ 为开集非闭集。（若按 $\theta > 0$ 的弱锥定义则为开凸锥，仍非闭凸锥。）
+
+  \item $C_5 = \{0\}$：\textbf{是锥、凸锥、闭凸锥}。对任意 $\theta_1, \theta_2 \ge 0$ 有 $\theta_1\cdot 0 + \theta_2\cdot 0 = 0 \in C_5$，且单点集为闭集。
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 5（椭球的凸性、退化形式与半轴长度）}{凸集，09.21 p.9，54/123}
+
+\begin{enumerate}
+  \item \textbf{证明 $E$ 是凸集}：因 $P \in \mathbb{S}_{++}^n$，谱分解 $P = Q\Lambda Q^\top$（$\Lambda = \operatorname{diag}(\lambda_1,\dots,\lambda_n),\; \lambda_i > 0$）给出对称正定矩阵 $P^{1/2}$ 与 $P^{-1/2}$。令 $u = P^{1/2}(x - x_c)$，即 $x = x_c + P^{-1/2}u$，则 $(x - x_c)^\top P(x - x_c) = \|u\|_2^2$，从而 $E = \{x_c + P^{-1/2}u \mid \|u\|_2 \le 1\}$ 是欧氏单位球 $B_2(0, 1)$（凸集）在仿射映射 $u \mapsto P^{-1/2}u + x_c$ 下的像，故为凸集。
+  \item \textbf{当 $P = r^{-2}I$（$r > 0$）时}：约束化为 $\|x - x_c\|_2 \le r$，$E$ 是以 $x_c$ 为球心、$r$ 为半径的\textbf{闭欧氏球（$\ell_2$-范数球）}。
+  \item \textbf{$P$ 的特征值与半轴长度}：作正交变换 $y = Q^\top(x - x_c)$，方程化为 $\sum_{i=1}^n \frac{y_i^2}{(1/\sqrt{\lambda_i})^2} \le 1$。可见沿第 $i$ 个特征向量主轴的\textbf{半轴长度为 $1/\sqrt{\lambda_i}$}：特征值 $\lambda_i$ 越大，对应半轴越短（越扁）；特征值越小，半轴越长（越拉长）。
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 6（对称矩阵锥、半正定锥、正定矩阵集与谱面体）}{凸集，09.21 p.10，55/123}
+
+\begin{enumerate}
+  \item \textbf{$\mathbb{S}^n$ 是凸锥}：任取 $X, Y \in \mathbb{S}^n$ 与 $\theta_1, \theta_2 \ge 0$，$(\theta_1 X + \theta_2 Y)^\top = \theta_1 X + \theta_2 Y \in \mathbb{S}^n$。
+  \item \textbf{$\mathbb{S}_+^n$ 是凸锥}：任取 $X, Y \in \mathbb{S}_+^n$ 与 $\theta_1, \theta_2 \ge 0$，显然对称，且 $\forall v \in \mathbb{R}^n$，$v^\top(\theta_1 X + \theta_2 Y)v = \theta_1(v^\top X v) + \theta_2(v^\top Y v) \ge 0$，故 $\theta_1 X + \theta_2 Y \in \mathbb{S}_+^n$。
+  \item \textbf{$\mathbb{S}_{++}^n$ 是凸集}：任取 $X, Y \in \mathbb{S}_{++}^n$ 与 $\theta \in [0,1]$，$\forall v \neq 0$，因 $\theta, 1-\theta \ge 0$ 不全为 $0$，有 $v^\top(\theta X + (1-\theta)Y)v = \theta(v^\top X v) + (1-\theta)(v^\top Y v) > 0$，故在 $\mathbb{S}_{++}^n$ 内。
+  \item \textbf{$\mathbb{S}_{++}^n$ 不是凸锥}：按课程凸锥定义需对 $\theta \ge 0$ 封闭，但取 $X = I \in \mathbb{S}_{++}^n$ 与 $\theta = 0$ 得 $0 \notin \mathbb{S}_{++}^n$（零矩阵不正定），不含原点故不是锥、非凸锥。
+  \item \textbf{$\{X \in \mathbb{S}^n : \operatorname{tr}(X) = 1, X \succeq 0\}$ 是凸集}：它是凸锥 $\mathbb{S}_+^n$ 与仿射超平面 $\{X \in \mathbb{S}^n : \operatorname{tr}(X) = 1\}$ 的交集（亦可直接验证 $\theta X + (1-\theta)Y \succeq 0$ 且迹为 $\theta\cdot 1 + (1-\theta)\cdot 1 = 1$）。
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 7（凸集的保凸运算与并集反例）}{凸集，09.21 p.11，56/123}
+
+\begin{enumerate}
+  \item 任取 $x, y \in C_1 \cap C_2$ 与 $\theta \in [0,1]$，由 $C_1, C_2$ 凸分别得 $\theta x + (1-\theta)y \in C_1$ 且 $\in C_2$，故在 $C_1 \cap C_2$ 内。
+  \item 任取 $x, y \in \bigcap_{i\in I} C_i$ 与 $\theta \in [0,1]$，对每个 $i \in I$ 有 $x, y \in C_i \implies \theta x + (1-\theta)y \in C_i$，故属于 $\bigcap_{i\in I} C_i$。
+  \item 任取 $y_1 = Ax_1 + b,\; y_2 = Ax_2 + b \in f(C)$（$x_1, x_2 \in C$）与 $\theta \in [0,1]$，有 $\theta y_1 + (1-\theta)y_2 = A(\theta x_1 + (1-\theta)x_2) + b = f(\theta x_1 + (1-\theta)x_2) \in f(C)$。
+  \item 任取 $x_1, x_2 \in g^{-1}(D)$（即 $g(x_1), g(x_2) \in D$）与 $\theta \in [0,1]$，有 $g(\theta x_1 + (1-\theta)x_2) = \theta g(x_1) + (1-\theta)g(x_2) \in D$，故 $\theta x_1 + (1-\theta)x_2 \in g^{-1}(D)$。
+  \item 反例：取 $C_1 = [0, 1],\; C_2 = [2, 3] \subseteq \mathbb{R}$（均为凸集），但 $1, 2 \in C_1 \cup C_2$ 的中点 $1.5 \notin C_1 \cup C_2$，故并集非凸。
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 8（凸函数的一阶条件与梯度单调性）}{凸函数，10.12 p.25，88/123}
+
+\begin{enumerate}
+  \item \textbf{凸函数的一阶条件}：若 $f : \mathbb{R}^n \to \mathbb{R}$ 在凸定义域 $\operatorname{dom} f$ 上连续可微，则 $f$ 为凸函数当且仅当对任意 $x, y \in \operatorname{dom} f$，有
+  \[
+    f(y) \ge f(x) + \nabla f(x)^\top (y - x).
+  \]
+
+  \item \textbf{驻点即全局最优解的证明}：
+  设 $x^* \in \operatorname{dom} f$ 满足 $\nabla f(x^*) = 0$。由凸函数的一阶条件，对任意 $y \in \operatorname{dom} f$，有
+  \[
+    f(y) \ge f(x^*) + \nabla f(x^*)^\top (y - x^*) = f(x^*) + 0 = f(x^*).
+  \]
+  因此 $x^*$ 是无约束凸优化问题 $\min_x f(x)$ 的全局最优解。
+
+  \item \textbf{非凸情形反例}：\textbf{不能}推出 $x^*$ 是局部最优解（驻点可能是局部极大值点或鞍点/拐点）。例如：
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item $f(x) = -x^2$（$x \in \mathbb{R}$）：在 $x^* = 0$ 处 $f'(0) = 0$，但 $x^* = 0$ 是全局极大值点，非局部极小值点；
+    \item $f(x) = x^3$（$x \in \mathbb{R}$）：在 $x^* = 0$ 处 $f'(0) = 0$，但在任意邻域 $(-\varepsilon, \varepsilon)$ 内存在 $f(-\varepsilon/2) < 0 = f(0)$，故非局部极小值点；
+    \item 二维鞍点：$f(x_1, x_2) = x_1^2 - x_2^2$ 在 $(0,0)$ 处 $\nabla f(0,0) = 0$，但沿 $x_2$ 轴函数值严格下降。
+  \end{itemize}
+
+  \item \textbf{梯度映射单调性的证明}：
+  对任意 $x, y \in \operatorname{dom} f$，由凸函数的一阶条件分别写出：
+  \[
+    f(y) \ge f(x) + \nabla f(x)^\top (y - x), \qquad
+    f(x) \ge f(y) + \nabla f(y)^\top (x - y).
+  \]
+  将两式左右两端分别相加，得
+  \[
+    f(y) + f(x) \ge f(x) + f(y) + \nabla f(x)^\top(y - x) - \nabla f(y)^\top(y - x).
+  \]
+  消去 $f(x) + f(y)$ 并移项，即得
+  \[
+    \big(\nabla f(y) - \nabla f(x)\big)^\top (y - x) \ge 0.
+  \]
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 9（log-sum-exp 函数的凸性证明）}{凸函数，10.12 p.26，89/123}
+
+\begin{enumerate}
+  \item \textbf{计算 $\nabla f(x)$}：令 $z_i = e^{x_i} > 0$，$z = (z_1, \dots, z_n)^\top$，则 $\mathbf{1}^\top z = \sum_{k=1}^n e^{x_k} > 0$，对每个分量 $i = 1, \dots, n$ 有
+  \[
+    \frac{\partial f}{\partial x_i}(x) = \frac{e^{x_i}}{\sum_{k=1}^n e^{x_k}} = \frac{z_i}{\mathbf{1}^\top z},
+    \qquad \Longrightarrow \qquad
+    \nabla f(x) = \frac{1}{\mathbf{1}^\top z}\, z.
+  \]
+
+  \item \textbf{$\nabla^2 f(x)$ 的矩阵形式}：
+  \[
+    \nabla^2 f(x) = \frac{1}{(\mathbf{1}^\top z)^2}\left[(\mathbf{1}^\top z)\operatorname{diag}(z) - z z^\top\right].
+  \]
+
+  \item \textbf{证明该矩阵形式}：
+  对 $\frac{\partial f}{\partial x_i} = \frac{z_i}{\mathbf{1}^\top z}$ 关于 $x_j$ 求偏导（注意 $\frac{\partial z_k}{\partial x_j} = \delta_{kj} z_j$）：
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item 当 $i = j$ 时：
+    \[
+      \frac{\partial^2 f}{\partial x_i^2} = \frac{z_i (\mathbf{1}^\top z) - z_i \cdot z_i}{(\mathbf{1}^\top z)^2}
+      = \frac{(\mathbf{1}^\top z) z_i - z_i^2}{(\mathbf{1}^\top z)^2};
+    \]
+    \item 当 $i \neq j$ 时：
+    \[
+      \frac{\partial^2 f}{\partial x_i \partial x_j} = \frac{0 \cdot (\mathbf{1}^\top z) - z_i \cdot z_j}{(\mathbf{1}^\top z)^2}
+      = -\frac{z_i z_j}{(\mathbf{1}^\top z)^2}.
+    \]
+  \end{itemize}
+  合并对角元与非对角元，即得 $\big[\nabla^2 f(x)\big]_{ij} = \frac{1}{(\mathbf{1}^\top z)^2}\big[(\mathbf{1}^\top z) z_i \delta_{ij} - z_i z_j\big]$，写成矩阵形式正是
+  \[
+    \nabla^2 f(x) = \frac{1}{(\mathbf{1}^\top z)^2}\left[(\mathbf{1}^\top z)\operatorname{diag}(z) - z z^\top\right].
+  \]
+
+  \item \textbf{利用 Cauchy-Schwarz 不等式证明 $\nabla^2 f(x) \succeq 0$}：
+  对任意 $v = (v_1, \dots, v_n)^\top \in \mathbb{R}^n$，计算二次型：
+  \[
+    v^\top \nabla^2 f(x) v
+    = \frac{1}{(\mathbf{1}^\top z)^2}\left[\left(\sum_{i=1}^n z_i\right)\left(\sum_{i=1}^n z_i v_i^2\right) - \left(\sum_{i=1}^n z_i v_i\right)^2\right].
+  \]
+  由于 $z_i = e^{x_i} > 0$，可定义向量 $a, b \in \mathbb{R}^n$，其分量为 $a_i = \sqrt{z_i}$，$b_i = \sqrt{z_i}\,v_i$。由 Cauchy-Schwarz 不等式 $(a^\top b)^2 \le \|a\|_2^2 \|b\|_2^2$ 得
+  \[
+    \left(\sum_{i=1}^n z_i v_i\right)^2
+    = \left(\sum_{i=1}^n \sqrt{z_i}\cdot \sqrt{z_i} v_i\right)^2
+    \le \left(\sum_{i=1}^n z_i\right)\left(\sum_{i=1}^n z_i v_i^2\right).
+  \]
+  又 $(\mathbf{1}^\top z)^2 > 0$，故对任意 $v \in \mathbb{R}^n$ 均有 $v^\top \nabla^2 f(x) v \ge 0$，从而 $\nabla^2 f(x) \succeq 0$。
+
+  \item \textbf{推出 $f$ 是凸函数}：
+  $f(x)$ 的定义域 $\operatorname{dom} f = \mathbb{R}^n$ 为凸集，且 $f$ 在 $\mathbb{R}^n$ 上二阶连续可微并处处满足 $\nabla^2 f(x) \succeq 0$。由凸函数的二阶充要条件可知，$f$ 是 $\mathbb{R}^n$ 上的凸函数。
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 10（集合的示性函数与凸性）}{凸函数，10.12 p.27，90/123}
+
+\begin{enumerate}
+  \item \textbf{证明：$C$ 是凸集 $\iff \delta_C$ 是凸函数}：
+  注意到广义实值函数 $\delta_C : \mathbb{R}^n \to \mathbb{R} \cup \{+\infty\}$ 的有效定义域为 $\operatorname{dom} \delta_C = \{x \in \mathbb{R}^n \mid \delta_C(x) < +\infty\} = C$。
+  \begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+    \item \textbf{必要性（$\Rightarrow$）}：设 $C$ 是凸集。取任意 $x, y \in \mathbb{R}^n$ 与 $\theta \in [0, 1]$：
+    \begin{itemize}[leftmargin=1.5em]
+      \item 若 $x \in C$ 且 $y \in C$，由 $C$ 为凸集知 $\theta x + (1 - \theta)y \in C$，于是
+      \[
+        \delta_C(\theta x + (1 - \theta)y) = 0 = \theta \cdot 0 + (1 - \theta) \cdot 0 = \theta \delta_C(x) + (1 - \theta)\delta_C(y);
+      \]
+      \item 若 $x \notin C$ 或 $y \notin C$（当 $\theta \in (0,1)$ 时），右端 $\theta \delta_C(x) + (1-\theta)\delta_C(y) = +\infty$，不等式 $\delta_C(\theta x + (1-\theta)y) \le +\infty$ 平凡成立；$\theta = 0$ 或 $1$ 时两端相等。
+    \end{itemize}
+    故 $\delta_C$ 是凸函数。
+    \item \textbf{充分性（$\Leftarrow$）}：设 $\delta_C$ 是凸函数。对任意 $x, y \in C$ 与 $\theta \in [0, 1]$，有
+    \[
+      \delta_C(\theta x + (1 - \theta)y) \le \theta \delta_C(x) + (1 - \theta)\delta_C(y) = 0 < +\infty.
+    \]
+    由 $\delta_C$ 的定义，取值有限蕴含 $\theta x + (1 - \theta)y \in C$，因此 $C$ 是凸集。
+  \end{itemize}
+
+  \item \textbf{判断 $\delta'_C$ 是否一定为凸函数}：
+  \textbf{不一定}（事实上，即使 $C$ 是非空真凸集，$\delta'_C$ 也\textbf{不是}凸函数；$\delta'_C$ 是凸函数当且仅当 $C = \emptyset$ 或 $C = \mathbb{R}^n$，即 $\delta'_C$ 为常函数）。原因是 $\delta'_C$ 在全空间 $\mathbb{R}^n$ 上有限取值且只有 $0$ 和 $1$ 两个值，连接 $C$ 内一点与 $C$ 外一点的线段上若存在 $C$ 外的点，则在该点处函数值取 $1$，而两端函数值的严格凸组合严格小于 $1$，从而破坏凸性。
+
+  \item \textbf{取 $C = [0, 1] \subseteq \mathbb{R}$ 验证 $\delta'_C$ 不是凸函数}：
+  取 $x = 1 \in C$，$y = 2 \notin C$，令 $\theta = \frac{1}{2} \in (0, 1)$，则
+  \[
+    \theta x + (1 - \theta) y = \frac{1}{2} \cdot 1 + \frac{1}{2} \cdot 2 = 1.5 \notin [0, 1].
+  \]
+  计算得
+  \[
+    \delta'_C(1.5) = 1 > \frac{1}{2} = \frac{1}{2}\cdot 0 + \frac{1}{2}\cdot 1 = \theta \delta'_C(1) + (1 - \theta)\delta'_C(2),
+  \]
+  违反凸函数定义，因此 $\delta'_C$ 不是凸函数。
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 11（凸优化问题的判别）}{凸优化问题，10.26 p.9，121/123}
+
+判定依据：极小化问题的目标函数 $f_0$ 为凸函数，且可行域（等价地：不等式约束函数 $f_i \le 0$ 均为凸函数、等式约束函数 $h_j = 0$ 均为仿射函数）为凸集。
+
+\begin{enumerate}
+  \item \textbf{是凸优化问题}。
+  目标函数 $f_0(x) = x_1^2 + x_2^2$ 的 Hessian 为 $\nabla^2 f_0(x) = 2I \succeq 0$，是凸函数；等式约束 $x_1 + x_2 - 1 = 0$ 是仿射函数，不等式约束 $-x_1 \le 0$、$-x_2 \le 0$ 是仿射（从而为凸）函数，可行域为线段 $\{(t, 1-t) \mid t \in [0,1]\}$，是凸集。
+
+  \item \textbf{不是凸优化问题}。
+  虽然目标函数 $f_0(x) = |x_1| + |x_2| = \|x\|_1$ 是凸函数，但等式约束 $x_1^2 + x_2^2 - 1 = 0$ 是非线性（非仿射）等式约束，可行域为单位圆周 $S^1$，不是凸集。例如 $x = (1, 0)^\top$ 与 $y = (-1, 0)^\top$ 均可行，但其中点 $\frac{1}{2}(x + y) = (0, 0)^\top$ 满足 $0^2 + 0^2 = 0 \neq 1$，不在可行域内。
+
+  \item \textbf{是凸优化问题}。
+  目标函数 $f_0(x) = e^{x_1} + e^{x_2}$ 是两个凸函数（因 $(e^t)'' = e^t > 0$）的非负加权和，故为凸函数；约束 $x_1 + x_2 \le 0$ 为线性不等式约束，可行域为闭半空间，是凸集。
+
+  \item \textbf{是凸优化问题}。
+  目标函数 $f_0(x) = -\log x$ 在 $\operatorname{dom} f_0 = \mathbb{R}_{++}$ 上满足 $f_0''(x) = \frac{1}{x^2} > 0$，为（严格）凸函数；约束 $1 - x \le 0$ 为线性不等式约束，可行域 $[1, +\infty) \subset \mathbb{R}_{++}$ 是凸集。
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 12（凸优化局部最优即全局最优及唯一性）}{凸优化问题，10.26 p.10，122/123}
+
+\begin{enumerate}
+  \item \textbf{证明任意局部最优解都是全局最优解}：
+  设 $\bar{x} \in X$ 为局部最优解，即存在邻域半径 $R > 0$，使得对所有满足 $z \in X$ 且 $\|z - \bar{x}\| \le R$ 的点 $z$ 均有 $f_0(\bar{x}) \le f_0(z)$。
+
+  采用反证法：假设 $\bar{x}$ 不是全局最优解，则存在 $y \in X$ 使得 $f_0(y) < f_0(\bar{x})$（显然 $y \neq \bar{x}$，故 $\|y - \bar{x}\| > 0$）。选取实数
+  \[
+    \theta \in \left(0,\; \min\left\{1,\; \frac{R}{\|y - \bar{x}\|}\right\}\right),
+  \]
+  构造点 $z = (1 - \theta)\bar{x} + \theta y$。则：
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item 因为 $X$ 是凸集且 $\bar{x}, y \in X,\; \theta \in (0, 1)$，故 $z \in X$；
+    \item $\|z - \bar{x}\| = \theta \|y - \bar{x}\| < R$，故 $z$ 落在 $\bar{x}$ 的局部最优邻域内；
+    \item 由 $f_0$ 的凸性及 $f_0(y) < f_0(\bar{x}),\; \theta > 0$，有
+    \[
+      f_0(z) = f_0\big((1 - \theta)\bar{x} + \theta y\big)
+      \le (1 - \theta)f_0(\bar{x}) + \theta f_0(y)
+      < (1 - \theta)f_0(\bar{x}) + \theta f_0(\bar{x}) = f_0(\bar{x}),
+    \]
+  \end{itemize}
+  这与 $\bar{x}$ 是半径 $R$ 邻域内的局部最优解矛盾！因此 $\bar{x}$ 必为全局最优解。
+
+  \item \textbf{若 $f_0$ 严格凸，证明最优解至多一个}：
+  反证法：假设存在两个不同的全局最优解 $x_1^*, x_2^* \in X$（$x_1^* \neq x_2^*$），令全局最优值为 $p^* = f_0(x_1^*) = f_0(x_2^*)$。
+  由 $X$ 是凸集知 $\hat{x} = \frac{1}{2}x_1^* + \frac{1}{2}x_2^* \in X$。由 $f_0$ 的严格凸性及 $x_1^* \neq x_2^*$，得
+  \[
+    f_0(\hat{x}) < \frac{1}{2}f_0(x_1^*) + \frac{1}{2}f_0(x_2^*) = p^*,
+  \]
+  与 $p^*$ 为全局最优值矛盾！故最优解至多一个。
+
+  \item \textbf{若 $f_0$ 强凸，证明最优解至多一个}：
+  设 $f_0$ 为 $\mu$-强凸函数（$\mu > 0$），则对任意 $x \neq y \in X$ 及 $\theta \in (0, 1)$，有
+  \[
+    f_0\big(\theta x + (1 - \theta)y\big)
+    \le \theta f_0(x) + (1 - \theta)f_0(y) - \frac{\mu}{2}\theta(1 - \theta)\|x - y\|_2^2
+    < \theta f_0(x) + (1 - \theta)f_0(y).
+  \]
+  可见强凸必然蕴含严格凸；由第 (2) 问立得最优解至多一个。（若直接反证，对两不同最优解取中点 $\hat{x} = \frac{1}{2}(x_1^* + x_2^*) \in X$，得 $f_0(\hat{x}) \le p^* - \frac{\mu}{8}\|x_1^* - x_2^*\|_2^2 < p^*$，同样导出矛盾。）
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 13（非负约束凸优化的一阶最优性条件）}{凸优化问题，10.26 p.11，123/123}
+
+\begin{enumerate}
+  \item \textbf{证明一阶最优性等价条件}：
+  可行域 $X = \{x \in \mathbb{R}^n \mid x \ge 0\} = \mathbb{R}_+^n$ 是凸集，$f_0$ 为连续可微凸函数。由有约束凸优化的一阶最优性充要条件，$x^* \in X$ 是全局最优解当且仅当
+  \[
+    \nabla f_0(x^*)^\top (y - x^*) \ge 0, \qquad \forall\, y \in \mathbb{R}_+^n. \tag{$\star$}
+  \]
+  \begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+    \item \textbf{必要性（$\Rightarrow$）}：设 $x^* \ge 0$ 且满足 $(\star)$。
+    \begin{itemize}[leftmargin=1.5em]
+      \item 对任意 $i \in \{1, \dots, n\}$，取 $y = x^* + e_i \ge 0$（$e_i$ 为第 $i$ 个标准基向量），代入 $(\star)$ 得 $\nabla f_0(x^*)^\top e_i = [\nabla f_0(x^*)]_i \ge 0$，故 $\nabla f_0(x^*) \ge 0$；
+      \item 取 $y = 0 \in \mathbb{R}_+^n$，代入 $(\star)$ 得 $-\nabla f_0(x^*)^\top x^* \ge 0$，即 $\sum_{i=1}^n x_i^*\,[\nabla f_0(x^*)]_i \le 0$。结合 $x_i^* \ge 0$ 与 $[\nabla f_0(x^*)]_i \ge 0$，每一项均非负，故必有
+      \[
+        x_i^*\,[\nabla f_0(x^*)]_i = 0, \qquad i = 1, \dots, n.
+      \]
+    \end{itemize}
+    \item \textbf{充分性（$\Leftarrow$）}：设 $x^* \ge 0$，$\nabla f_0(x^*) \ge 0$ 且 $x_i^*[\nabla f_0(x^*)]_i = 0\ (\forall i)$。则对任意 $y \ge 0$，有
+    \[
+      \nabla f_0(x^*)^\top (y - x^*)
+      = \sum_{i=1}^n [\nabla f_0(x^*)]_i y_i - \sum_{i=1}^n x_i^*[\nabla f_0(x^*)]_i
+      = \sum_{i=1}^n \underbrace{[\nabla f_0(x^*)]_i}_{\ge 0}\underbrace{y_i}_{\ge 0} - 0 \ge 0,
+    \]
+    满足 $(\star)$，故 $x^*$ 是全局最优解。
+  \end{itemize}
+
+  \item \textbf{应用于 $f(x_1, x_2) = (x_1 - 2)^2 + (x_2 + 1)^2$（$x_1, x_2 \ge 0$）}：
+  易知 $f$ 连续可微且 $\nabla^2 f(x) = 2I \succ 0$（强凸函数），梯度为
+  \[
+    \nabla f(x_1, x_2) = \begin{pmatrix} 2(x_1 - 2) \\ 2(x_2 + 1) \end{pmatrix}.
+  \]
+  代入 (1) 的充要条件，最优解 $(x_1^*, x_2^*)$ 满足：
+  \[
+    \begin{cases}
+      x_1^* \ge 0,\quad x_2^* \ge 0, \\
+      2(x_1^* - 2) \ge 0,\quad 2(x_2^* + 1) \ge 0, \\
+      2 x_1^*(x_1^* - 2) = 0,\quad 2 x_2^*(x_2^* + 1) = 0.
+    \end{cases}
+  \]
+
+  \item \textbf{求解最优解}：
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item 对第一分量：由 $2(x_1^* - 2) \ge 0$ 得 $x_1^* \ge 2 > 0$，结合 $x_1^*(x_1^* - 2) = 0$ 必有 $x_1^* = 2$；
+    \item 对第二分量：由 $x_2^* \ge 0$ 得 $x_2^* + 1 \ge 1 > 0$，结合 $x_2^*(x_2^* + 1) = 0$ 必有 $x_2^* = 0$。
+  \end{itemize}
+  因此该问题的唯一最优解为 $x^* = (2, 0)^\top$，最优值为 $f(x^*) = (2 - 2)^2 + (0 + 1)^2 = 1$。
+
+  \item \textbf{验证互补性条件}：
+  在 $x^* = (2, 0)^\top$ 处，$\nabla f(x^*) = (0, 2)^\top \ge 0$，检查两分量的互补乘积：
+  \[
+    x_1^*\,[\nabla f(x^*)]_1 = 2 \times 0 = 0, \qquad
+    x_2^*\,[\nabla f(x^*)]_2 = 0 \times 2 = 0,
+  \]
+  互补性条件均成立。
+\end{enumerate}
+
+\end{document}

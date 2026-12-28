@@ -1,0 +1,173 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[left=2.4cm,right=2.4cm,top=2.3cm,bottom=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+
+\definecolor{sysugreen}{HTML}{005A32}
+\definecolor{subgray}{HTML}{555555}
+
+\pagestyle{plain}
+\linespread{1.25}
+\setlength{\parskip}{4pt}
+\setlist[enumerate,1]{label=(\arabic*),leftmargin=2em,itemsep=6pt,topsep=4pt}
+
+\newcommand{\probtitle}[2]{%
+  \vspace{10pt}\noindent
+  {\large\bfseries\color{sysugreen} #1}\hfill{\footnotesize\color{subgray}[#2]}%
+  \par\vspace{2pt}\noindent{\color{sysugreen!35}\hrule height 0.6pt}\vspace{4pt}%
+}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE 最优化理论（2026 秋）}\\[8pt]
+  {\Large 第二章习题参考解答：对偶理论}\\[8pt]
+  {\small\color{subgray} 对应 \texttt{homework2.pdf}（去重后共 4 题）}
+\end{center}
+\vspace{4pt}
+
+% ============================================================
+\probtitle{习题 1（不等式约束二次问题的对偶分析）}{11.02 p.1 \& 11.09 p.23 重复}
+
+原问题为 $\min_{x\in\mathbb{R}} x^2 \;\text{s.t.}\; x - 1 \le 0$。
+
+\begin{enumerate}
+  \item \textbf{Lagrange 函数}：引入对偶变量 $\lambda \ge 0$，
+  \[
+    L(x, \lambda) = x^2 + \lambda(x - 1), \qquad x \in \mathbb{R},\; \lambda \ge 0.
+  \]
+
+  \item \textbf{对偶函数}：固定 $\lambda \ge 0$，$L(\cdot, \lambda)$ 是关于 $x$ 的开口向上二次函数。令
+  \[
+    \frac{\partial L(x, \lambda)}{\partial x} = 2x + \lambda = 0 \implies x(\lambda) = -\frac{\lambda}{2}.
+  \]
+  代回得对偶函数（定义在 $\lambda \ge 0$ 上）：
+  \[
+    g(\lambda) = \inf_{x \in \mathbb{R}} L(x, \lambda)
+    = \left(-\frac{\lambda}{2}\right)^2 + \lambda\left(-\frac{\lambda}{2} - 1\right)
+    = -\frac{\lambda^2}{4} - \lambda.
+  \]
+
+  \item \textbf{对偶问题}：
+  \[
+    \begin{aligned}
+      \max_{\lambda} \quad & -\frac{\lambda^2}{4} - \lambda \\
+      \text{s.t.} \quad & \lambda \ge 0.
+    \end{aligned}
+  \]
+
+  \item \textbf{原、对偶最优值与对偶间隙}：
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{原问题}：目标函数 $x^2 \ge 0$ 在 $x^* = 0$ 处取最小值，且 $x^* = 0$ 满足约束 $0 - 1 = -1 \le 0$，故原最优值 $p^* = 0$；
+    \item \textbf{对偶问题}：当 $\lambda \ge 0$ 时，$g'(\lambda) = -\frac{\lambda}{2} - 1 < 0$，故 $g(\lambda)$ 在 $[0, +\infty)$ 上严格单调递减，在 $\lambda^* = 0$ 处取得最大值，对偶最优值 $d^* = g(0) = 0$；
+    \item \textbf{对偶间隙}：$p^* - d^* = 0 - 0 = 0$，\textbf{不存在对偶间隙}（强对偶性成立；也符合原问题为凸优化且 $x = 0$ 满足 Slater 条件 $x - 1 < 0$ 的结论）。
+  \end{itemize}
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 2（等式约束二次问题的对偶分析）}{Lagrange 函数与对偶函数，11.02 p.2，14/61}
+
+原问题为 $\min_{x\in\mathbb{R}} x^2 \;\text{s.t.}\; x = 1$（将约束写作 $x - 1 = 0$）。
+
+\begin{enumerate}
+  \item \textbf{Lagrange 函数}：引入自由乘子 $\nu \in \mathbb{R}$，
+  \[
+    L(x, \nu) = x^2 + \nu(x - 1), \qquad x \in \mathbb{R},\; \nu \in \mathbb{R}.
+  \]
+
+  \item \textbf{对偶函数}：对任意 $\nu \in \mathbb{R}$，令 $\frac{\partial L}{\partial x} = 2x + \nu = 0$，得驻点 $x(\nu) = -\frac{\nu}{2}$，代回得
+  \[
+    g(\nu) = \inf_{x \in \mathbb{R}} L(x, \nu) = -\frac{\nu^2}{4} - \nu, \qquad \nu \in \mathbb{R}.
+  \]
+
+  \item \textbf{对偶问题}：
+  \[
+    \max_{\nu \in \mathbb{R}} \; \left(-\frac{\nu^2}{4} - \nu\right).
+  \]
+
+  \item \textbf{原、对偶最优值}：
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{原问题}：唯一可行点为 $x^* = 1$，故原最优值 $p^* = 1^2 = 1$；
+    \item \textbf{对偶问题}：配方得 $g(\nu) = -\frac{1}{4}(\nu + 2)^2 + 1 \le 1$，在 $\nu^* = -2$ 处取全局最大值，故对偶最优值 $d^* = g(-2) = 1$。
+  \end{itemize}
+
+  \item \textbf{强对偶性判断}：
+  由于 $p^* = d^* = 1$（对偶间隙 $p^* - d^* = 0$），\textbf{强对偶性成立}。（也可由弱化 Slater 条件解释：原问题为凸优化，仅有仿射约束且可行域非空，故强对偶性必成立。）
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 3（最大熵问题的定义域与 Slater 条件）}{最优性条件，11.09 p.24，60/61}
+
+原问题为 $\min_x \sum_{i=1}^n x_i \log x_i \;\text{s.t.}\; Ax \le b,\; \mathbf{1}^\top x = 1$。
+
+\begin{enumerate}
+  \item \textbf{问题的定义域}：
+  参照课程记号（约定 $0\log 0 = 0$），目标函数 $f_0(x) = \sum_{i=1}^n x_i \log x_i$ 的定义域为非负象限，而约束函数 $Ax - b$ 与 $\mathbf{1}^\top x - 1$ 在全空间 $\mathbb{R}^n$ 上均有定义，因此问题的定义域为
+  \[
+    \mathcal{D} = \operatorname{dom} f_0 = \mathbb{R}_+^n = \{x \in \mathbb{R}^n \mid x_i \ge 0,\; i = 1, \dots, n\},
+  \]
+  其相对内点集合（亦即内点集合）为
+  \[
+    \operatorname{relint} \mathcal{D} = \mathbb{R}_{++}^n = \{x \in \mathbb{R}^n \mid x_i > 0,\; i = 1, \dots, n\}.
+  \]
+  （注：若直接取 $\operatorname{dom}(x_i\log x_i) = \mathbb{R}_{++}$，则 $\mathcal{D} = \mathbb{R}_{++}^n$，此时同样有 $\operatorname{relint}\mathcal{D} = \mathbb{R}_{++}^n$，后续 (2)--(4) 结论完全一致。）
+
+  \item \textbf{Slater 条件}：
+  存在一点 $x \in \operatorname{relint}\mathcal{D} = \mathbb{R}_{++}^n$（即 $x > 0$），使得不等式约束严格成立且等式约束成立：
+  \[
+    \exists\, x > 0 \quad \text{s.t.} \quad Ax < b,\;\; \mathbf{1}^\top x = 1.
+  \]
+
+  \item \textbf{弱化 Slater 条件}：
+  由于全部不等式约束 $Ax - b \le 0$ 都是仿射约束，仿射不等式不需要严格成立，因此弱化 Slater 条件为：存在一点 $x \in \operatorname{relint}\mathcal{D} = \mathbb{R}_{++}^n$，使得
+  \[
+    \exists\, x > 0 \quad \text{s.t.} \quad Ax \le b,\;\; \mathbf{1}^\top x = 1.
+  \]
+
+  \item \textbf{强对偶性判断}：\textbf{成立}。
+  理由如下：函数 $t \mapsto t\log t$ 在 $(0, +\infty)$ 上满足 $(t\log t)'' = \frac{1}{t} > 0$（并在 $t=0$ 连续延拓），故目标函数 $f_0(x) = \sum_{i=1}^n x_i\log x_i$ 为凸函数；所有约束均为仿射约束，因此最大熵问题是凸优化问题。题目所给条件“存在 $x > 0$（即 $x \in \operatorname{relint}\mathcal{D}$）使得 $Ax \le b$ 且 $\mathbf{1}^\top x = 1$”恰好满足第 (3) 问的\textbf{弱化 Slater 条件}，从而强对偶性成立。
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 4（非负约束二次问题的 KKT 求解）}{最优性条件，11.09 p.25，61/61}
+
+将约束写为标准形式 $f_1(x) = -x_1 \le 0,\; f_2(x) = -x_2 \le 0$，引入乘子 $\lambda = (\lambda_1, \lambda_2)^\top \ge 0$，Lagrange 函数为
+\[
+  L(x_1, x_2, \lambda_1, \lambda_2) = (x_1 - 1)^2 + (x_2 + 2)^2 - \lambda_1 x_1 - \lambda_2 x_2.
+\]
+
+\begin{enumerate}
+  \item \textbf{KKT 条件}：
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item 原始可行性：$x_1 \ge 0,\quad x_2 \ge 0$；
+    \item 对偶可行性：$\lambda_1 \ge 0,\quad \lambda_2 \ge 0$；
+    \item 互补松弛条件：$\lambda_1 x_1 = 0,\quad \lambda_2 x_2 = 0$（即 $\lambda_1(-x_1)=0,\;\lambda_2(-x_2)=0$）；
+    \item 稳定性条件（$\nabla_x L(x, \lambda) = 0$）：
+    \[
+      2(x_1 - 1) - \lambda_1 = 0, \qquad 2(x_2 + 2) - \lambda_2 = 0.
+    \]
+  \end{itemize}
+
+  \item \textbf{求最优解}：
+  原问题目标函数为强凸二次函数、约束为线性不等式，且存在严格可行点（如 $x = (1, 1)^\top > 0$）满足 Slater 条件，故强对偶性成立，KKT 条件是原对偶最优解的充要条件。求解 KKT 系统：
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item 由 $2(x_1 - 1) = \lambda_1 \ge 0$ 得 $x_1 \ge 1 > 0$，再由 $\lambda_1 x_1 = 0$ 推出 $\lambda_1^* = 0$，代回稳定性方程得 $x_1^* = 1$；
+    \item 由 $x_2 \ge 0$ 得 $\lambda_2 = 2(x_2 + 2) \ge 4 > 0$，再由 $\lambda_2 x_2 = 0$ 推出 $x_2^* = 0$，代回稳定性方程得 $\lambda_2^* = 4$。
+  \end{itemize}
+  因此原问题的唯一最优解为 $x^* = (1, 0)^\top$（最优值为 $f_0(x^*) = (1 - 1)^2 + (0 + 2)^2 = 4$）。
+
+  \item \textbf{对应的最优 Lagrange 乘子}：
+  由上述求解得 $\lambda^* = (\lambda_1^*, \lambda_2^*)^\top = (0, 4)^\top$。
+
+  \item \textbf{验证互补松弛条件}：
+  将 $x^* = (1, 0)^\top$ 与 $\lambda^* = (0, 4)^\top$ 代入：
+  \[
+    \lambda_1^* (-x_1^*) = 0 \times (-1) = 0, \qquad
+    \lambda_2^* (-x_2^*) = 4 \times 0 = 0,
+  \]
+  互补松弛条件成立（第一条约束 $x_1 \ge 0$ 非紧故 $\lambda_1^* = 0$，第二条约束 $x_2 \ge 0$ 在边界取紧故 $x_2^* = 0$）。
+\end{enumerate}
+
+\end{document}

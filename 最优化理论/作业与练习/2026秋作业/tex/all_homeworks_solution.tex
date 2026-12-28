@@ -1,0 +1,665 @@
+\documentclass[10.5pt,a4paper]{ctexart}
+\usepackage[left=2.0cm,right=2.0cm,top=2.2cm,bottom=2.1cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[hidelinks,bookmarks=true,bookmarksnumbered=false]{hyperref}
+
+% 黑白打印高对比度配色（纯黑正文 + 深灰辅注 + 浅灰摘要左线）
+\definecolor{meta}{HTML}{444444}
+\definecolor{rulegray}{HTML}{222222}
+\definecolor{subrule}{HTML}{888888}
+
+\linespread{1.18}
+\setlength{\parskip}{3pt}
+\setlist[enumerate,1]{label=(\arabic*),leftmargin=2.2em,itemsep=3.5pt,topsep=3pt,parsep=1pt}
+\setlist[itemize,1]{leftmargin=1.6em,itemsep=1.5pt,topsep=2pt,parsep=1pt}
+
+% 页眉页脚设置
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{meta} 最优化理论（2026 秋）· 历次作业答案汇总}
+\fancyhead[R]{\footnotesize\color{meta}\leftmark}
+\fancyfoot[C]{\footnotesize\color{meta} 第 \thepage{} 页 / 共 \pageref{LastPage} 页}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{firstpage}{
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\color{meta} 第 \thepage{} 页 / 共 \pageref{LastPage} 页}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% 章标题（自动注册 PDF 书签与页眉，标签紧贴标题防跨页错位）
+\newcommand{\chaphead}[3]{%
+  \par\addvspace{12pt}\goodbreak%
+  \noindent\phantomsection\label{#1}%
+  \addcontentsline{toc}{section}{#2}%
+  \markboth{#2}{}%
+  {\large\bfseries #2}\hfill{\footnotesize\color{meta} #3}%
+  \par\nopagebreak\vspace{2pt}\noindent{\color{rulegray}\hrule height 1.0pt}\nopagebreak\vspace{6pt}%
+}
+
+% 每题解答标题 + 一句话题干提示（防标题与题干拆页）
+\newcommand{\solhead}[3]{%
+  \vspace{8pt}\noindent%
+  {\normalsize\bfseries #1}\hfill{\footnotesize\color{meta}[#2]}%
+  \par\nopagebreak\vspace{1.5pt}\noindent{\color{subrule}\hrule height 0.5pt}\nopagebreak\vspace{3pt}%
+  \noindent{\small\color{meta}\textbf{题干摘要：}#3}\par\nopagebreak\vspace{2pt}%
+}
+
+\begin{document}
+\thispagestyle{firstpage}
+
+\begin{center}
+  {\LARGE\bfseries 最优化理论（2026 秋）历次作业答案汇总}\\[5pt]
+  {\small\color{meta} 与《历次作业题目汇总（打印版）》题号严格一一对应（第 1--5 章共 29 题 · 详细推导与证明版 · 黑白打印友好）}
+\end{center}
+\vspace{2pt}
+
+% 首页紧凑速查目录
+\begin{center}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{llcc}
+  \toprule
+  \textbf{章节} & \textbf{涵盖专题} & \textbf{题号范围} & \textbf{起始页} \\
+  \midrule
+  第一章：凸集、凸函数与凸优化 & 基础知识、凸集、凸函数、凸优化问题 & 1.1--1.13（13 题） & 第 \pageref{ch:1} 页 \\
+  第二章：对偶理论 & Lagrange 对偶、Slater 条件、KKT 条件 & 2.1--2.4（4 题） & 第 \pageref{ch:2} 页 \\
+  第三章：无约束优化算法 & 精确/Armijo 线搜索、梯度法近似、$L$-光滑 & 3.1--3.4（4 题） & 第 \pageref{ch:3} 页 \\
+  第四章：约束优化算法 & 二次罚函数法、增广拉格朗日乘子法（ALM） & 4.1--4.4（4 题） & 第 \pageref{ch:4} 页 \\
+  第五章：随机优化算法 & 随机建模、SAA vs SA、Oracle、光滑下降界 & 5.1--5.4（4 题） & 第 \pageref{ch:5} 页 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================
+\chaphead{ch:1}{第一章：凸集、凸函数与凸优化}{共 13 题（1.1 -- 1.13）}
+
+\solhead{习题 1.1（Cauchy-Schwarz 与 Hölder 不等式）}{基础知识，09.14 p.8，33/123}{设 $x,y\in\mathbb{R}^n$，写出 Cauchy-Schwarz 与 Hölder 不等式并证 $|x^\top y|\le \|x\|_\infty\|y\|_1$。}
+\begin{enumerate}
+  \item \textbf{Cauchy-Schwarz 不等式}：对任意 $x, y \in \mathbb{R}^n$，有
+  \[
+    |x^\top y| \le \|x\|_2 \|y\|_2 = \left(\sum_{i=1}^n x_i^2\right)^{\!1/2}\left(\sum_{i=1}^n y_i^2\right)^{\!1/2},
+  \]
+  当且仅当 $x, y$ 线性相关时等号成立。
+  \item \textbf{与 Hölder 不等式的关系}：Cauchy-Schwarz 不等式是 Hölder 不等式在共轭指标取 $p = q = 2$（满足 $\frac{1}{2}+\frac{1}{2}=1$）时的特例。
+  \item \textbf{Hölder 不等式}：对 $p, q > 1$ 且 $\frac{1}{p} + \frac{1}{q} = 1$，对任意 $x, y \in \mathbb{R}^n$，有
+  \[
+    |x^\top y| \le \sum_{i=1}^n |x_i y_i| \le \|x\|_p \|y\|_q = \left(\sum_{i=1}^n |x_i|^p\right)^{\!1/p}\left(\sum_{i=1}^n |y_i|^q\right)^{\!1/q}.
+  \]
+  \item \textbf{证明 $|x^\top y| \le \|x\|_\infty \|y\|_1$}：对任意 $p > 1$，取 $q = \frac{p}{p-1} > 1$，则 $\frac{1}{p} + \frac{1}{q} = 1$，由 Hölder 不等式有 $|x^\top y| \le \|x\|_p \|y\|_q$。令 $p \to +\infty$（从而 $q \to 1^+$）：
+  \begin{itemize}
+    \item 由 $\|x\|_\infty \le \|x\|_p \le n^{1/p}\|x\|_\infty$ 及 $\lim_{p\to+\infty} n^{1/p} = 1$，由夹逼定理得 $\lim_{p\to+\infty}\|x\|_p = \|x\|_\infty$；
+    \item 有限和函数 $q \mapsto \left(\sum_{i=1}^n |y_i|^q\right)^{1/q}$ 在 $q = 1$ 处连续，故 $\lim_{q\to 1^+}\|y\|_q = \sum_{i=1}^n |y_i| = \|y\|_1$。
+  \end{itemize}
+  在 $|x^\top y| \le \|x\|_p\|y\|_q$ 两端令 $p \to +\infty$ 即得 $|x^\top y| \le \|x\|_\infty \|y\|_1$。（注：亦可视为 $p=\infty, q=1$ 端点情形，直接由 $|x^\top y| \le \sum_i |x_i||y_i| \le (\max_j |x_j|)\sum_i |y_i|$ 验证。）
+\end{enumerate}
+
+\solhead{习题 1.2（常用函数的梯度与 Hessian 计算）}{基础知识，09.14 p.9，34/123}{求二次型、线性最小二乘、log-sum-exp 与欧氏范数平方的梯度和 Hessian。}
+\begin{enumerate}
+  \item $f(x) = \frac{1}{2}x^\top Qx + q^\top x + r$（$Q \in \mathbb{S}^n$，即 $Q^\top = Q$）：
+  \[
+    \nabla f(x) = \frac{1}{2}(Q + Q^\top)x + q = Qx + q, \qquad \nabla^2 f(x) = Q.
+  \]
+  \item $f(x) = \frac{1}{2}\|Ax - b\|_2^2 = \frac{1}{2}x^\top(A^\top A)x - (A^\top b)^\top x + \frac{1}{2}b^\top b$（注意 $A^\top A \in \mathbb{S}^n$）：
+  \[
+    \nabla f(x) = A^\top(Ax - b), \qquad \nabla^2 f(x) = A^\top A.
+  \]
+  \item $f(x) = \log(e^{x_1} + \cdots + e^{x_n})$：令 $z_i = e^{x_i} > 0$，$z = (z_1,\dots,z_n)^\top$，$S = \mathbf{1}^\top z = \sum_{k=1}^n z_k$，则 $\frac{\partial f}{\partial x_i} = \frac{z_i}{S}$，$\frac{\partial^2 f}{\partial x_i^2} = \frac{z_i S - z_i^2}{S^2}$，$\frac{\partial^2 f}{\partial x_i\partial x_j} = -\frac{z_i z_j}{S^2}\ (i\neq j)$，矩阵形式为
+  \[
+    \nabla f(x) = \frac{1}{\mathbf{1}^\top z}\,z, \qquad
+    \nabla^2 f(x) = \frac{1}{(\mathbf{1}^\top z)^2}\left[(\mathbf{1}^\top z)\operatorname{diag}(z) - z z^\top\right].
+  \]
+  \item $f(x) = \|x\|_2^2 = x^\top x = \frac{1}{2}x^\top(2I)x$：取 (1) 中 $Q = 2I, q = 0, r = 0$，得 $\nabla f(x) = 2x$，$\nabla^2 f(x) = 2I$。
+\end{enumerate}
+
+\solhead{习题 1.3（Taylor 展开与下降方向）}{基础知识，09.14 p.10，35/123}{写出 $f(x+d)$ 的一阶/二阶 Taylor 展开，证 $\nabla f(x)^\top d < 0$ 为下降方向并说明 $-\nabla f(x)$ 的性质。}
+\begin{enumerate}
+  \item \textbf{一阶 Taylor 展开}（$f$ 连续可微）：$f(x + d) = f(x) + \nabla f(x)^\top d + o(\|d\|)$（或中值形式 $f(x+d) = f(x) + \nabla f(x+\theta d)^\top d,\; \theta\in(0,1)$）。
+  \item \textbf{二阶 Taylor 展开}（$f$ 二阶连续可微）：$f(x + d) = f(x) + \nabla f(x)^\top d + \frac{1}{2}d^\top\nabla^2 f(x)d + o(\|d\|^2)$（或中值余项 $\frac{1}{2}d^\top\nabla^2 f(x+\theta d)d$）。
+  \item \textbf{下降方向证明}：由 $\nabla f(x)^\top d < 0$ 知 $d \neq 0$。对 $t > 0$，由一阶 Taylor 展开得
+  \[
+    f(x + td) - f(x) = t\nabla f(x)^\top d + o(t\|d\|) = t\left(\nabla f(x)^\top d + \frac{o(t)}{t}\right).
+  \]
+  因 $\lim_{t\to 0^+}\frac{o(t)}{t} = 0$ 且 $\nabla f(x)^\top d < 0$，由极限保号性存在 $T > 0$，使对一切 $t \in (0, T)$ 有 $\nabla f(x)^\top d + \frac{o(t)}{t} < 0$，故 $f(x + td) < f(x)$，即 $d$ 是 $f$ 在 $x$ 处的一个下降方向。
+  \item \textbf{负梯度方向}：取 $d = -\nabla f(x)$。当 $\nabla f(x) \neq 0$ 时，$\nabla f(x)^\top d = -\|\nabla f(x)\|_2^2 < 0$，由 (3) 知 $-\nabla f(x)$ 必为下降方向（且为单位范数下的最速下降方向）。
+\end{enumerate}
+
+\solhead{习题 1.4（锥、凸锥与闭凸锥的判别）}{凸集，09.21 p.8，53/123}{判断 $C_1 = \mathbb{R}_+^n$、$C_2 = \{x_2 \ge |x_1|\}$、$C_3 = \{x_1^2 + x_2^2 \le 1\}$、$C_4 = \{x_1 > 0, x_2 > 0\}$、$C_5 = \{0\}$ 是否为锥、凸锥或闭凸锥。}
+
+课程定义回顾：集合 $C \subseteq \mathbb{R}^n$ 称为\textbf{锥}，若 $\forall x \in C,\; \forall \theta \ge 0$ 有 $\theta x \in C$（注意 $\theta = 0$ 蕴含非空锥必含原点 $0$）；既是锥又是凸集则称\textbf{凸锥}（等价于 $\forall x_1, x_2 \in C,\; \theta_1, \theta_2 \ge 0 \implies \theta_1 x_1 + \theta_2 x_2 \in C$）；若同时为闭集则称\textbf{闭凸锥}。
+
+\begin{enumerate}
+  \item $C_1 = \mathbb{R}_+^n$：\textbf{是锥、凸锥、闭凸锥}。
+  对任意 $x, y \in \mathbb{R}_+^n$ 与 $\theta_1, \theta_2 \ge 0$，各分量 $(\theta_1 x + \theta_2 y)_i = \theta_1 x_i + \theta_2 y_i \ge 0$，故是凸锥；又 $C_1 = \bigcap_{i=1}^n \{x : -x_i \le 0\}$ 为有限个闭半空间的交，是闭集，从而为闭凸锥。
+
+  \item $C_2 = \{x \in \mathbb{R}^2 : x_2 \ge |x_1|\}$（二维二阶锥 / 冰激凌锥）：\textbf{是锥、凸锥、闭凸锥}。
+  对任意 $x, y \in C_2$ 与 $\theta_1, \theta_2 \ge 0$，由三角不等式有
+  \[
+    |\theta_1 x_1 + \theta_2 y_1| \le \theta_1 |x_1| + \theta_2 |y_1| \le \theta_1 x_2 + \theta_2 y_2,
+  \]
+  故 $\theta_1 x + \theta_2 y \in C_2$，是凸锥；函数 $h(x) = |x_1| - x_2$ 连续，$C_2 = h^{-1}((-\infty, 0])$ 为闭集，从而为闭凸锥。
+
+  \item $C_3 = \{x \in \mathbb{R}^2 : x_1^2 + x_2^2 \le 1\}$（单位闭圆盘）：\textbf{不是锥，也不是凸锥、不是闭凸锥}（仅是闭凸集）。
+  反例：取 $x = (1, 0)^\top \in C_3$ 与 $\theta = 2 \ge 0$，则 $\theta x = (2, 0)^\top$ 满足 $2^2 + 0^2 = 4 > 1$，不在 $C_3$ 内，违反锥的定义。
+
+  \item $C_4 = \{x \in \mathbb{R}^2 : x_1 > 0,\; x_2 > 0\}$（第一象限开集）：\textbf{按课程 $\theta \ge 0$ 的定义，不是锥，也不是凸锥、不是闭凸锥}（仅是开凸集）。
+  理由：取 $x = (1, 1)^\top \in C_4$ 与 $\theta = 0 \ge 0$，则 $\theta x = (0, 0)^\top \notin C_4$，不含原点故不是锥；此外 $C_4$ 是开集而非闭集（如序列 $(1/k, 1/k)^\top \in C_4$ 收敛于 $(0,0)^\top \notin C_4$）。（注：若按个别教材采用 $\theta > 0$ 的弱锥定义，则 $C_4$ 是锥、凸锥，但仍非闭凸锥。）
+
+  \item $C_5 = \{0\}$：\textbf{是锥、凸锥、闭凸锥}。
+  对任意 $x_1 = x_2 = 0 \in C_5$ 及 $\theta_1, \theta_2 \ge 0$，均有 $\theta_1 x_1 + \theta_2 x_2 = 0 \in C_5$，故为凸锥；单点集在 $\mathbb{R}^n$ 中为闭集，故是闭凸锥。
+\end{enumerate}
+
+\solhead{习题 1.5（椭球的凸性、退化形式与半轴长度）}{凸集，09.21 p.9，54/123}{给定 $P \in \mathbb{S}_{++}^n, x_c \in \mathbb{R}^n$ 与椭球 $E = \{x : (x - x_c)^\top P(x - x_c) \le 1\}$，证 $E$ 为凸集并分析 $P = r^{-2}I$ 与特征值影响。}
+\begin{enumerate}
+  \item \textbf{证明 $E$ 是凸集}：
+  因为 $P \in \mathbb{S}_{++}^n$ 为对称正定矩阵，可作谱分解 $P = Q\Lambda Q^\top$（$Q$ 正交，$\Lambda = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$ 且 $\lambda_i > 0$），从而对称正定平方根矩阵 $P^{1/2} = Q\Lambda^{1/2}Q^\top$ 及其逆 $P^{-1/2} = Q\Lambda^{-1/2}Q^\top$ 均存在。令 $u = P^{1/2}(x - x_c)$，则 $x = x_c + P^{-1/2}u$，且
+  \[
+    (x - x_c)^\top P (x - x_c) = \big(P^{1/2}(x - x_c)\big)^\top \big(P^{1/2}(x - x_c)\big) = \|u\|_2^2.
+  \]
+  因此椭球可改写为
+  \[
+    E = \big\{x_c + P^{-1/2}u \;\big|\; \|u\|_2 \le 1\big\} = f\big(B_2(0, 1)\big),
+  \]
+  其中 $B_2(0, 1) = \{u \in \mathbb{R}^n : \|u\|_2 \le 1\}$ 是欧氏单位球（凸集），$f(u) = P^{-1/2}u + x_c$ 为仿射映射。由仿射映射保持凸性立得 $E$ 是凸集。
+
+  \item \textbf{当 $P = r^{-2}I$（$r > 0$）时}：
+  约束 $(x - x_c)^\top (r^{-2}I)(x - x_c) \le 1$ 化为 $\|x - x_c\|_2^2 \le r^2$，即 $\|x - x_c\|_2 \le r$。因此 $E$ 是以 $x_c$ 为球心、$r$ 为半径的\textbf{闭欧氏球（$\ell_2$-范数球）}。
+
+  \item \textbf{$P$ 的特征值对椭球半轴长度的影响}：
+  设 $P = Q\Lambda Q^\top$，其中 $Q = [q_1, \dots, q_n]$ 的列向量 $q_i$ 为单位正交特征向量，对应特征值 $\lambda_1, \dots, \lambda_n > 0$。作正交坐标变换 $y = Q^\top(x - x_c)$，则椭球方程化为标准形式：
+  \[
+    (x - x_c)^\top P (x - x_c) = y^\top \Lambda y = \sum_{i=1}^n \lambda_i y_i^2 = \sum_{i=1}^n \frac{y_i^2}{\big(1/\sqrt{\lambda_i}\big)^2} \le 1.
+  \]
+  由此可见：椭球的各主轴方向即为 $P$ 的特征向量方向 $q_i$，而沿第 $i$ 个主轴的\textbf{半轴长度为 $\dfrac{1}{\sqrt{\lambda_i}}$}。因此：
+  \begin{itemize}
+    \item 特征值 $\lambda_i$ \textbf{越大}，对应方向的半轴 $1/\sqrt{\lambda_i}$ \textbf{越短}（椭球在该方向越“压扁”）；
+    \item 特征值 $\lambda_i$ \textbf{越小}，对应方向的半轴 $1/\sqrt{\lambda_i}$ \textbf{越长}（椭球在该方向越“拉长”）；
+    \item 条件数 $\kappa(P) = \lambda_{\max}/\lambda_{\min}$ 越大，椭球越狭长（偏心率越大）。
+  \end{itemize}
+\end{enumerate}
+
+\solhead{习题 1.6（对称矩阵锥、半正定锥、正定矩阵集与谱面体）}{凸集，09.21 p.10，55/123}{证 $\mathbb{S}^n, \mathbb{S}_+^n$ 为凸锥、$\mathbb{S}_{++}^n$ 为凸集但非凸锥，并判 $\{X\in\mathbb{S}^n : \operatorname{tr}(X)=1, X\succeq 0\}$ 凸性。}
+\begin{enumerate}
+  \item \textbf{证明 $\mathbb{S}^n$ 是凸锥}：任取 $X, Y \in \mathbb{S}^n$（即 $X^\top = X, Y^\top = Y$）及 $\theta_1, \theta_2 \ge 0$，有
+  \[
+    (\theta_1 X + \theta_2 Y)^\top = \theta_1 X^\top + \theta_2 Y^\top = \theta_1 X + \theta_2 Y,
+  \]
+  故 $\theta_1 X + \theta_2 Y \in \mathbb{S}^n$。因此 $\mathbb{S}^n$ 是凸锥（事实上是线性子空间）。
+
+  \item \textbf{证明 $\mathbb{S}_+^n$ 是凸锥}：任取 $X, Y \in \mathbb{S}_+^n$ 及 $\theta_1, \theta_2 \ge 0$。首先由 (1) 知 $\theta_1 X + \theta_2 Y \in \mathbb{S}^n$；其次对任意向量 $v \in \mathbb{R}^n$，有
+  \[
+    v^\top (\theta_1 X + \theta_2 Y) v = \theta_1 \underbrace{(v^\top X v)}_{\ge 0} + \theta_2 \underbrace{(v^\top Y v)}_{\ge 0} \ge 0,
+  \]
+  故 $\theta_1 X + \theta_2 Y \succeq 0$，即 $\theta_1 X + \theta_2 Y \in \mathbb{S}_+^n$。因此 $\mathbb{S}_+^n$ 是凸锥。
+
+  \item \textbf{证明 $\mathbb{S}_{++}^n$ 是凸集}：任取 $X, Y \in \mathbb{S}_{++}^n$ 及 $\theta \in [0, 1]$。显然 $\theta X + (1 - \theta)Y \in \mathbb{S}^n$；对任意非零向量 $v \in \mathbb{R}^n \setminus \{0\}$，因为 $v^\top X v > 0,\; v^\top Y v > 0$ 且 $\theta, 1-\theta \ge 0$ 不同时为 $0$，有
+  \[
+    v^\top \big(\theta X + (1 - \theta)Y\big) v = \theta (v^\top X v) + (1 - \theta)(v^\top Y v) > 0,
+  \]
+  故 $\theta X + (1 - \theta)Y \in \mathbb{S}_{++}^n$，因此 $\mathbb{S}_{++}^n$ 是凸集。
+
+  \item \textbf{说明 $\mathbb{S}_{++}^n$ 为什么不是凸锥}：
+  按课程凸锥定义，对集合中任意元素 $X$ 和任意 $\theta \ge 0$ 必须有 $\theta X \in \mathbb{S}_{++}^n$。但取 $X = I \in \mathbb{S}_{++}^n$ 与 $\theta = 0 \ge 0$，得到 $\theta X = 0 \notin \mathbb{S}_{++}^n$（零矩阵不是正定矩阵）。由于不含原点 $0$，$\mathbb{S}_{++}^n$ 不是锥，从而不是凸锥。
+
+  \item \textbf{判断 $S = \{X \in \mathbb{S}^n : \operatorname{tr}(X) = 1,\; X \succeq 0\}$（密度矩阵集合 / 谱面体）是否为凸集}：\textbf{是凸集}。
+  \begin{itemize}
+    \item \textbf{直接验证}：任取 $X, Y \in S$ 与 $\theta \in [0, 1]$，令 $Z = \theta X + (1 - \theta)Y$。由 (2) 知 $Z \in \mathbb{S}_+^n$；又由迹的线性性得 $\operatorname{tr}(Z) = \theta\operatorname{tr}(X) + (1 - \theta)\operatorname{tr}(Y) = \theta\cdot 1 + (1 - \theta)\cdot 1 = 1$，故 $Z \in S$。
+    \item \textbf{保凸运算视角}：$S = \mathbb{S}_+^n \cap \{X \in \mathbb{S}^n : \operatorname{tr}(X) = 1\}$ 是半正定凸锥与仿射超平面的交集，故必为凸集。
+  \end{itemize}
+\end{enumerate}
+
+\solhead{习题 1.7（凸集的保凸运算与并集反例）}{凸集，09.21 p.11，56/123}{证明有限交、任意族交、仿射像与仿射原像保凸，并举例说明两凸集之并不一定为凸集。}
+\begin{enumerate}
+  \item \textbf{两凸集交集保凸}：任取 $x, y \in C_1 \cap C_2$ 与 $\theta \in [0, 1]$。因为 $x, y \in C_1$ 且 $C_1$ 凸，故 $\theta x + (1 - \theta)y \in C_1$；同理 $\theta x + (1 - \theta)y \in C_2$。从而 $\theta x + (1 - \theta)y \in C_1 \cap C_2$，即 $C_1 \cap C_2$ 是凸集。
+
+  \item \textbf{任意族凸集交集保凸}：任取 $x, y \in \bigcap_{i \in I} C_i$ 与 $\theta \in [0, 1]$。对每个指标 $i \in I$，均有 $x, y \in C_i$；因每个 $C_i$ 是凸集，故 $\theta x + (1 - \theta)y \in C_i$ 对一切 $i \in I$ 成立。因此 $\theta x + (1 - \theta)y \in \bigcap_{i \in I} C_i$，即 $\bigcap_{i \in I} C_i$ 是凸集。
+
+  \item \textbf{仿射映射的像保凸}：任取 $y_1, y_2 \in f(C)$ 与 $\theta \in [0, 1]$。由像集定义，存在 $x_1, x_2 \in C$ 使得 $y_1 = Ax_1 + b,\; y_2 = Ax_2 + b$。于是
+  \[
+    \theta y_1 + (1 - \theta) y_2 = \theta(Ax_1 + b) + (1 - \theta)(Ax_2 + b) = A\big(\theta x_1 + (1 - \theta)x_2\big) + b = f\big(\theta x_1 + (1 - \theta)x_2\big).
+  \]
+  因 $C$ 为凸集知 $\theta x_1 + (1 - \theta)x_2 \in C$，故 $\theta y_1 + (1 - \theta)y_2 \in f(C)$，即 $f(C)$ 是凸集。
+
+  \item \textbf{仿射映射的原像保凸}：任取 $x_1, x_2 \in g^{-1}(D)$ 与 $\theta \in [0, 1]$，则 $g(x_1) \in D,\; g(x_2) \in D$。计算
+  \[
+    g\big(\theta x_1 + (1 - \theta)x_2\big) = A\big(\theta x_1 + (1 - \theta)x_2\big) + b = \theta(Ax_1 + b) + (1 - \theta)(Ax_2 + b) = \theta g(x_1) + (1 - \theta)g(x_2).
+  \]
+  因 $D$ 为凸集知 $\theta g(x_1) + (1 - \theta)g(x_2) \in D$，故 $\theta x_1 + (1 - \theta)x_2 \in g^{-1}(D)$，即 $g^{-1}(D)$ 是凸集。
+
+  \item \textbf{两凸集并集非凸的反例}：在 $\mathbb{R}$ 中取两个闭区间（凸集）$C_1 = [0, 1]$ 与 $C_2 = [2, 3]$（或两个单点集 $\{0\}, \{2\}$）。取 $x = 1 \in C_1 \subseteq C_1 \cup C_2$，$y = 2 \in C_2 \subseteq C_1 \cup C_2$，$\theta = \frac{1}{2}$，其中点 $\frac{1}{2}x + \frac{1}{2}y = 1.5 \notin C_1 \cup C_2$，故 $C_1 \cup C_2$ 不是凸集。
+\end{enumerate}
+
+\solhead{习题 1.8（凸函数的一阶条件与梯度单调性）}{凸函数，10.12 p.25，88/123}{写出一阶条件、证 $\nabla f(x^*)=0$ 为全局最优解、举非凸反例并证梯度映射单调性。}
+\begin{enumerate}
+  \item \textbf{一阶条件}：若 $f : \mathbb{R}^n \to \mathbb{R}$ 在凸定义域 $\operatorname{dom} f$ 上连续可微，则 $f$ 凸当且仅当 $\forall x, y \in \operatorname{dom} f$ 有 $f(y) \ge f(x) + \nabla f(x)^\top(y - x)$。
+  \item \textbf{驻点即全局最优解}：令 $x = x^*$，由 $\nabla f(x^*) = 0$ 及一阶条件，对任意 $y \in \operatorname{dom} f$ 有 $f(y) \ge f(x^*) + \nabla f(x^*)^\top(y - x^*) = f(x^*)$，故 $x^*$ 是全局最优解。
+  \item \textbf{非凸情形反例}：\textbf{不能}推出局部最优（驻点可能是极大值点或鞍点/拐点）。例如：$f(x) = -x^2$ 在 $x^* = 0$ 处为全局极大值点；$f(x) = x^3$ 在 $x^* = 0$ 处为拐点（任意邻域含负值）；$f(x_1, x_2) = x_1^2 - x_2^2$ 在 $(0,0)$ 处为鞍点。
+  \item \textbf{梯度单调性证明}：对任意 $x, y \in \operatorname{dom} f$，写出 $f(y) \ge f(x) + \nabla f(x)^\top(y - x)$ 与 $f(x) \ge f(y) + \nabla f(y)^\top(x - y)$，两式相加消去 $f(x) + f(y)$ 并移项即得 $\big(\nabla f(y) - \nabla f(x)\big)^\top(y - x) \ge 0$。
+\end{enumerate}
+
+\newpage
+\solhead{习题 1.9（log-sum-exp 函数的凸性证明）}{凸函数，10.12 p.26，89/123}{对 $f(x) = \log(\sum_{i=1}^n e^{x_i})$ 计算梯度与 Hessian、证明其矩阵形式及半正定性并推出凸性。}
+\begin{enumerate}
+  \item \textbf{计算 $\nabla f(x)$}：令 $z_i = e^{x_i} > 0$，$z = (z_1, \dots, z_n)^\top$，则 $\frac{\partial f}{\partial x_i} = \frac{z_i}{\mathbf{1}^\top z}$，故 $\nabla f(x) = \dfrac{1}{\mathbf{1}^\top z}\,z$。
+  \item \textbf{$\nabla^2 f(x)$ 的矩阵形式}：$\nabla^2 f(x) = \dfrac{1}{(\mathbf{1}^\top z)^2}\left[(\mathbf{1}^\top z)\operatorname{diag}(z) - z z^\top\right]$。
+  \item \textbf{证明矩阵形式}：对 $\frac{\partial f}{\partial x_i} = \frac{z_i}{\mathbf{1}^\top z}$ 关于 $x_j$ 求偏导（$\frac{\partial z_k}{\partial x_j} = \delta_{kj} z_j$）：当 $i = j$ 时 $\frac{\partial^2 f}{\partial x_i^2} = \frac{(\mathbf{1}^\top z)z_i - z_i^2}{(\mathbf{1}^\top z)^2}$；当 $i \neq j$ 时 $\frac{\partial^2 f}{\partial x_i\partial x_j} = -\frac{z_i z_j}{(\mathbf{1}^\top z)^2}$。合并即得 $[\nabla^2 f(x)]_{ij} = \frac{1}{(\mathbf{1}^\top z)^2}[(\mathbf{1}^\top z)z_i\delta_{ij} - z_i z_j]$，即所证矩阵形式。
+  \item \textbf{利用 Cauchy-Schwarz 证 $\nabla^2 f(x) \succeq 0$}：对任意 $v \in \mathbb{R}^n$，
+  \[
+    v^\top \nabla^2 f(x) v = \frac{1}{(\mathbf{1}^\top z)^2}\left[\left(\sum_{i=1}^n z_i\right)\left(\sum_{i=1}^n z_i v_i^2\right) - \left(\sum_{i=1}^n z_i v_i\right)^2\right].
+  \]
+  因 $z_i > 0$，取 $a_i = \sqrt{z_i},\; b_i = \sqrt{z_i} v_i$，由 Cauchy-Schwarz 不等式 $(a^\top b)^2 \le \|a\|_2^2 \|b\|_2^2$ 得 $\left(\sum_i z_i v_i\right)^2 \le \left(\sum_i z_i\right)\left(\sum_i z_i v_i^2\right)$，故 $v^\top \nabla^2 f(x) v \ge 0$，即 $\nabla^2 f(x) \succeq 0$。
+  \item \textbf{推出 $f$ 为凸函数}：$\operatorname{dom} f = \mathbb{R}^n$ 为凸集，$f \in C^2(\mathbb{R}^n)$ 且处处 $\nabla^2 f(x) \succeq 0$，由二阶充要条件知 $f$ 是凸函数。
+\end{enumerate}
+
+\solhead{习题 1.10（集合的示性函数与凸性）}{凸函数，10.12 p.27，90/123}{证明 $C$ 凸 $\iff \delta_C$ 凸，判断 $0$-$1$ 示性函数 $\delta'_C$ 凸性并在 $C=[0,1]$ 上验证。}
+\begin{enumerate}
+  \item \textbf{证明 $C$ 是凸集 $\iff \delta_C$ 是凸函数}：注意到 $\operatorname{dom}\delta_C = C$。
+  \begin{itemize}
+    \item ($\Rightarrow$) 若 $C$ 凸，任取 $x, y \in \mathbb{R}^n$ 与 $\theta \in [0, 1]$：若 $x, y \in C$，则 $\theta x + (1-\theta)y \in C$，两端均为 $0$；若 $x \notin C$ 或 $y \notin C$（$\theta\in(0,1)$），右端为 $+\infty$，不等式自动成立。故 $\delta_C$ 凸。
+    \item ($\Leftarrow$) 若 $\delta_C$ 凸，任取 $x, y \in C$ 与 $\theta \in [0, 1]$，有 $\delta_C(\theta x + (1-\theta)y) \le \theta\cdot 0 + (1-\theta)\cdot 0 = 0 < +\infty$，故 $\theta x + (1-\theta)y \in C$，即 $C$ 为凸集。
+  \end{itemize}
+  \item \textbf{判断 $\delta'_C$}：\textbf{不一定为凸函数}（仅当 $C = \emptyset$ 或 $C = \mathbb{R}^n$ 为常函数时凸；对任何非空真凸集均不凸）。
+  \item \textbf{在 $C = [0, 1]$ 上验证}：取 $x = 1 \in C,\; y = 2 \notin C,\; \theta = \frac{1}{2}$，则 $\theta x + (1-\theta)y = 1.5 \notin [0,1]$，但 $\delta'_C(1.5) = 1 > \frac{1}{2} = \frac{1}{2}\delta'_C(1) + \frac{1}{2}\delta'_C(2)$，违反凸函数定义。
+\end{enumerate}
+
+\solhead{习题 1.11（凸优化问题的判别）}{凸优化问题，10.26 p.9，121/123}{判断 4 个具体极小化问题是否为凸优化问题并说明理由。}
+\begin{enumerate}
+  \item \textbf{是}。目标 $x_1^2 + x_2^2$ 的 Hessian 为 $2I \succeq 0$（凸）；等式 $x_1+x_2=1$ 为仿射、不等式 $-x_1 \le 0, -x_2 \le 0$ 为线性，可行域为凸集。
+  \item \textbf{不是}。目标 $|x_1|+|x_2| = \|x\|_1$ 虽凸，但等式约束 $x_1^2+x_2^2 = 1$ 非仿射，可行域为单位圆周非凸（如 $(1,0), (-1,0)$ 可行但中点 $(0,0)$ 不可行）。
+  \item \textbf{是}。目标 $e^{x_1} + e^{x_2}$ 为凸函数之非负加权和（凸）；约束 $x_1+x_2 \le 0$ 为线性不等式，可行域为闭半空间（凸集）。
+  \item \textbf{是}。目标 $-\log x$ 在 $\mathbb{R}_{++}$ 上满足 $(-\log x)'' = 1/x^2 > 0$（严格凸）；可行域 $[1, +\infty) \subset \mathbb{R}_{++}$ 为凸集。
+\end{enumerate}
+
+\solhead{习题 1.12（凸优化局部最优即全局最优及唯一性）}{凸优化问题，10.26 p.10，122/123}{对凸优化 $\min_{x\in X} f_0(x)$，证局部最优即全局最优，及严格凸/强凸下最优解至多一个。}
+\begin{enumerate}
+  \item \textbf{局部最优即全局最优}：设 $\bar{x} \in X$ 为局部最优解（存在 $R > 0$ 使 $z \in X, \|z-\bar{x}\| \le R \implies f_0(\bar{x}) \le f_0(z)$）。反证：若存在 $y \in X$ 使 $f_0(y) < f_0(\bar{x})$（则 $y \neq \bar{x}$），取 $\theta \in \left(0, \min\left\{1, \frac{R}{\|y-\bar{x}\|}\right\}\right)$，令 $z = (1-\theta)\bar{x} + \theta y$。由 $X$ 凸知 $z \in X$ 且 $\|z - \bar{x}\| = \theta\|y - \bar{x}\| < R$；由 $f_0$ 凸知 $f_0(z) \le (1-\theta)f_0(\bar{x}) + \theta f_0(y) < f_0(\bar{x})$，与局部最优性矛盾！
+  \item \textbf{严格凸唯一性}：反证：设 $x_1^* \neq x_2^* \in X$ 均为全局最优解（最优值 $p^*$）。由 $X$ 凸知 $\hat{x} = \frac{1}{2}(x_1^* + x_2^*) \in X$；由严格凸性得 $f_0(\hat{x}) < \frac{1}{2}f_0(x_1^*) + \frac{1}{2}f_0(x_2^*) = p^*$，矛盾！
+  \item \textbf{强凸唯一性}：$\mu$-强凸（$\mu > 0$）蕴含严格凸（因 $-\frac{\mu}{2}\theta(1-\theta)\|x-y\|_2^2 < 0$），由 (2) 立得至多一个最优解（或直接对中点得 $f_0(\hat{x}) \le p^* - \frac{\mu}{8}\|x_1^* - x_2^*\|_2^2 < p^*$，矛盾）。
+\end{enumerate}
+
+\solhead{习题 1.13（非负约束凸优化的一阶最优性条件）}{凸优化问题，10.26 p.11，123/123}{证明非负约束一阶充要条件 $x^*\ge 0, \nabla f_0(x^*)\ge 0, x_i^*[\nabla f_0(x^*)]_i=0$，并解 $(x_1-2)^2+(x_2+1)^2$。}
+\begin{enumerate}
+  \item \textbf{充要性证明}：可行域 $X = \mathbb{R}_+^n$ 为凸集，一阶最优性充要条件为 $\nabla f_0(x^*)^\top(y - x^*) \ge 0,\; \forall y \ge 0$。
+  \begin{itemize}
+    \item ($\Rightarrow$) 对任意 $i$ 取 $y = x^* + e_i \ge 0$ 得 $[\nabla f_0(x^*)]_i \ge 0$，即 $\nabla f_0(x^*) \ge 0$；取 $y = 0$ 得 $\sum_{i=1}^n x_i^*[\nabla f_0(x^*)]_i \le 0$，结合各项非负必有 $x_i^*[\nabla f_0(x^*)]_i = 0\ (\forall i)$。
+    \item ($\Leftarrow$) 对任意 $y \ge 0$，$\nabla f_0(x^*)^\top(y - x^*) = \sum_i [\nabla f_0(x^*)]_i y_i - \sum_i x_i^*[\nabla f_0(x^*)]_i \ge 0$，故 $x^*$ 最优。
+  \end{itemize}
+  \item \textbf{应用于 $f(x_1, x_2) = (x_1 - 2)^2 + (x_2 + 1)^2$（$x_1, x_2 \ge 0$）}：$\nabla f(x) = (2(x_1 - 2),\; 2(x_2 + 1))^\top$，充要条件为 $x_1^*, x_2^* \ge 0$，$2(x_1^* - 2) \ge 0,\; 2(x_2^* + 1) \ge 0$，$2x_1^*(x_1^* - 2) = 0,\; 2x_2^*(x_2^* + 1) = 0$。
+  \item \textbf{求最优解}：由 $x_1^* - 2 \ge 0 \implies x_1^* \ge 2 > 0$ 得 $x_1^* = 2$；由 $x_2^* \ge 0 \implies x_2^* + 1 \ge 1 > 0$ 得 $x_2^* = 0$。唯一最优解 $x^* = (2, 0)^\top$，最优值 $f(x^*) = 1$。
+  \item \textbf{验证互补性}：$\nabla f(2, 0) = (0, 2)^\top \ge 0$，$x_1^*[\nabla f(x^*)]_1 = 2 \times 0 = 0$，$x_2^*[\nabla f(x^*)]_2 = 0 \times 2 = 0$，成立。
+\end{enumerate}
+
+% ============================================================
+\chaphead{ch:2}{第二章：对偶理论}{去重后共 4 题（2.1 -- 2.4）}
+
+\solhead{习题 2.1（不等式约束二次问题的对偶分析）}{11.02 p.1 \& 11.09 p.23 重复}{对 $\min_{x\in\mathbb{R}} x^2\;\text{s.t.}\; x - 1 \le 0$，求 Lagrange 函数、对偶函数、对偶问题、最优值及对偶间隙。}
+\begin{enumerate}
+  \item \textbf{Lagrange 函数}：$L(x, \lambda) = x^2 + \lambda(x - 1)$，其中 $x \in \mathbb{R},\; \lambda \ge 0$。
+  \item \textbf{对偶函数}：固定 $\lambda \ge 0$，令 $\frac{\partial L}{\partial x} = 2x + \lambda = 0 \implies x(\lambda) = -\frac{\lambda}{2}$，代回得
+  \[
+    g(\lambda) = \inf_{x\in\mathbb{R}} L(x, \lambda) = \left(-\frac{\lambda}{2}\right)^2 + \lambda\left(-\frac{\lambda}{2} - 1\right) = -\frac{\lambda^2}{4} - \lambda \qquad (\lambda \ge 0).
+  \]
+  \item \textbf{对偶问题}：$\max_{\lambda \ge 0} \left(-\dfrac{\lambda^2}{4} - \lambda\right)$。
+  \item \textbf{原、对偶最优值与对偶间隙}：原问题在 $x^* = 0$（满足 $0 - 1 \le 0$）处取最优值 $p^* = 0$；对偶函数在 $\lambda \ge 0$ 上导数 $g'(\lambda) = -\frac{\lambda}{2} - 1 < 0$ 严格递减，在 $\lambda^* = 0$ 处取极大值 $d^* = g(0) = 0$。对偶间隙 $p^* - d^* = 0$，\textbf{不存在对偶间隙}（强对偶性成立；也满足 Slater 条件如 $x = 0$）。
+\end{enumerate}
+
+\solhead{习题 2.2（等式约束二次问题的对偶分析）}{Lagrange 函数与对偶函数，11.02 p.2，14/61}{对 $\min_{x\in\mathbb{R}} x^2\;\text{s.t.}\; x = 1$，求 Lagrange 函数、对偶函数、对偶问题、最优值并判强对偶性。}
+\begin{enumerate}
+  \item \textbf{Lagrange 函数}（约束写作 $x - 1 = 0$）：$L(x, \nu) = x^2 + \nu(x - 1)$，其中 $\nu \in \mathbb{R}$。
+  \item \textbf{对偶函数}：由 $\frac{\partial L}{\partial x} = 2x + \nu = 0 \implies x(\nu) = -\frac{\nu}{2}$，得 $g(\nu) = \inf_{x\in\mathbb{R}} L(x, \nu) = -\dfrac{\nu^2}{4} - \nu\;(\nu \in \mathbb{R})$。
+  \item \textbf{对偶问题}：$\max_{\nu \in \mathbb{R}} \left(-\dfrac{\nu^2}{4} - \nu\right)$。
+  \item \textbf{原、对偶最优值}：原问题唯一可行点 $x^* = 1$，故 $p^* = 1$；对偶函数配方 $g(\nu) = -\frac{1}{4}(\nu + 2)^2 + 1$ 在 $\nu^* = -2$ 处取最大值 $d^* = 1$。
+  \item \textbf{强对偶性}：$p^* = d^* = 1$，\textbf{强对偶性成立}（仅有仿射约束且可行的凸问题满足弱化 Slater 条件）。
+\end{enumerate}
+
+\solhead{习题 2.3（最大熵问题的定义域与 Slater 条件）}{最优性条件，11.09 p.24，60/61}{对 $\min_x \sum_{i=1}^n x_i\log x_i\;\text{s.t.}\; Ax \le b,\; \mathbf{1}^\top x = 1$，求定义域、Slater/弱化 Slater 条件并判强对偶性。}
+\begin{enumerate}
+  \item \textbf{定义域}：按课程约定 $0\log 0 = 0$，目标函数定义域为非负象限，约束在 $\mathbb{R}^n$ 全定义，故问题定义域为 $\mathcal{D} = \operatorname{dom} f_0 = \mathbb{R}_+^n$，其相对内点集合为 $\operatorname{relint}\mathcal{D} = \mathbb{R}_{++}^n = \{x \in \mathbb{R}^n : x > 0\}$。（若直接取 $\mathcal{D} = \mathbb{R}_{++}^n$，其相对内点同为 $\mathbb{R}_{++}^n$，后续结论完全相同。）
+  \item \textbf{Slater 条件}：存在 $x \in \operatorname{relint}\mathcal{D} = \mathbb{R}_{++}^n$（即 $x > 0$），使不等式约束严格成立且等式约束成立：$\exists\, x > 0\;\text{s.t.}\; Ax < b,\; \mathbf{1}^\top x = 1$。
+  \item \textbf{弱化 Slater 条件}：因不等式约束 $Ax - b \le 0$ 全为仿射约束，无需严格成立，故弱化为：$\exists\, x > 0\;\text{s.t.}\; Ax \le b,\; \mathbf{1}^\top x = 1$。
+  \item \textbf{强对偶性判断}：\textbf{成立}。目标函数满足 $(t\log t)'' = 1/t > 0$（凸函数），所有约束为仿射，故为凸优化问题；存在 $x > 0$ 使 $Ax \le b$ 且 $\mathbf{1}^\top x = 1$ 恰好满足弱化 Slater 条件，因此强对偶性成立。
+\end{enumerate}
+
+\solhead{习题 2.4（非负约束二次问题的 KKT 求解）}{最优性条件，11.09 p.25，61/61}{对 $\min_{x\in\mathbb{R}^2} (x_1-1)^2+(x_2+2)^2\;\text{s.t.}\; x_1,x_2\ge 0$，写 KKT 条件、求最优解与乘子并验证互补松弛。}
+
+将约束写为 $-x_1 \le 0,\; -x_2 \le 0$，Lagrange 函数 $L(x, \lambda) = (x_1 - 1)^2 + (x_2 + 2)^2 - \lambda_1 x_1 - \lambda_2 x_2$。
+\begin{enumerate}
+  \item \textbf{KKT 条件}：原始可行 $x_1, x_2 \ge 0$；对偶可行 $\lambda_1, \lambda_2 \ge 0$；互补松弛 $\lambda_1 x_1 = 0,\; \lambda_2 x_2 = 0$；稳定性 $2(x_1 - 1) - \lambda_1 = 0,\; 2(x_2 + 2) - \lambda_2 = 0$。
+  \item \textbf{求最优解}：原问题为强凸二次规划且满足 Slater 条件（如 $(1,1)^\top > 0$），KKT 为充要条件。由 $\lambda_1 = 2(x_1 - 1) \ge 0 \implies x_1 \ge 1 > 0$ 结合 $\lambda_1 x_1 = 0$ 得 $\lambda_1^* = 0,\; x_1^* = 1$；由 $x_2 \ge 0 \implies \lambda_2 = 2(x_2 + 2) \ge 4 > 0$ 结合 $\lambda_2 x_2 = 0$ 得 $x_2^* = 0,\; \lambda_2^* = 4$。唯一最优解 $x^* = (1, 0)^\top$（最优值 $4$）。
+  \item \textbf{最优 Lagrange 乘子}：$\lambda^* = (\lambda_1^*, \lambda_2^*)^\top = (0, 4)^\top$。
+  \item \textbf{验证互补松弛}：$\lambda_1^*(-x_1^*) = 0 \times (-1) = 0$，$\lambda_2^*(-x_2^*) = 4 \times 0 = 0$，均成立。
+\end{enumerate}
+
+% ============================================================
+\chaphead{ch:3}{第三章：无约束优化算法}{共 4 题（3.1 -- 3.4）}
+
+\solhead{习题 3.1（正定二次函数的精确线搜索）}{线搜索，11.16 p.1，20/73}{对正定二次函数 $f(x)=\frac{1}{2}x^\top Qx + q^\top x + r$，推导 $\phi(\alpha), \phi'(\alpha)$、精确步长公式及负梯度方向步长正性。}
+\begin{enumerate}
+  \item \textbf{展开 $\phi(\alpha) = f(x^k + \alpha d^k)$}：利用 $Q^\top = Q$ 及 $\nabla f(x^k) = Qx^k + q$，
+  \[
+    \phi(\alpha) = \frac{1}{2}(x^k+\alpha d^k)^\top Q(x^k+\alpha d^k) + q^\top(x^k+\alpha d^k) + r
+    = f(x^k) + \alpha \nabla f(x^k)^\top d^k + \frac{1}{2}\alpha^2 (d^k)^\top Q d^k.
+  \]
+  \item \textbf{计算 $\phi'(\alpha)$}：$\phi'(\alpha) = \nabla f(x^k)^\top d^k + \alpha (d^k)^\top Q d^k$。
+  \item \textbf{推导精确线搜索步长}：设 $d^k \neq 0$ 为下降方向（$\nabla f(x^k)^\top d^k < 0$）。由 $Q \succ 0$ 知 $\phi''(\alpha) = (d^k)^\top Q d^k > 0$，$\phi(\alpha)$ 严格凸。令 $\phi'(\alpha_k) = 0$ 得唯一全局极小点
+  \[
+    \alpha_k = -\frac{\nabla f(x^k)^\top d^k}{(d^k)^\top Q d^k} > 0,
+  \]
+  即 $\min_{\alpha \ge 0}\phi(\alpha)$ 的唯一精确步长。
+  \item \textbf{当 $d^k = -\nabla f(x^k)$ 时}：记 $g^k = \nabla f(x^k)$，代入得 $\alpha_k = \dfrac{\|\nabla f(x^k)\|_2^2}{\nabla f(x^k)^\top Q \nabla f(x^k)}$。
+  \item \textbf{步长为正的原因}：若 $x^k$ 非最优点则 $g^k = \nabla f(x^k) \neq 0$，分子 $\|g^k\|_2^2 > 0$；又 $Q$ 对称正定，对非零向量 $g^k$ 必有分母 $(g^k)^\top Q g^k > 0$，故 $\alpha_k > 0$。
+\end{enumerate}
+
+\solhead{习题 3.2（Armijo 回退法及其收敛性质）}{线搜索，11.16 p.2，21/73}{写 Armijo 回退法伪代码、解释几何缩减原因、证有限步终止性，并分析 $\alpha=0$ 无效及设下界原因。}
+\begin{enumerate}
+  \item \textbf{伪代码}：
+  \begin{center}
+  \small
+  \begin{tabular}{p{0.92\linewidth}}
+    \toprule
+    \textbf{Algorithm: Armijo 回退线搜索（Backtracking Line Search）} \\
+    \midrule
+    \textbf{输入}：当前点 $x^k$，下降方向 $d^k$（$\nabla f_0(x^k)^\top d^k < 0$），初步长 $\alpha_{\max}>0$，缩减比例 $\gamma\in(0,1)$，参数 $c_1\in(0,1)$。\\
+    1. $\alpha \leftarrow \alpha_{\max}$；\quad
+    2. \textbf{while} $f_0(x^k + \alpha d^k) > f_0(x^k) + c_1 \alpha \nabla f_0(x^k)^\top d^k$ \textbf{do}\quad $\alpha \leftarrow \gamma \alpha$;\quad \textbf{end while}\\
+    3. \textbf{return} $\alpha_k = \alpha$。\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \item \textbf{为何令 $\alpha \leftarrow \gamma\alpha$}：步长过大可能跨过函数谷底导致下降不足甚至上升，而步长足够小时一阶项主导必然满足 Armijo 准则。按 $\gamma\in(0,1)$ 几何缩减既能指数级快速进入满足区，又能防止最终步长过小（若回退过，则 $\alpha_k > \gamma\alpha_{\text{fail}}$）。
+  \item \textbf{有限步终止性证明}：由一阶 Taylor 展开，对 $\alpha > 0$ 有
+  \[
+    f_0(x^k + \alpha d^k) - f_0(x^k) - c_1 \alpha \nabla f_0(x^k)^\top d^k
+    = \alpha\left[(1 - c_1)\nabla f_0(x^k)^\top d^k + \frac{o(\alpha)}{\alpha}\right].
+  \]
+  因 $c_1 \in (0,1)$ 且 $\nabla f_0(x^k)^\top d^k < 0$，有 $(1-c_1)\nabla f_0(x^k)^\top d^k < 0$。又 $\lim_{\alpha\to 0^+}\frac{o(\alpha)}{\alpha}=0$，存在 $\bar{\alpha} > 0$ 使对一切 $\alpha \in (0, \bar{\alpha}]$ 满足 Armijo 准则。因 $\gamma^j \alpha_{\max} \to 0^+$，取有限整数 $m = \max\left\{0, \left\lceil \frac{\ln(\bar{\alpha}/\alpha_{\max})}{\ln\gamma}\right\rceil\right\}$，至多 $m$ 次回退必终止并返回正步长 $\alpha_k \ge \gamma^m\alpha_{\max} > 0$。
+  \item \textbf{为何 $\alpha = 0$ 无效}：$\alpha = 0$ 使 Armijo 不等式两端相等平凡成立，但 $x^{k+1} = x^k$ 迭代停滞、函数值无任何下降。
+  \item \textbf{设下界 $\alpha_{\min} > 0$ 的原因}：防止浮点舍入误差（$x^k+\alpha d^k$ 与 $x^k$ 数值不可分）、梯度噪声导致 $d^k$ 实非下降方向或病态不可微处导致死循环或下溢为 $0$，便于及时停机或重启容错。
+\end{enumerate}
+
+\solhead{习题 3.3（梯度下降法的二次近似解释）}{梯度类算法，11.16 p.21，39/73}{极小化局部二次模型 $m_k(x) = f_0(x^k) + \langle\nabla f_0(x^k), x-x^k\rangle + \frac{1}{2\alpha}\|x-x^k\|^2$，分析 $\alpha$ 对曲率与稳定性的影响及非光滑推广。}
+\begin{enumerate}
+  \item \textbf{求极小值} 与 (2) \textbf{证极小点为 $x^{k+1} = x^k - \alpha\nabla f_0(x^k)$}：
+  记 $m_k(x) = f_0(x^k) + \langle\nabla f_0(x^k), x-x^k\rangle + \frac{1}{2\alpha}\|x-x^k\|_2^2$（$\alpha > 0$）。其梯度与 Hessian 为 $\nabla m_k(x) = \nabla f_0(x^k) + \frac{1}{\alpha}(x - x^k)$、$\nabla^2 m_k(x) = \frac{1}{\alpha}I \succ 0$（强凸）。令 $\nabla m_k(x) = 0$ 得唯一全局极小点 $x^{k+1} = x^k - \alpha\nabla f_0(x^k)$，代回得极小值 $m_k(x^{k+1}) = f_0(x^k) - \frac{\alpha}{2}\|\nabla f_0(x^k)\|_2^2$。（亦可直接配方：$m_k(x) = f_0(x^k) - \frac{\alpha}{2}\|\nabla f_0(x^k)\|_2^2 + \frac{1}{2\alpha}\|x - (x^k - \alpha\nabla f_0(x^k))\|_2^2$。）
+  \item[\textnormal{(3)}] \textbf{$\alpha$ 对曲率的影响}：模型曲率矩阵为 $\frac{1}{\alpha}I$。$\alpha$ 越小曲率越大、二次碗越“陡峭”，近端惩罚越重、更新越保守；$\alpha$ 越大曲率越小、抛物面越“平缓”，步幅越大。
+  \item[\textnormal{(4)}] \textbf{$\alpha$ 过大的问题}：当 $\alpha$ 过大（如 $L$-光滑时 $\alpha > 1/L$，尤其 $\alpha \ge 2/L$），近似模型曲率低于原函数局部曲率，不再构成全局上界，步幅过大越过谷底，导致目标值不降反升、震荡甚至发散。
+  \item[\textnormal{(5)}] \textbf{$f_0$ 不连续可微时的修改}：不可微点梯度不存在且无光滑二次上界；可对一般非光滑凸函数用次梯度法，对复合问题 $g(x)+r(x)$ 仅线性化光滑项 $g$ 并保留 $r$ 得邻近梯度法（PGM：$x^{k+1} = \operatorname{prox}_{\alpha r}(x^k - \alpha\nabla g(x^k))$），或保留整体 $f_0$ 得邻近点算法（PPA）。
+\end{enumerate}
+
+\solhead{习题 3.4（$L$-光滑单侧上界的四个等价条件）}{梯度类算法，11.16 p.22，40/73}{对连续可微（可能非凸）函数 $f_0$，证 (1) $\nabla^2 f_0 \preceq LI$、(2) 梯度单侧增量界、(3) 下降引理、(4) $\frac{L}{2}\|x\|^2 - f_0(x)$ 凸四者等价。}
+
+\textbf{证明}：令辅助函数 $g(x) := \frac{L}{2}\|x\|_2^2 - f_0(x)$，则 $g \in C^1(\mathbb{R}^n)$ 且 $\nabla g(x) = Lx - \nabla f_0(x)$；若 $f_0 \in C^2$，则 $\nabla^2 g(x) = LI - \nabla^2 f_0(x)$。直接展开验证恒等式：
+\begin{equation}
+  g(y) - g(x) - \langle\nabla g(x), y-x\rangle
+  = \frac{L}{2}\|y-x\|_2^2 - \big(f_0(y) - f_0(x) - \langle\nabla f_0(x), y-x\rangle\big). \label{eq:l_id}
+\end{equation}
+\begin{itemize}
+  \item \textbf{(4) $\Rightarrow$ (3)}：$g$ 凸且连续可微 $\Rightarrow g(y) - g(x) - \langle\nabla g(x), y-x\rangle \ge 0$，由 \eqref{eq:l_id} 移项立得 (3)。
+  \item \textbf{(3) $\Rightarrow$ (2)}：将 (3) 与交换 $x, y$ 后的不等式 $f_0(x) \le f_0(y) + \langle\nabla f_0(y), x-y\rangle + \frac{L}{2}\|x-y\|_2^2$ 相加，消去 $f_0(x)+f_0(y)$ 即得 $\langle\nabla f_0(x) - \nabla f_0(y), x-y\rangle \le L\|x-y\|_2^2$。
+  \item \textbf{(2) $\Rightarrow$ (3)}：令 $\varphi(t) = f_0(x + t(y-x)),\; t\in[0,1]$，由微积分基本定理及 (2)：
+  \begin{align*}
+    f_0(y) - f_0(x) - \langle\nabla f_0(x), y-x\rangle
+    &= \int_0^1 \frac{1}{t}\big\langle\nabla f_0(x + t(y-x)) - \nabla f_0(x),\; t(y-x)\big\rangle\,dt \\
+    &\le \int_0^1 \frac{1}{t}\cdot L\|t(y-x)\|_2^2\,dt = L\|x-y\|_2^2\int_0^1 t\,dt = \frac{L}{2}\|x-y\|_2^2.
+  \end{align*}
+  \item \textbf{(3) $\Rightarrow$ (4)}：由 \eqref{eq:l_id}，(3) 等价于 $g$ 处处满足一阶条件 $g(v) \ge g(u) + \langle\nabla g(u), v-u\rangle$。任取 $x, y \in \mathbb{R}^n$ 及 $\theta \in [0,1]$，令 $z = \theta x + (1-\theta)y$，分别对 $(z,x)$、$(z,y)$ 应用该不等式并按 $\theta, 1-\theta$ 加权相加，得 $\theta g(x) + (1-\theta)g(y) \ge g(z)$，故 $g$ 为凸函数。
+  \item \textbf{(4) $\iff$ (1)（当 $f_0 \in C^2(\mathbb{R}^n)$ 时）}：由凸函数二阶充要条件，$g$ 凸 $\iff \nabla^2 g(x) = LI - \nabla^2 f_0(x) \succeq 0 \iff \nabla^2 f_0(x) \preceq LI$。
+\end{itemize}
+全程无需假设 $f_0$ 为凸函数。$\hfill\square$
+
+% ============================================================
+\chaphead{ch:4}{第四章：约束优化算法}{共 4 题（4.1 -- 4.4）}
+
+\solhead{习题 4.1（约束优化与无约束算法的本质差异）}{罚函数法，11.25 p.9，8/65}{解释无约束算法不能直接用于约束问题的原因、GD 越界机理、最优解梯度非零原因、举边界最优例并说明核心问题。}
+\begin{enumerate}
+  \item \textbf{无约束算法不能直接使用的原因}：无约束算法在全空间 $\mathbb{R}^n$ 搜索、仅追求目标下降而不感知可行域 $\mathcal{X}$，易走出 $\mathcal{X}$ 产生无意义解（或越出定义域），且其寻找 $\nabla f_0 = 0$ 的停机准则与约束边界最优性不匹配；此外无约束问题可能下无界而约束问题有良好有限解。
+  \item \textbf{GD 可能产生不可行点}：$-\nabla f_0(x^k)$ 仅指示局部下降最快方向而无视 $\mathcal{X}$ 几何边界。若 $x^k$ 在边界且 $-\nabla f_0(x^k)$ 指向 $\mathcal{X}$ 外，则任意 $\alpha_k > 0$ 均使 $x^{k+1} \notin \mathcal{X}$；即便在内部，步长稍大也会跨出边界。
+  \item \textbf{最优解未必 $\nabla f_0(x^*) = 0$}：约束最优仅要求对所有\textbf{可行方向} $d$ 满足 $\nabla f_0(x^*)^\top d \ge 0$。当 $x^*$ 位于边界时，只要负梯度方向指向不可行区（被约束“挡住”），即使 $\nabla f_0(x^*) \neq 0$ 也无法在可行域内继续下降。
+  \item \textbf{边界最优解举例}：
+  \begin{itemize}
+    \item 一维：$\min_x (x-2)^2\;\text{s.t.}\; x \in [0,1]$，唯一最优解为右边界 $x^* = 1$，$f_0'(1) = -2 \neq 0$；从 $x^0=1$ 做一步 GD 得 $x^1 = 1 + 2\alpha_0 > 1 \notin [0,1]$。
+    \item 二维：$\min (x_1-2)^2 + (x_2+1)^2\;\text{s.t.}\; x_1, x_2 \ge 0$，最优解在边界 $x^* = (2, 0)^\top$，梯度 $(0,2)^\top \neq 0$。
+  \end{itemize}
+  \item \textbf{为何“处理约束”是核心}：算法必须在“目标下降”与“满足多样复杂约束（非线性、等式/不等式、高维耦合）”间取得平衡；约束处理机制（投影、罚函数、ALM、ADMM、内点法）直接决定了算法适用范围、收敛速度、计算复杂度与数值稳定性。
+\end{enumerate}
+
+\solhead{习题 4.2（等式约束的变量消去法与罚函数法）}{罚函数法，11.25 p.10，9/65}{讨论变量消去适用条件、举例、非线性难点，阐述二次罚函数法框架并比较两者适用范围。}
+\begin{enumerate}
+  \item \textbf{可消去变量的常见情形}：线性等式约束 $Ax = b$（行满秩 $p < n$，高斯消元或零空间参数化 $x = x_0 + Zu$），以及少数能解析显式解出 $x_B = \psi(x_N)$ 的简单非线性等式约束（理论上对应隐函数定理中雅可比子矩阵非奇异且存在全局显式解）。
+  \item \textbf{简单例子}：$\min x_1^2 + 2x_2^2\;\text{s.t.}\; x_1 + x_2 = 1$，消去 $x_2 = 1 - x_1$ 得无约束问题 $\min_{x_1} 3x_1^2 - 4x_1 + 2$，求导得 $x_1^* = \frac{2}{3},\; x_2^* = \frac{1}{3}$。
+  \item \textbf{非线性等式难以消去的原因}：一般非线性方程组无闭式解析解；存在多解/多分支（隐函数仅局部有效）；强行代入后目标函数急剧复杂并破坏凸性、稀疏性与可分结构；高维消元计算量大且数值不稳定。
+  \item \textbf{二次罚函数法框架}：构造 $P_E(x, \sigma) = f_0(x) + \frac{\sigma}{2}\sum_{i=1}^p h_i(x)^2$（$\sigma > 0$）。
+  \begin{itemize}
+    \item \textbf{Step 1}：给定初值 $x^0$、初始罚参数 $\sigma_0 > 0$、增长系数 $\rho > 1$，令 $k = 0$；
+    \item \textbf{Step 2}：若满足收敛准则（如 $\|h(x^k)\| \le \varepsilon$ 且满足近似 KKT），输出 $x^k$；
+    \item \textbf{Step 3}：以 $x^k$ 为初值用无约束算法求解 $x^{k+1} = \arg\min_x P_E(x, \sigma_k)$；
+    \item \textbf{Step 4}：更新 $\sigma_{k+1} = \rho\sigma_k$（使 $\sigma_k \to +\infty$），$k \leftarrow k + 1$，返回 Step 2。
+  \end{itemize}
+  \item \textbf{适用范围对比}：
+  \begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{>{\bfseries}p{2.1cm} p{5.8cm} p{5.8cm}}
+    \toprule
+    比较维度 & \textbf{变量消去法} & \textbf{罚函数法} \\
+    \midrule
+    适用约束类型 & 线性等式及极少数可显式求解的简单非线性等式；难处理不等式。 & 一般非线性等式约束，且易推广至不等式约束（如 $\frac{\sigma}{2}\sum [\max\{0, g_j(x)\}]^2$）。 \\
+    可行性特征 & 迭代全程严格保持可行，且降低变量维数（$n \to n - p$）。 & 外点法，迭代中允许不可行，在 $\sigma_k \to +\infty$ 极限下趋于可行。 \\
+    结构与规模 & 适合中小规模；消元填充易破坏稀疏/可分结构。 & 通用性强，易复用无约束求解器，适合大规模复杂约束。 \\
+    数值稳定性 & 无病态罚参数问题，依赖消元精度与矩阵条件数。 & $\sigma_k$ 过大时子问题 Hessian 易严重病态（ill-conditioned）。 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{enumerate}
+
+\solhead{习题 4.3（增广拉格朗日函数的构造与对比）}{增广拉格朗日乘子法，11.25 p.29，27/65}{对等式约束问题写出 Lagrange 函数、二次罚函数与增广拉格朗日函数 $L_\sigma(x,\lambda)$，说明组合意义并比较 $L_\sigma$ 与 $P_E$。}
+\begin{enumerate}
+  \item \textbf{Lagrange 函数}（引入乘子 $\lambda = (\lambda_1, \dots, \lambda_p)^\top \in \mathbb{R}^p$）：
+  \[
+    L(x, \lambda) = f_0(x) + \sum_{i=1}^p \lambda_i h_i(x).
+  \]
+  \item \textbf{二次罚函数}（$\sigma > 0$ 为罚因子）：
+  \[
+    P_E(x, \sigma) = f_0(x) + \frac{\sigma}{2}\sum_{i=1}^p |h_i(x)|^2.
+  \]
+  \item \textbf{增广拉格朗日函数}：
+  \[
+    L_\sigma(x, \lambda) = f_0(x) + \sum_{i=1}^p \lambda_i h_i(x) + \frac{\sigma}{2}\sum_{i=1}^p |h_i(x)|^2.
+  \]
+  \item \textbf{为何可视为 Lagrange 函数与二次罚函数的组合}：
+  \begin{itemize}
+    \item 从\textbf{表达式结构}看：$L_\sigma(x, \lambda) = L(x, \lambda) + \frac{\sigma}{2}\sum_{i=1}^p |h_i(x)|^2$，即在标准 Lagrange 函数上增广了一个二次惩罚项；也可写作 $L_\sigma(x, \lambda) = P_E(x, \sigma) + \sum_{i=1}^p \lambda_i h_i(x)$，即在二次罚函数基础上引入了线性乘子项。
+    \item 从\textbf{优化本质}看：它恰好是等价问题 $\min_x \left\{f_0(x) + \frac{\sigma}{2}\sum_{i=1}^p |h_i(x)|^2\right\}\;\text{s.t.}\; h_i(x)=0$ 的普通 Lagrange 函数——因为当 $h_i(x)=0$ 成立时二次项恒为 $0$，不改变原问题最优解，却在可行域附近显著改善了局部凸性与曲率（使原本无下界或鞍点化的 Lagrange 函数在 $x$ 上变为局部强凸）。
+  \end{itemize}
+  \item \textbf{$L_\sigma(x, \lambda)$ 与 $P_E(x, \sigma)$ 的差别对比}：
+  \begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{>{\bfseries}p{2.1cm} p{5.8cm} p{5.8cm}}
+    \toprule
+    比较维度 & \textbf{二次罚函数 $P_E(x, \sigma)$} & \textbf{增广拉格朗日函数 $L_\sigma(x, \lambda)$} \\
+    \midrule
+    引入变量 & 仅含原变量 $x$ 与罚因子 $\sigma$，无对偶乘子信息。 & 同时引入对偶乘子估计 $\lambda$ 与罚因子 $\sigma$。 \\
+    一阶驻点条件 & $\nabla f_0(x) + \sum_i \big(\sigma h_i(x)\big)\nabla h_i(x) = 0$，必须靠 $\sigma h_i(x) \to \lambda_i^*$ 匹配 KKT。 & $\nabla f_0(x) + \sum_i \big(\lambda_i + \sigma h_i(x)\big)\nabla h_i(x) = 0$，乘子项直接承担主要对偶平衡。 \\
+    对 $\sigma$ 的要求 & 当 $\nabla f_0(x^*) \neq 0$ 时，\textbf{必须} $\sigma_k \to +\infty$ 才能使 $h(x^k) \to 0$。 & \textbf{无需} $\sigma_k \to +\infty$：只要 $\sigma$ 超过某有限阈值且 $\lambda^k \to \lambda^*$，即可精确收敛到 $x^*$。 \\
+    数值条件数 & $\sigma_k \to +\infty$ 导致子问题 Hessian 严重病态，难以求解。 & $\sigma_k$ 可保持在适中有限范围，子问题条件数大幅改善、求解稳定高效。 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{enumerate}
+
+\solhead{习题 4.4（增广拉格朗日函数法 ALM 的原理分析）}{增广拉格朗日乘子法，11.25 p.30，28/65}{解析 ALM 迭代中 $x$-子问题含义、乘子更新公式来源、为何近似 $\lambda_i^*$、减弱 $\sigma_k\to+\infty$ 依赖的原因及 $\lambda^k=0$ 关系。}
+\begin{enumerate}
+  \item \textbf{$x$-子问题的含义}：
+  $x^{k+1} \in \arg\min_x L_{\sigma_k}(x, \lambda^k)$ 表示在当前对偶乘子估计 $\lambda^k$ 与罚因子 $\sigma_k$ 固定时，通过求解一个\textbf{无约束优化子问题}来更新原变量 $x$。它在极小化原目标 $f_0(x)$ 的同时，通过线性乘子项 $\sum_i \lambda_i^k h_i(x)$ 校正对偶平衡，并通过二次罚项 $\frac{\sigma_k}{2}\sum_i |h_i(x)|^2$ 惩罚当前约束违背量，促使 $x^{k+1}$ 逼近原问题可行最优解。
+
+  \item \textbf{乘子更新公式的来源}：
+  一方面，由 $x^{k+1}$ 是无约束子问题 $\min_x L_{\sigma_k}(x, \lambda^k)$ 的极小点，必满足一阶必要性条件 $\nabla_x L_{\sigma_k}(x^{k+1}, \lambda^k) = 0$，展开得
+  \[
+    \nabla f_0(x^{k+1}) + \sum_{i=1}^p \underbrace{\big(\lambda_i^k + \sigma_k h_i(x^{k+1})\big)}_{\text{记作 }\lambda_i^{k+1}} \nabla h_i(x^{k+1}) = 0. \tag{$\dagger$}
+  \]
+  对比原问题 KKT 稳定性条件 $\nabla f_0(x^*) + \sum_{i=1}^p \lambda_i^* \nabla h_i(x^*) = 0$，自然引出更新 $\lambda_i^{k+1} = \lambda_i^k + \sigma_k h_i(x^{k+1})$。
+  另一方面（对偶上升视角），对增广对偶函数 $d_{\sigma_k}(\lambda) := \inf_x L_{\sigma_k}(x, \lambda)$，由包络定理其梯度恰为 $\nabla_\lambda d_{\sigma_k}(\lambda^k) = h(x^{k+1})$，因此 $\lambda^{k+1} = \lambda^k + \sigma_k h(x^{k+1})$ 正是对增广对偶问题以步长 $\sigma_k$ 执行的一步\textbf{对偶梯度上升}（亦等价于对原对偶问题做邻近点算法 PPA）。
+
+  \item \textbf{为何 $\lambda_i^k + \sigma_k h_i(x^{k+1})$ 可看作对 $\lambda_i^*$ 的近似}：
+  对比 $(\dagger)$ 与原问题 KKT 稳定性条件
+  \[
+    \nabla f_0(x^*) + \sum_{i=1}^p \lambda_i^* \nabla h_i(x^*) = 0.
+  \]
+  若迭代点 $x^{k+1}$ 充分接近 $x^*$，且约束梯度 $\nabla h_1(x^*), \dots, \nabla h_p(x^*)$ 线性无关（LICQ 约束规范成立），则乘子向量唯一确定，从而 $(\dagger)$ 中 $\nabla h_i(x^{k+1})$ 前的系数 $\lambda_i^k + \sigma_k h_i(x^{k+1})$ 必然逼近真实最优乘子 $\lambda_i^*$。
+
+  \item \textbf{ALM 为什么可以减弱对 $\sigma_k \to +\infty$ 的依赖}：
+  设最优解处 $\nabla f_0(x^*) \neq 0$（从而真实乘子 $\lambda^* \neq 0$）：
+  \begin{itemize}
+    \item 在\textbf{二次罚函数法}中，驻点条件为 $\nabla f_0(x^{k+1}) + \sum_i \big(\sigma_k h_i(x^{k+1})\big)\nabla h_i(x^{k+1}) = 0$，即需要 $\sigma_k h_i(x^{k+1}) \to \lambda_i^* \neq 0$。若既要 $h_i(x^{k+1}) \to 0$ 又要乘积趋于非零常数 $\lambda_i^*$，\textbf{唯一途径}是强迫 $\sigma_k \to +\infty$；
+    \item 在 \textbf{ALM} 中，驻点条件中的乘子系数为 $\lambda_i^k + \sigma_k h_i(x^{k+1}) \to \lambda_i^*$。由于 $\lambda_i^k$ 本身通过迭代逐步逼近 $\lambda_i^*$，那么当 $\lambda_i^k \to \lambda_i^*$ 时，即使 $\sigma_k$ 保持为\textbf{有限常数}（无需趋于无穷），也自然可以同时满足 $\sigma_k h_i(x^{k+1}) \to 0 \implies h_i(x^{k+1}) \to 0$ 且总系数收敛于 $\lambda_i^*$！
+  \end{itemize}
+
+  \item \textbf{当 $\lambda^k = 0$ 时两者子问题的关系}：
+  将 $\lambda^k = 0$ 代入增广拉格朗日函数，线性乘子项 $\sum_{i=1}^p \lambda_i^k h_i(x) = 0$ 消失，此时
+  \[
+    L_{\sigma_k}(x, 0) = f_0(x) + \frac{\sigma_k}{2}\sum_{i=1}^p |h_i(x)|^2 = P_E(x, \sigma_k),
+  \]
+  因此 ALM 的 $x$-子问题\textbf{完全退化为（等价于）}罚参数为 $\sigma_k$ 的二次罚函数法子问题。（例如当 ALM 初始化取 $\lambda^0 = 0$ 时，其第一步迭代与二次罚函数法完全一致。）
+\end{enumerate}
+
+% ============================================================
+\chaphead{ch:5}{第五章：随机优化算法}{共 4 题（5.1 -- 5.4）}
+
+\solhead{习题 5.1（随机优化应用建模与随机性来源）}{随机近似估计，12.9 p.34，104/104}{选择一个熟悉的应用写出随机优化模型，并说明其随机性来源。}
+
+\textbf{示例（机器学习中的总体风险最小化 / 逻辑回归分类）}：
+\begin{itemize}
+  \item \textbf{随机优化模型}：设随机样本 $\xi = (a, b) \sim \mathcal{P}$，其中 $a \in \mathbb{R}^d$ 为输入特征向量，$b \in \{-1, +1\}$ 为二分类标签，$x \in \mathbb{R}^d$ 为待学习的线性分类器参数。考虑带 $\ell_2$ 正则的总体期望风险最小化模型：
+  \[
+    \min_{x \in \mathbb{R}^d} \; f(x) := \mathbb{E}_{\xi \sim \mathcal{P}}\big[F(x; \xi)\big]
+    = \mathbb{E}_{(a, b) \sim \mathcal{P}}\left[\log\big(1 + e^{-b\, a^\top x}\big)\right] + \frac{\lambda}{2}\|x\|_2^2,
+  \]
+  其中 $\lambda \ge 0$ 为正则化系数。若仅有 $N$ 条训练样本 $\{(a_i, b_i)\}_{i=1}^N$，则对应的有限和经验风险模型为 $\min_{x\in\mathbb{R}^d} f_N(x) = \frac{1}{N}\sum_{i=1}^N F(x; \xi_i)$（可写成在均匀分布 $i \sim \operatorname{Unif}\{1, \dots, N\}$ 下的期望）。
+  \item \textbf{随机性来源}：
+  \begin{enumerate}
+    \item \textbf{数据分布未知与有限样本采样}：真实数据联合分布 $\mathcal{P}$ 未知，只能通过独立同分布采样观测到有限训练样本，导致目标函数及其梯度无法精确解析计算；
+    \item \textbf{算法内部小批量随机抽样}：在大规模数据集上（$N$ 极大），每步迭代仅随机抽取索引（或小批量 $\mathcal{B}_k$）计算随机梯度 $g_k = \frac{1}{|\mathcal{B}_k|}\sum_{i\in\mathcal{B}_k}\nabla F(x_k; \xi_i)$，引入了人为的抽样噪声；
+    \item \textbf{观测与标签噪声}：特征采集误差或标签随机翻转也会给单样本损失 $F(x; \xi)$ 带来随机扰动。
+  \end{enumerate}
+\end{itemize}
+（注：亦可选取均值-方差投资组合优化、随机控制系统、在线学习或机会约束调度等课程实例，只需清晰写出含随机变量 $\xi$ 的期望/概率优化模型并指明数据采样、环境扰动或仿真噪声等来源即可。）
+
+\solhead{习题 5.2（样本平均近似 SAA 与随机近似 SA 的比较）}{随机近似估计，12.9 p.34，104/104}{比较样本平均近似（SAA）与随机近似（SA），重点说明两者分别在什么阶段使用样本。}
+
+针对期望最小化问题 $\min_{x \in \mathcal{X}} f(x) = \mathbb{E}[F(x; \xi)]$：
+\begin{itemize}
+  \item \textbf{核心差异（样本使用阶段）}：
+  \begin{enumerate}
+    \item \textbf{样本平均近似（Sample Average Approximation, SAA）——在“建模阶段（优化求解之前）”一次性使用样本}：先抽取一批固定样本 $\xi_1, \dots, \xi_N$，构造确定性的样本平均替代目标
+    \[
+      \min_{x \in \mathcal{X}} \; \hat{f}_N(x) := \frac{1}{N}\sum_{i=1}^N F(x; \xi_i),
+    \]
+    随后将问题完全视为确定性优化问题，调用确定性算法（如 GD、牛顿法、内点法、L-BFGS 等）求解。求解过程中样本集固定不变。
+    \item \textbf{随机近似（Stochastic Approximation, SA）——在“算法迭代过程中”动态、逐步使用样本}：不预先构造全样本替代模型，而是在第 $k$ 步迭代时在线抽取新样本（或小批量）$\xi_k$，直接构造当前点的随机梯度/随机估计 $g(x_k; \xi_k)$ 并立即更新迭代点：
+    \[
+      x_{k+1} = x_k - \alpha_k\, g(x_k; \xi_k) \qquad (\alpha_k > 0).
+    \]
+  \end{enumerate}
+  \item \textbf{系统对比}：
+  \begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{>{\bfseries}p{2.1cm} p{5.8cm} p{5.8cm}}
+    \toprule
+    比较维度 & \textbf{样本平均近似（SAA）} & \textbf{随机近似（SA）} \\
+    \midrule
+    样本使用阶段 & \textbf{优化前（建模阶段）}一次性采样生成确定性替代问题。 & \textbf{优化中（每步迭代）}动态采样构造随机搜索方向。 \\
+    单步计算与内存 & 需存储并处理全部 $N$ 个样本，样本量极大时单步代价高。 & 每步仅处理 1 个或小批量 $B$ 个样本，内存与单步开销极低。 \\
+    适用场景 & 样本可离线批量获取、单次样本代价高、需高精度求解或含复杂约束的问题。 & 大规模流式数据、在线学习、深度学习或仿真黑盒场景。 \\
+    误差与收敛机制 & 误差分为“采样近似误差”（随 $N$ 增大减小）与“确定性优化误差”。 & 直接围绕期望目标推进，受步长选择与随机梯度方差控制。 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{itemize}
+
+\solhead{习题 5.3（具体算法的 Oracle 类型、精度标准与复杂度计数）}{随机近似估计，12.9 p.34，104/104}{任选一个具体随机优化算法，明确其 oracle 类型、精度标准及复杂度计数方式。}
+
+以求解 $L$-光滑非凸期望最小化问题 $\min_{x\in\mathbb{R}^n} f(x) = \mathbb{E}[F(x; \xi)]$ 的\textbf{小批量随机梯度下降法（Mini-batch SGD）}为例（共运行 $K$ 轮，每轮抽取 $B$ 个独立样本 $\xi_{k,1}, \dots, \xi_{k,B}$）：
+\begin{enumerate}
+  \item \textbf{Oracle 类型（随机一阶 Oracle，SFO）}：算法每次向随机一阶信息接口输入查询点 $x_k$ 与独立样本 $\xi_{k,j}$，返回单样本随机梯度 $G(x_k; \xi_{k,j}) = \nabla_x F(x_k; \xi_{k,j})$，满足条件无偏性 $\mathbb{E}[G(x_k; \xi_{k,j}) \mid \mathcal{F}_k] = \nabla f(x_k)$ 与有界方差 $\mathbb{E}[\|G(x_k; \xi_{k,j}) - \nabla f(x_k)\|^2 \mid \mathcal{F}_k] \le \sigma^2$。小批量平均梯度为 $g_k = \frac{1}{B}\sum_{j=1}^B G(x_k; \xi_{k,j})$（其方差降为 $\sigma^2/B$）。
+  \item \textbf{精度标准（非凸一阶近似稳定点）}：由于一般非凸问题难以求全局最优，采用\textbf{期望意义下的一阶 $\varepsilon$-近似稳定点}作为精度标准，即要求输出随机点 $x_R$（如从 $\{x_0, \dots, x_{K-1}\}$ 中等概率随机抽取）满足
+  \[
+    \mathbb{E}\big[\|\nabla f(x_R)\|^2\big] \le \varepsilon^2 \qquad \left(\text{或 }\mathbb{E}\|\nabla f(x_R)\| \le \varepsilon\right).
+  \]
+  （注：若 $f$ 为凸或 $\mu$-强凸函数，则相应改用期望函数值次优度 $\mathbb{E}[f(x_R) - f^*] \le \varepsilon$ 或期望距离平方 $\mathbb{E}\|x_R - x^*\|^2 \le \varepsilon$。）
+  \item \textbf{复杂度计数方式}：
+  \begin{itemize}
+    \item \textbf{迭代复杂度}：达到精度所需的总更新轮数 $K$；
+    \item \textbf{样本复杂度与 SFO（随机梯度评估）复杂度}：每轮使用 $B$ 个新样本、每个样本计算 1 次样本梯度，因此总样本数与总随机一阶 oracle 调用次数均为 $K \cdot B$。对于非凸 $L$-光滑目标，取最优步长 $\alpha = \Theta\left(\min\left\{\frac{1}{L},\; \frac{\sqrt{B}\,\varepsilon^2}{L\sigma^2}\right\}\right)$，使 $\mathbb{E}\|\nabla f(x_R)\|^2 \le \varepsilon^2$ 所需的迭代次数为 $K = \mathcal{O}\left(\frac{L\Delta}{\varepsilon^2} + \frac{L\Delta\sigma^2}{B\varepsilon^4}\right)$，总 SFO / 样本复杂度为 $K B = \mathcal{O}\left(\frac{B L\Delta}{\varepsilon^2} + \frac{L\Delta\sigma^2}{\varepsilon^4}\right)$（当 $B = 1$ 或 $B \le \mathcal{O}(\sigma^2/\varepsilon^2)$ 时为经典的 $\mathcal{O}(\varepsilon^{-4})$）。
+  \end{itemize}
+\end{enumerate}
+
+\solhead{习题 5.4（SGD 光滑性平均梯度范数平方界推导）}{随机近似估计，12.9 p.34，104/104}{从 $L$-光滑性下降关系出发，推导常步长 SGD 的界 $\frac{1}{K}\sum_{k=0}^{K-1}\mathbb{E}\|\nabla f(x_k)\|^2 \le \frac{2\Delta}{\alpha K} + L\alpha\sigma^2$。}
+
+\textbf{假设与记号}（与第 5 章课件第 41--43 帧一致）：
+\begin{itemize}
+  \item $f : \mathbb{R}^n \to \mathbb{R}$ 是 $L$-光滑函数且有下界 $f_{\inf} := \inf_{x\in\mathbb{R}^n} f(x) > -\infty$，记 $\Delta := f(x_0) - f_{\inf}$；
+  \item 迭代格式为常步长 SGD：$x_{k+1} = x_k - \alpha g_k$，其中步长满足 $0 < \alpha \le \dfrac{1}{L}$；
+  \item 随机梯度 $g_k$ 满足条件无偏性与有界方差假设（$\mathcal{F}_k$ 为第 $k$ 步前的历史滤过）：
+  \[
+    \mathbb{E}[g_k \mid \mathcal{F}_k] = \nabla f(x_k), \qquad
+    \mathbb{E}\big[\|g_k - \nabla f(x_k)\|^2 \mid \mathcal{F}_k\big] \le \sigma^2.
+  \]
+\end{itemize}
+
+\textbf{推导步骤}：
+\begin{enumerate}
+  \item \textbf{应用 $L$-光滑下降引理}：对 $y = x_{k+1} = x_k - \alpha g_k$ 与 $x = x_k$ 应用下降引理 $f(y) \le f(x) + \langle\nabla f(x), y - x\rangle + \frac{L}{2}\|y - x\|^2$，得
+  \[
+    f(x_{k+1}) \le f(x_k) - \alpha \langle\nabla f(x_k),\, g_k\rangle + \frac{L\alpha^2}{2}\|g_k\|^2.
+  \]
+
+  \item \textbf{计算随机梯度的条件二阶矩上界}：令误差 $e_k := g_k - \nabla f(x_k)$，由条件无偏性知 $\mathbb{E}[e_k \mid \mathcal{F}_k] = 0$，且 $x_k$ 关于 $\mathcal{F}_k$ 可测，因此交叉项消去：
+  \begin{align*}
+    \mathbb{E}\big[\|g_k\|^2 \mid \mathcal{F}_k\big]
+    &= \mathbb{E}\big[\|\nabla f(x_k) + e_k\|^2 \mid \mathcal{F}_k\big] \\
+    &= \|\nabla f(x_k)\|^2 + 2\big\langle\nabla f(x_k),\, \underbrace{\mathbb{E}[e_k \mid \mathcal{F}_k]}_{=0}\big\rangle + \mathbb{E}\big[\|e_k\|^2 \mid \mathcal{F}_k\big] \\
+    &\le \|\nabla f(x_k)\|^2 + \sigma^2.
+  \end{align*}
+
+  \item \textbf{对单步下降不等式取条件期望}：给定 $\mathcal{F}_k$ 取条件期望，代入条件无偏性 $\mathbb{E}[\langle\nabla f(x_k), g_k\rangle \mid \mathcal{F}_k] = \|\nabla f(x_k)\|^2$ 与第 (2) 步结果：
+  \begin{align*}
+    \mathbb{E}\big[f(x_{k+1}) \mid \mathcal{F}_k\big]
+    &\le f(x_k) - \alpha\|\nabla f(x_k)\|^2 + \frac{L\alpha^2}{2}\big(\|\nabla f(x_k)\|^2 + \sigma^2\big) \\
+    &= f(x_k) - \alpha\left(1 - \frac{L\alpha}{2}\right)\|\nabla f(x_k)\|^2 + \frac{L\alpha^2}{2}\sigma^2.
+  \end{align*}
+
+  \item \textbf{利用步长条件 $0 < \alpha \le 1/L$ 化简}：由于 $L\alpha \le 1$，有 $1 - \dfrac{L\alpha}{2} \ge \dfrac{1}{2}$，从而
+  \[
+    \mathbb{E}\big[f(x_{k+1}) \mid \mathcal{F}_k\big]
+    \le f(x_k) - \frac{\alpha}{2}\|\nabla f(x_k)\|^2 + \frac{L\alpha^2}{2}\sigma^2.
+  \]
+
+  \item \textbf{取全期望、移项并望远镜求和}：由全期望公式（塔式性质）$\mathbb{E}\big[\mathbb{E}[f(x_{k+1})\mid\mathcal{F}_k]\big] = \mathbb{E}[f(x_{k+1})]$，移项得
+  \[
+    \frac{\alpha}{2}\,\mathbb{E}\|\nabla f(x_k)\|^2 \le \mathbb{E}[f(x_k)] - \mathbb{E}[f(x_{k+1})] + \frac{L\alpha^2}{2}\sigma^2.
+  \]
+  对 $k = 0, 1, \dots, K - 1$ 累加，右侧函数值期望逐项相消（望远镜求和），并利用 $\mathbb{E}[f(x_K)] \ge f_{\inf}$ 及 $\Delta = f(x_0) - f_{\inf}$：
+  \[
+    \frac{\alpha}{2}\sum_{k=0}^{K-1} \mathbb{E}\|\nabla f(x_k)\|^2
+    \le f(x_0) - \mathbb{E}[f(x_K)] + \frac{K L \alpha^2}{2}\sigma^2
+    \le \Delta + \frac{K L \alpha^2}{2}\sigma^2.
+  \]
+
+  \item \textbf{两边同乘 $\dfrac{2}{\alpha K}$}，即得所要推导的有限时间平均梯度范数平方界：
+  \[
+    \frac{1}{K}\sum_{k=0}^{K-1} \mathbb{E}\|\nabla f(x_k)\|^2
+    \le \frac{2\Delta}{\alpha K} + L\alpha\sigma^2. \tag*{$\square$}
+  \]
+\end{enumerate}
+
+\end{document}

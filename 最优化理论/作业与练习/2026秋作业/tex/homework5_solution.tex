@@ -1,0 +1,128 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[left=2.4cm,right=2.4cm,top=2.3cm,bottom=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+
+\definecolor{sysugreen}{HTML}{005A32}
+\definecolor{subgray}{HTML}{555555}
+
+\pagestyle{plain}
+\linespread{1.25}
+\setlength{\parskip}{4pt}
+\setlist[enumerate,1]{label=(\arabic*),leftmargin=2em,itemsep=6pt,topsep=4pt}
+
+\newcommand{\probtitle}[2]{%
+  \vspace{10pt}\noindent
+  {\large\bfseries\color{sysugreen} #1}\hfill{\footnotesize\color{subgray}[#2]}%
+  \par\vspace{2pt}\noindent{\color{sysugreen!35}\hrule height 0.6pt}\vspace{4pt}%
+}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE 最优化理论（2026 秋）}\\[8pt]
+  {\Large 第五章习题参考解答：随机优化算法}\\[8pt]
+  {\small\color{subgray} 对应 \texttt{homework5.pdf}（共 4 题）}
+\end{center}
+\vspace{4pt}
+
+% ============================================================
+\probtitle{习题 1（随机优化应用建模与随机性来源）}{随机近似估计，12.9 p.34，104/104}
+
+\textbf{示例（机器学习中的总体风险最小化 / 带正则逻辑回归分类）}：
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{随机优化模型}：设随机样本 $\xi = (a, b) \sim \mathcal{P}$，其中 $a \in \mathbb{R}^d$ 为输入特征，$b \in \{-1, +1\}$ 为分类标签，$x \in \mathbb{R}^d$ 为模型参数。总体期望风险最小化模型为
+  \[
+    \min_{x \in \mathbb{R}^d} \; f(x) := \mathbb{E}_{\xi \sim \mathcal{P}}\big[F(x; \xi)\big]
+    = \mathbb{E}_{(a, b) \sim \mathcal{P}}\left[\log\big(1 + e^{-b\, a^\top x}\big)\right] + \frac{\lambda}{2}\|x\|_2^2 \qquad (\lambda \ge 0).
+  \]
+  在有限训练集 $\{(a_i, b_i)\}_{i=1}^N$ 上，其经验风险对应均匀抽样 $i \sim \operatorname{Unif}\{1, \dots, N\}$ 下的有限和模型 $\min_x \frac{1}{N}\sum_{i=1}^N F(x; \xi_i)$。
+  \item \textbf{随机性来源}：
+  \begin{enumerate}
+    \item \textbf{数据分布未知与有限采样}：真实总体分布 $\mathcal{P}$ 未知，只能通过随机采样获取有限样本，无法精确计算期望目标与真实梯度；
+    \item \textbf{算法内部小批量随机抽样}：每步迭代仅随机抽取单样本或小批量 $\mathcal{B}_k$ 构造随机梯度
+    \[
+      g_k = \frac{1}{|\mathcal{B}_k|}\sum_{i\in\mathcal{B}_k}\nabla F(x_k; \xi_i),
+    \]
+    由此引入抽样方差；
+    \item \textbf{观测与标签噪声}：数据采集测量误差或标签噪声导致单样本损失随机波动。
+  \end{enumerate}
+\end{itemize}
+
+% ============================================================
+\probtitle{习题 2（样本平均近似 SAA 与随机近似 SA 的比较）}{随机近似估计，12.9 p.34，104/104}
+
+针对期望最小化问题 $\min_{x \in \mathcal{X}} f(x) = \mathbb{E}[F(x; \xi)]$：
+\begin{enumerate}
+  \item \textbf{样本平均近似（SAA）——在“建模阶段（优化求解前）”一次性使用样本}：先抽取固定样本集 $\xi_1, \dots, \xi_N$，构造确定性替代问题 $\min_{x \in \mathcal{X}} \hat{f}_N(x) := \frac{1}{N}\sum_{i=1}^N F(x; \xi_i)$，再调用确定性优化算法求解。
+  \item \textbf{随机近似（SA）——在“算法迭代过程中”动态逐步使用样本}：不预先构造全样本替代问题，而是在第 $k$ 步迭代时在线采样 $\xi_k$ 构造随机估计 $g(x_k; \xi_k)$ 并直接更新 $x_{k+1} = x_k - \alpha_k g(x_k; \xi_k)$。
+\end{enumerate}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{>{\bfseries}p{2.4cm} p{5.7cm} p{5.7cm}}
+  \toprule
+  比较维度 & \textbf{样本平均近似（SAA）} & \textbf{随机近似（SA）} \\
+  \midrule
+  样本使用阶段 & \textbf{优化前（建模阶段）}一次性采样构造确定性替代模型。 & \textbf{优化中（每步迭代）}动态采样构造随机方向。 \\
+  计算与内存 & 需存储处理全部 $N$ 个样本，大规模时单步代价高。 & 每步仅处理 1 个或小批量 $B$ 个样本，开销极低。 \\
+  适用场景 & 离线批量样本、高精度求解或含复杂约束的问题。 & 大规模流式数据、在线学习、深度学习、仿真黑盒。 \\
+  误差结构 & 分离为采样近似误差与确定性优化误差。 & 由步长调度与随机梯度方差共同控制。 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================
+\probtitle{习题 3（具体算法的 Oracle 类型、精度标准与复杂度计数）}{随机近似估计，12.9 p.34，104/104}
+
+以求解 $L$-光滑非凸问题 $\min_{x\in\mathbb{R}^n} f(x) = \mathbb{E}[F(x; \xi)]$ 的\textbf{小批量随机梯度下降法（Mini-batch SGD）}为例（运行 $K$ 轮，每轮使用 $B$ 个独立样本）：
+\begin{enumerate}
+  \item \textbf{Oracle 类型（随机一阶 Oracle，SFO）}：输入查询点 $x_k$ 与独立样本 $\xi_{k,j}$，返回单样本随机梯度 $G(x_k; \xi_{k,j}) = \nabla_x F(x_k; \xi_{k,j})$，满足条件无偏性 $\mathbb{E}[G(x_k; \xi_{k,j}) \mid \mathcal{F}_k] = \nabla f(x_k)$ 与方差界 $\mathbb{E}[\|G(x_k; \xi_{k,j}) - \nabla f(x_k)\|^2 \mid \mathcal{F}_k] \le \sigma^2$；小批量梯度 $g_k = \frac{1}{B}\sum_{j=1}^B G(x_k; \xi_{k,j})$ 的方差为 $\sigma^2/B$。
+  \item \textbf{精度标准}：非凸情形下采用期望意义下的一阶 $\varepsilon$-近似稳定点标准：$\mathbb{E}\|\nabla f(x_R)\|^2 \le \varepsilon^2$（或 $\mathbb{E}\|\nabla f(x_R)\| \le \varepsilon$），其中 $x_R$ 从 $\{x_0, \dots, x_{K-1}\}$ 中随机抽取。（若 $f$ 为凸/强凸则改用 $\mathbb{E}[f(x_R) - f^*] \le \varepsilon$ 或 $\mathbb{E}\|x_R - x^*\|^2 \le \varepsilon$。）
+  \item \textbf{复杂度计数方式}：迭代复杂度为总轮数 $K$；每轮使用 $B$ 个新样本、每个样本计算 1 次样本梯度，故总样本复杂度与总 SFO 调用复杂度均为 $K B$。对 $L$-光滑非凸目标，取适当常步长达到 $\mathbb{E}\|\nabla f(x_R)\|^2 \le \varepsilon^2$ 的迭代复杂度为 $K = \mathcal{O}\left(\frac{L\Delta}{\varepsilon^2} + \frac{L\Delta\sigma^2}{B\varepsilon^4}\right)$，总 SFO 复杂度为 $KB = \mathcal{O}\left(\frac{BL\Delta}{\varepsilon^2} + \frac{L\Delta\sigma^2}{\varepsilon^4}\right)$。
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 4（SGD 光滑性平均梯度范数平方界推导）}{随机近似估计，12.9 p.34，104/104}
+
+\textbf{假设与记号}：设 $f : \mathbb{R}^n \to \mathbb{R}$ 为 $L$-光滑函数且有下界 $f_{\inf}$，记 $\Delta := f(x_0) - f_{\inf}$；迭代 $x_{k+1} = x_k - \alpha g_k$ 使用常步长 $0 < \alpha \le 1/L$，随机梯度满足条件无偏性 $\mathbb{E}[g_k \mid \mathcal{F}_k] = \nabla f(x_k)$ 与方差界 $\mathbb{E}[\|g_k - \nabla f(x_k)\|^2 \mid \mathcal{F}_k] \le \sigma^2$。
+
+\begin{enumerate}
+  \item \textbf{应用 $L$-光滑下降引理}：代入 $x_{k+1} = x_k - \alpha g_k$ 得
+  \[
+    f(x_{k+1}) \le f(x_k) - \alpha \langle\nabla f(x_k),\, g_k\rangle + \frac{L\alpha^2}{2}\|g_k\|^2.
+  \]
+  \item \textbf{随机梯度条件二阶矩上界}：令 $e_k := g_k - \nabla f(x_k)$，因 $\mathbb{E}[e_k \mid \mathcal{F}_k] = 0$，交叉项消去：
+  \[
+    \mathbb{E}\big[\|g_k\|^2 \mid \mathcal{F}_k\big]
+    = \|\nabla f(x_k)\|^2 + 2\langle\nabla f(x_k),\, \mathbb{E}[e_k \mid \mathcal{F}_k]\rangle + \mathbb{E}\big[\|e_k\|^2 \mid \mathcal{F}_k\big]
+    \le \|\nabla f(x_k)\|^2 + \sigma^2.
+  \]
+  \item \textbf{对单步下降关系取条件期望}：
+  \[
+    \mathbb{E}\big[f(x_{k+1}) \mid \mathcal{F}_k\big]
+    \le f(x_k) - \alpha\left(1 - \frac{L\alpha}{2}\right)\|\nabla f(x_k)\|^2 + \frac{L\alpha^2}{2}\sigma^2.
+  \]
+  \item \textbf{利用步长条件 $0 < \alpha \le 1/L$}：由 $1 - \frac{L\alpha}{2} \ge \frac{1}{2}$ 得
+  \[
+    \mathbb{E}\big[f(x_{k+1}) \mid \mathcal{F}_k\big]
+    \le f(x_k) - \frac{\alpha}{2}\|\nabla f(x_k)\|^2 + \frac{L\alpha^2}{2}\sigma^2.
+  \]
+  \item \textbf{取全期望、移项并望远镜求和}：由塔式性质移项并对 $k = 0, \dots, K-1$ 求和，利用 $\mathbb{E}[f(x_K)] \ge f_{\inf}$ 与 $\Delta = f(x_0) - f_{\inf}$：
+  \[
+    \frac{\alpha}{2}\sum_{k=0}^{K-1}\mathbb{E}\|\nabla f(x_k)\|^2
+    \le f(x_0) - \mathbb{E}[f(x_K)] + \frac{KL\alpha^2}{2}\sigma^2
+    \le \Delta + \frac{KL\alpha^2}{2}\sigma^2.
+  \]
+  \item \textbf{两边同乘 $\dfrac{2}{\alpha K}$}，即得
+  \[
+    \frac{1}{K}\sum_{k=0}^{K-1}\mathbb{E}\|\nabla f(x_k)\|^2
+    \le \frac{2\Delta}{\alpha K} + L\alpha\sigma^2. \tag*{$\square$}
+  \]
+\end{enumerate}
+
+\end{document}

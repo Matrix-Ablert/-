@@ -1,0 +1,87 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[left=2.5cm,right=2.5cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+
+\pagestyle{plain}
+\linespread{1.25}
+\setlength{\parskip}{4pt}
+\setlist[enumerate,1]{label=\arabic*.,leftmargin=*,itemsep=12pt}
+\setlist[enumerate,2]{label=(\arabic*),leftmargin=2em,itemsep=4pt,topsep=4pt}
+
+\newcommand{\srcnote}[1]{{\unskip\nobreak\hfill\penalty50\hskip1em\hbox{}\nobreak\hfill\mbox{\footnotesize\color{gray}[#1]}}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE 最优化理论（2026 秋）}\\[8pt]
+  {\Large 第二章习题：对偶理论}\\[8pt]
+  {\small\color{gray} 整理自 2026.11.02、2026.11.09 课件内嵌作业（原 5 页作业含 1 道重复题，去重后共 4 题）}
+\end{center}
+\vspace{8pt}
+
+\begin{enumerate}
+
+\item 考虑问题\footnote{本题在原课件 2026.11.02 p.1（13/61）与 2026.11.09 p.23（59/61）重复出现，此处合并去重。}\srcnote{11.02 p.1 \& 11.09 p.23}
+\[
+  \begin{aligned}
+    \min_{x \in \mathbb{R}} \quad & x^2 \\
+    \text{s.t.} \quad & x - 1 \le 0.
+  \end{aligned}
+\]
+  \begin{enumerate}
+    \item 写出 Lagrange 函数 $L(x, \lambda)$；
+    \item 计算对偶函数 $g(\lambda)$；
+    \item 写出对偶问题；
+    \item 分别求原问题和对偶问题的最优值，并判断是否存在对偶间隙。
+  \end{enumerate}
+
+\item 考虑问题\srcnote{Lagrange 函数与对偶函数，11.02 p.2，14/61}
+\[
+  \begin{aligned}
+    \min_{x \in \mathbb{R}} \quad & x^2 \\
+    \text{s.t.} \quad & x = 1.
+  \end{aligned}
+\]
+  \begin{enumerate}
+    \item 写出 Lagrange 函数；
+    \item 计算对偶函数；
+    \item 写出对偶问题；
+    \item 求原问题与对偶问题的最优值；
+    \item 判断强对偶性是否成立。
+  \end{enumerate}
+
+\item 考虑最大熵问题\srcnote{最优性条件，11.09 p.24，60/61}
+\[
+  \begin{aligned}
+    \min_{x} \quad & \sum_{i=1}^n x_i \log x_i \\
+    \text{s.t.} \quad & Ax \le b, \\
+    & \mathbf{1}^\top x = 1.
+  \end{aligned}
+\]
+  \begin{enumerate}
+    \item 写出该问题的定义域；
+    \item 写出 Slater 条件；
+    \item 写出弱化 Slater 条件；
+    \item 若存在 $x > 0$ 使得 $Ax \le b$ 且 $\mathbf{1}^\top x = 1$\footnote{原课件此处笔误印刷为 $\mathbf{1}^{t}op x = 1$，此处修正为 $\mathbf{1}^\top x = 1$。}，说明强对偶性是否成立。
+  \end{enumerate}
+
+\item 考虑问题\srcnote{最优性条件，11.09 p.25，61/61}
+\[
+  \begin{aligned}
+    \min_{x \in \mathbb{R}^2} \quad & (x_1 - 1)^2 + (x_2 + 2)^2 \\
+    \text{s.t.} \quad & x_1 \ge 0,\; x_2 \ge 0.
+  \end{aligned}
+\]
+  \begin{enumerate}
+    \item 写出 KKT 条件；
+    \item 求该问题的最优解；
+    \item 求对应的最优 Lagrange 乘子；
+    \item 验证互补松弛条件。
+  \end{enumerate}
+
+\end{enumerate}
+
+\end{document}

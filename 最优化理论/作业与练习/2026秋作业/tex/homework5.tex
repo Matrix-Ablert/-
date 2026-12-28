@@ -1,0 +1,39 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[left=2.5cm,right=2.5cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+
+\pagestyle{plain}
+\linespread{1.25}
+\setlength{\parskip}{4pt}
+\setlist[enumerate,1]{label=\arabic*.,leftmargin=*,itemsep=12pt}
+
+\newcommand{\srcnote}[1]{{\unskip\nobreak\hfill\penalty50\hskip1em\hbox{}\nobreak\hfill\mbox{\footnotesize\color{gray}[#1]}}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE 最优化理论（2026 秋）}\\[8pt]
+  {\Large 第五章习题：随机优化算法}\\[8pt]
+  {\small\color{gray} 整理自 2026.12.9 课件内嵌作业（p.34，帧 104/104，共 4 题）}
+\end{center}
+\vspace{8pt}
+
+\begin{enumerate}
+
+\item 选择一个熟悉的应用，写出随机优化模型，并说明随机性来源。\srcnote{随机近似估计，12.9 p.34，104/104}
+
+\item 比较样本平均近似（SAA）与随机近似（SA）：两者分别在什么阶段使用样本？\srcnote{随机近似估计，12.9 p.34，104/104}
+
+\item 对一个具体算法，明确其 oracle 类型、精度标准与复杂度计数方式。\srcnote{随机近似估计，12.9 p.34，104/104}
+
+\item 从光滑性下降关系出发，推导\srcnote{随机近似估计，12.9 p.34，104/104}
+\[
+  \frac{1}{K}\sum_{k=0}^{K-1} \mathbb{E}\|\nabla f(x_k)\|^2 \le \frac{2\Delta}{\alpha K} + L\alpha\sigma^2.
+\]
+
+\end{enumerate}
+
+\end{document}

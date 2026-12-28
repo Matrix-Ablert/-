@@ -1,0 +1,273 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[left=2.4cm,right=2.4cm,top=2.3cm,bottom=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+
+\definecolor{sysugreen}{HTML}{005A32}
+\definecolor{subgray}{HTML}{555555}
+\definecolor{codebg}{HTML}{F6F8F7}
+
+\pagestyle{plain}
+\linespread{1.25}
+\setlength{\parskip}{4pt}
+\setlist[enumerate,1]{label=(\arabic*),leftmargin=2em,itemsep=6pt,topsep=4pt}
+
+\newcommand{\probtitle}[2]{%
+  \vspace{10pt}\noindent
+  {\large\bfseries\color{sysugreen} #1}\hfill{\footnotesize\color{subgray}[#2]}%
+  \par\vspace{2pt}\noindent{\color{sysugreen!35}\hrule height 0.6pt}\vspace{4pt}%
+}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE 最优化理论（2026 秋）}\\[8pt]
+  {\Large 第三章习题参考解答：无约束优化算法}\\[8pt]
+  {\small\color{subgray} 对应 \texttt{homework3.pdf}（共 4 题）}
+\end{center}
+\vspace{4pt}
+
+% ============================================================
+\probtitle{习题 1（正定二次函数的精确线搜索）}{线搜索，11.16 p.1，20/73}
+
+已知 $f(x) = \frac{1}{2}x^\top Q x + q^\top x + r$，其中 $Q = Q^\top \succ 0$，于是 $\nabla f(x) = Qx + q$。
+
+\begin{enumerate}
+  \item \textbf{写出 $\phi(\alpha) = f(x^k + \alpha d^k)$}：
+  利用 $Q^\top = Q$，展开得
+  \begin{align*}
+    \phi(\alpha)
+    &= \frac{1}{2}(x^k + \alpha d^k)^\top Q (x^k + \alpha d^k) + q^\top(x^k + \alpha d^k) + r \\
+    &= \left(\frac{1}{2}(x^k)^\top Q x^k + q^\top x^k + r\right)
+       + \alpha\big(Q x^k + q\big)^\top d^k
+       + \frac{1}{2}\alpha^2 (d^k)^\top Q d^k \\
+    &= f(x^k) + \alpha \nabla f(x^k)^\top d^k + \frac{1}{2}\alpha^2 (d^k)^\top Q d^k.
+  \end{align*}
+
+  \item \textbf{计算 $\phi'(\alpha)$}：
+  对 $\alpha$ 求导得
+  \[
+    \phi'(\alpha) = \nabla f(x^k)^\top d^k + \alpha (d^k)^\top Q d^k.
+  \]
+
+  \item \textbf{推导精确线搜索步长}：
+  假设 $d^k \neq 0$ 为下降方向（即 $\nabla f(x^k)^\top d^k < 0$）。因为 $Q \succ 0$，所以 $\phi''(\alpha) = (d^k)^\top Q d^k > 0$，故 $\phi(\alpha)$ 是严格凸的一元二次函数，其唯一全局极小点由一阶必要且充分条件 $\phi'(\alpha_k) = 0$ 确定：
+  \[
+    \nabla f(x^k)^\top d^k + \alpha_k (d^k)^\top Q d^k = 0
+    \implies
+    \alpha_k = -\frac{\nabla f(x^k)^\top d^k}{(d^k)^\top Q d^k}.
+  \]
+  当 $d^k$ 为下降方向时，上式分子 $-\nabla f(x^k)^\top d^k > 0$、分母 $(d^k)^\top Q d^k > 0$，满足 $\alpha_k > 0$，恰为精确线搜索问题 $\min_{\alpha \ge 0} \phi(\alpha)$ 的唯一最优解。
+
+  \item \textbf{当 $d^k = -\nabla f(x^k)$ 时的精确步长}：
+  记 $g^k := \nabla f(x^k)$，代入 $d^k = -g^k$ 得
+  \[
+    \alpha_k = -\frac{(g^k)^\top (-g^k)}{(-g^k)^\top Q (-g^k)}
+    = \frac{\|\nabla f(x^k)\|_2^2}{\nabla f(x^k)^\top Q \nabla f(x^k)}.
+  \]
+
+  \item \textbf{说明该步长为正}：
+  若当前迭代点 $x^k$ 尚未达到最优点，则 $\nabla f(x^k) \neq 0$，从而分子 $\|\nabla f(x^k)\|_2^2 > 0$；又因为矩阵 $Q$ 对称正定，对任意非零向量 $g^k = \nabla f(x^k)$ 必有分母 $(g^k)^\top Q g^k > 0$。因此分子分母均为正，$\alpha_k > 0$。
+\end{enumerate}
+
+\newpage
+% ============================================================
+\probtitle{习题 2（Armijo 回退法及其收敛性质）}{线搜索，11.16 p.2，21/73}
+
+\begin{enumerate}
+  \item \textbf{Armijo 回退法伪代码}：
+  \begin{center}
+  \begin{tabular}{p{0.88\linewidth}}
+    \toprule
+    \textbf{Algorithm: Armijo 回退线搜索（Backtracking Line Search）} \\
+    \midrule
+    \textbf{输入}：当前点 $x^k$，下降方向 $d^k$（满足 $\nabla f_0(x^k)^\top d^k < 0$），初始步长 $\alpha_{\max} > 0$，缩减比例 $\gamma \in (0, 1)$，充分下降参数 $c_1 \in (0, 1)$。\\
+    \textbf{输出}：满足 Armijo 准则的步长 $\alpha_k$。\\[3pt]
+    1. \quad 初始化 $\alpha \leftarrow \alpha_{\max}$；\\
+    2. \quad \textbf{while} $f_0(x^k + \alpha d^k) > f_0(x^k) + c_1 \alpha \nabla f_0(x^k)^\top d^k$ \textbf{do}\\
+    3. \qquad\quad $\alpha \leftarrow \gamma \alpha$；\\
+    4. \quad \textbf{end while}\\
+    5. \quad 返回 $\alpha_k \leftarrow \alpha$。\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \item \textbf{为何不满足准则时令 $\alpha \leftarrow \gamma \alpha$}：
+  Armijo 准则要求目标函数值位于割线 $l(\alpha) = f_0(x^k) + c_1 \alpha \nabla f_0(x^k)^\top d^k$ 下方。步长过大时可能跨过谷底导致函数值下降不足甚至上升；由于 $d^k$ 是下降方向，只要步长足够小，一阶线性项主导函数变化，不等式必然成立。每次按固定比例 $\gamma \in (0, 1)$ 几何缩减，一方面以指数速度逼近 $0$，保证很快进入满足区域；另一方面从大步长开始试探并按比例缩减，可避免步长过小（最终接受的步长 $\alpha_k$ 若经过回退，至少满足 $\alpha_k > \gamma \alpha_{\text{fail}}$），兼顾“充分下降”与“步长不过小”。
+
+  \item \textbf{有限步终止性证明}：
+  设 $f_0$ 在 $x^k$ 处可微且 $d^k$ 是下降方向，即 $\nabla f_0(x^k)^\top d^k < 0$。由一阶 Taylor 展开，当 $\alpha > 0$ 时有
+  \[
+    f_0(x^k + \alpha d^k) - f_0(x^k) - c_1 \alpha \nabla f_0(x^k)^\top d^k
+    = \alpha\left[(1 - c_1)\nabla f_0(x^k)^\top d^k + \frac{o(\alpha)}{\alpha}\right].
+  \]
+  因为 $c_1 \in (0, 1)$ 且 $\nabla f_0(x^k)^\top d^k < 0$，有 $(1 - c_1)\nabla f_0(x^k)^\top d^k < 0$。又 $\lim_{\alpha \to 0^+}\frac{o(\alpha)}{\alpha} = 0$，由极限保号性，存在 $\bar{\alpha} > 0$，使得对一切 $\alpha \in (0, \bar{\alpha}]$ 均有
+  \[
+    (1 - c_1)\nabla f_0(x^k)^\top d^k + \frac{o(\alpha)}{\alpha} \le 0
+    \implies
+    f_0(x^k + \alpha d^k) \le f_0(x^k) + c_1 \alpha \nabla f_0(x^k)^\top d^k.
+  \]
+  回退法产生的步长序列为 $\alpha^{(j)} = \gamma^j \alpha_{\max}\ (j = 0, 1, 2, \dots)$。因为 $\gamma \in (0, 1)$，$\lim_{j \to \infty} \gamma^j \alpha_{\max} = 0$，故存在有限非负整数
+  \[
+    m = \max\left\{0,\; \left\lceil \frac{\ln(\bar{\alpha}/\alpha_{\max})}{\ln \gamma} \right\rceil\right\}
+  \]
+  使得 $\alpha^{(m)} = \gamma^m \alpha_{\max} \in (0, \bar{\alpha}]$。因此回退法至多执行 $m$ 次缩减必然终止，并找到满足 Armijo 准则的正步长 $\alpha_k \ge \gamma^m \alpha_{\max} > 0$。
+
+  \item \textbf{为何 $\alpha = 0$ 不能作为有效步长}：
+  当 $\alpha = 0$ 时，Armijo 不等式两端均等于 $f_0(x^k)$，恒平凡成立；但此时迭代更新为 $x^{k+1} = x^k + 0\cdot d^k = x^k$，迭代点停滞不前、目标函数值无任何下降，算法无法收敛到最优点。
+
+  \item \textbf{实际计算中设置步长下界 $\alpha_{\min} > 0$ 的原因}：
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{浮点舍入误差}：当 $\alpha$ 极小时，$x^k + \alpha d^k$ 在双精度浮点下可能与 $x^k$ 无差别，或 $f_0(x^k + \alpha d^k) - f_0(x^k)$ 被截断误差淹没，导致不等式无法通过而陷入死循环；
+    \item \textbf{方向噪声/数值误差}：若梯度计算含噪声或有限差分近似误差，$d^k$ 实际可能并非严格下降方向，回退将无限进行直至浮点下溢为 $0$；
+    \item \textbf{异常保护}：设置 $\alpha_{\min} > 0$（或最大回退次数）可及时终止无效搜索，触发算法停机或方向重置。
+  \end{itemize}
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 3（梯度下降法的二次近似解释）}{梯度类算法，11.16 p.21，39/73}
+
+记 $x^k$ 处的局部二次近似模型为（$\alpha > 0$）：
+\[
+  m_k(x) := f_0(x^k) + \big\langle \nabla f_0(x^k),\, x - x^k \big\rangle + \frac{1}{2\alpha}\|x - x^k\|_2^2.
+\]
+
+\begin{enumerate}
+  \item \textbf{求近似模型的极小值} 与 (2) \textbf{证明极小点为 $x^{k+1} = x^k - \alpha \nabla f_0(x^k)$}：
+  \begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+    \item \textbf{方法一（一阶条件 + 强凸性）}：对 $m_k(x)$ 求梯度与 Hessian 得
+    \[
+      \nabla m_k(x) = \nabla f_0(x^k) + \frac{1}{\alpha}(x - x^k), \qquad
+      \nabla^2 m_k(x) = \frac{1}{\alpha} I \succ 0.
+    \]
+    因 $\nabla^2 m_k(x) \succ 0$，$m_k(x)$ 是严格凸（且 $\frac{1}{\alpha}$-强凸）函数，其唯一全局极小点满足 $\nabla m_k(x) = 0$，即
+    \[
+      \nabla f_0(x^k) + \frac{1}{\alpha}(x - x^k) = 0
+      \implies
+      x^{k+1} = x^k - \alpha \nabla f_0(x^k).
+    \]
+    将 $x^{k+1}$ 代回 $m_k(x)$，得到最小值为
+    \begin{align*}
+      \min_{x \in \mathbb{R}^n} m_k(x)
+      &= m_k(x^{k+1})
+      = f_0(x^k) - \alpha\|\nabla f_0(x^k)\|_2^2 + \frac{1}{2\alpha}\|\alpha\nabla f_0(x^k)\|_2^2 \\
+      &= f_0(x^k) - \frac{\alpha}{2}\|\nabla f_0(x^k)\|_2^2.
+    \end{align*}
+    \item \textbf{方法二（配方法）}：
+    \[
+      m_k(x) = f_0(x^k) - \frac{\alpha}{2}\|\nabla f_0(x^k)\|_2^2
+      + \frac{1}{2\alpha}\big\|x - \big(x^k - \alpha\nabla f_0(x^k)\big)\big\|_2^2.
+    \]
+    由于 $\frac{1}{2\alpha} > 0$，当且仅当 $x = x^k - \alpha\nabla f_0(x^k)$ 时平方项为 $0$，取得唯一全局极小值 $f_0(x^k) - \frac{\alpha}{2}\|\nabla f_0(x^k)\|_2^2$。
+  \end{itemize}
+
+  \item[\textnormal{(3)}] \textbf{$\alpha$ 如何影响近似模型的曲率}：
+  近似模型的 Hessian 为 $\nabla^2 m_k(x) = \frac{1}{\alpha}I$，因此其各向同性曲率为 $\frac{1}{\alpha}$：
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item $\alpha$ 越小，曲率 $\frac{1}{\alpha}$ 越大，二次抛物面越“陡峭”，近端惩罚项 $\frac{1}{2\alpha}\|x - x^k\|_2^2$ 权重越重，限制新迭代点靠近 $x^k$；
+    \item $\alpha$ 越大，曲率 $\frac{1}{\alpha}$ 越小，二次抛物面越“平缓”，允许迭代点沿负梯度方向迈出更大步幅。
+  \end{itemize}
+
+  \item[\textnormal{(4)}] \textbf{若 $\alpha$ 过大可能出现的问题}：
+  若 $\alpha$ 过大（例如对 $L$-光滑函数当 $\alpha > 1/L$，尤其 $\alpha \ge 2/L$ 时），近似模型曲率 $\frac{1}{\alpha}$ 低于原函数真实曲率，$m_k(x)$ 不再是 $f_0(x)$ 的全局上界（majorizer）。极小化过平的近似模型会导致迈步过大、越过极小值点，从而出现目标函数值不降反升、迭代剧烈震荡甚至发散的现象。
+
+  \item[\textnormal{(5)}] \textbf{若 $f_0$ 不连续可微为何需要修改}：
+  当 $f_0$ 不连续可微时，首先在不可微点处梯度 $\nabla f_0(x^k)$ 不存在，无法构造一阶线性近似 $\langle \nabla f_0(x^k), x - x^k \rangle$；其次原函数在尖点处曲率局部无穷大，无法用光滑二次函数作为上界近似。对应修改思路包括：
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item 一般非光滑凸函数：用次梯度 $g^k \in \partial f_0(x^k)$ 替代梯度（次梯度法，配合递减步长）；
+    \item 光滑加非光滑复合问题 $f_0(x) = g(x) + r(x)$：只对光滑项 $g(x)$ 作二次近似而保留非光滑项 $r(x)$，得到\textbf{邻近梯度法（PGM）} $x^{k+1} = \operatorname{prox}_{\alpha r}(x^k - \alpha\nabla g(x^k))$；
+    \item 一般闭凸函数：保留原函数整体构造\textbf{邻近点算法（PPA）}：
+    \[
+      x^{k+1} = \arg\min_x \left\{f_0(x) + \frac{1}{2\alpha}\|x - x^k\|_2^2\right\}.
+    \]
+  \end{itemize}
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 4（$L$-光滑单侧上界的四个等价条件）}{梯度类算法，11.16 p.22，40/73}
+
+\textbf{证明}：引入辅助函数
+\[
+  g(x) := \frac{L}{2}\|x\|_2^2 - f_0(x), \qquad x \in \mathbb{R}^n.
+\]
+由于 $f_0 \in C^1(\mathbb{R}^n)$，可知 $g \in C^1(\mathbb{R}^n)$ 且 $\nabla g(x) = Lx - \nabla f_0(x)$；若 $f_0 \in C^2(\mathbb{R}^n)$，则 $g \in C^2(\mathbb{R}^n)$ 且 $\nabla^2 g(x) = L I - \nabla^2 f_0(x)$。先验证两个恒等式（对任意 $x, y \in \mathbb{R}^n$）：
+\begin{align}
+  g(y) - g(x) - \langle \nabla g(x),\, y - x \rangle
+  &= \frac{L}{2}\|y\|_2^2 - \frac{L}{2}\|x\|_2^2 - L\langle x, y - x\rangle \nonumber\\
+  &\quad - \big(f_0(y) - f_0(x) - \langle \nabla f_0(x), y - x\rangle\big) \nonumber\\
+  &= \frac{L}{2}\|y - x\|_2^2 - \big(f_0(y) - f_0(x) - \langle \nabla f_0(x), y - x\rangle\big), \label{eq:id1}\\[4pt]
+  \langle \nabla g(x) - \nabla g(y),\, x - y \rangle
+  &= L\|x - y\|_2^2 - \langle \nabla f_0(x) - \nabla f_0(y),\, x - y\rangle. \label{eq:id2}
+\end{align}
+
+下面先证明对一般 $f_0 \in C^1(\mathbb{R}^n)$，条件 (2)、(3)、(4) 彼此等价；再证明当 $f_0 \in C^2(\mathbb{R}^n)$ 时，条件 (1) 与 (4) 等价。
+
+\begin{itemize}[leftmargin=1.5em,itemsep=5pt]
+  \item \textbf{(4) $\implies$ (3)}：
+  设 $g(x) = \frac{L}{2}\|x\|_2^2 - f_0(x)$ 是凸函数。因 $g$ 在 $\mathbb{R}^n$ 上连续可微，由凸函数的一阶条件，对任意 $x, y \in \mathbb{R}^n$ 有
+  \[
+    g(y) - g(x) - \langle \nabla g(x),\, y - x\rangle \ge 0.
+  \]
+  代入恒等式 \eqref{eq:id1} 移项即得
+  \[
+    f_0(y) \le f_0(x) + \langle \nabla f_0(x),\, y - x\rangle + \frac{L}{2}\|x - y\|_2^2, \qquad \forall\, x, y \in \mathbb{R}^n,
+  \]
+  即条件 (3) 成立。
+
+  \item \textbf{(3) $\implies$ (2)}：
+  由条件 (3)，对任意 $x, y \in \mathbb{R}^n$ 同时有
+  \begin{align*}
+    f_0(y) &\le f_0(x) + \langle \nabla f_0(x),\, y - x\rangle + \frac{L}{2}\|x - y\|_2^2, \\
+    f_0(x) &\le f_0(y) + \langle \nabla f_0(y),\, x - y\rangle + \frac{L}{2}\|x - y\|_2^2.
+  \end{align*}
+  两式相加并消去 $f_0(x) + f_0(y)$，整理得
+  \[
+    \langle \nabla f_0(x) - \nabla f_0(y),\, x - y\rangle \le L\|x - y\|_2^2, \qquad \forall\, x, y \in \mathbb{R}^n,
+  \]
+  即条件 (2) 成立。
+
+  \item \textbf{(2) $\implies$ (3)}：
+  设条件 (2) 成立。对任意 $x, y \in \mathbb{R}^n$，定义一元连续可微函数 $\varphi(t) := f_0\big(x + t(y - x)\big),\; t \in [0, 1]$，其导数为 $\varphi'(t) = \langle \nabla f_0(x + t(y - x)),\, y - x\rangle$。由微积分基本定理：
+  \begin{align*}
+    f_0(y) - f_0(x) - \langle \nabla f_0(x),\, y - x\rangle
+    &= \int_0^1 \big\langle \nabla f_0\big(x + t(y - x)\big) - \nabla f_0(x),\, y - x \big\rangle \, dt \\
+    &= \int_0^1 \frac{1}{t}\big\langle \nabla f_0\big(x + t(y - x)\big) - \nabla f_0(x),\, t(y - x) \big\rangle \, dt.
+  \end{align*}
+  对每个 $t \in (0, 1]$，将两点 $x + t(y - x)$ 与 $x$ 代入条件 (2)，得被积函数满足
+  \[
+    \frac{1}{t}\big\langle \nabla f_0\big(x + t(y - x)\big) - \nabla f_0(x),\, t(y - x) \big\rangle
+    \le \frac{1}{t} \cdot L\|t(y - x)\|_2^2 = L t \|x - y\|_2^2.
+  \]
+  积分得
+  \[
+    f_0(y) - f_0(x) - \langle \nabla f_0(x),\, y - x\rangle
+    \le L\|x - y\|_2^2 \int_0^1 t\,dt = \frac{L}{2}\|x - y\|_2^2,
+  \]
+  即得条件 (3)。
+
+  \item \textbf{(3) $\implies$ (4)}：
+  由恒等式 \eqref{eq:id1}，条件 (3) 等价于对所有 $u, v \in \mathbb{R}^n$ 有 $g(v) \ge g(u) + \langle \nabla g(u),\, v - u\rangle$。任取 $x, y \in \mathbb{R}^n$ 及 $\theta \in [0, 1]$，令 $z := \theta x + (1 - \theta)y$，则
+  \[
+    g(x) \ge g(z) + \langle \nabla g(z),\, x - z\rangle, \qquad
+    g(y) \ge g(z) + \langle \nabla g(z),\, y - z\rangle.
+  \]
+  分别乘以 $\theta$ 与 $1 - \theta$ 并相加，利用 $\theta(x - z) + (1 - \theta)(y - z) = 0$，得
+  \[
+    \theta g(x) + (1 - \theta)g(y) \ge g(z) = g\big(\theta x + (1 - \theta)y\big).
+  \]
+  故 $g(x) = \frac{L}{2}\|x\|_2^2 - f_0(x)$ 是凸函数，条件 (4) 成立。
+
+  \item \textbf{(4) $\iff$ (1)（当 $f_0$ 二阶连续可微时）}：
+  当 $f_0 \in C^2(\mathbb{R}^n)$ 时，$g \in C^2(\mathbb{R}^n)$ 且 $\nabla^2 g(x) = L I - \nabla^2 f_0(x)$。由凸函数的二阶充要条件：
+  \[
+    g \text{ 是凸函数}
+    \iff \nabla^2 g(x) \succeq 0,\; \forall\, x \in \mathbb{R}^n
+    \iff \nabla^2 f_0(x) \preceq L I,\; \forall\, x \in \mathbb{R}^n.
+  \]
+\end{itemize}
+综上所述，在 $f_0 \in C^1(\mathbb{R}^n)$ 下 (2)$\iff$(3)$\iff$(4)；若进一步 $f_0 \in C^2(\mathbb{R}^n)$，则 (1)$\iff$(2)$\iff$(3)$\iff$(4)，且全程无需假设 $f_0$ 为凸函数。$\hfill\square$
+
+\end{document}

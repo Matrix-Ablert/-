@@ -1,0 +1,164 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[left=2.4cm,right=2.4cm,top=2.3cm,bottom=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+
+\definecolor{sysugreen}{HTML}{005A32}
+\definecolor{subgray}{HTML}{555555}
+
+\pagestyle{plain}
+\linespread{1.25}
+\setlength{\parskip}{4pt}
+\setlist[enumerate,1]{label=(\arabic*),leftmargin=2em,itemsep=6pt,topsep=4pt}
+
+\newcommand{\probtitle}[2]{%
+  \vspace{10pt}\noindent
+  {\large\bfseries\color{sysugreen} #1}\hfill{\footnotesize\color{subgray}[#2]}%
+  \par\vspace{2pt}\noindent{\color{sysugreen!35}\hrule height 0.6pt}\vspace{4pt}%
+}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE 最优化理论（2026 秋）}\\[8pt]
+  {\Large 第四章习题参考解答：约束优化算法}\\[8pt]
+  {\small\color{subgray} 对应 \texttt{homework4.pdf}（共 4 题）}
+\end{center}
+\vspace{4pt}
+
+% ============================================================
+\probtitle{习题 1（约束优化与无约束算法的本质差异）}{罚函数法，11.23 p.9，8/65}
+
+\begin{enumerate}
+  \item \textbf{为什么无约束优化算法通常不能直接用于求解 $\min_{x \in \mathcal{X}} f_0(x)$}：
+  无约束优化算法默认决策变量可在整个 $\mathbb{R}^n$ 中自由移动，仅关注如何降低目标函数值 $f_0(x)$，完全不感知可行域 $\mathcal{X}$ 的边界与约束限制：
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item 迭代点容易走出可行域 $\mathcal{X}$，最终收敛到不可行点（无实际意义，甚至超出 $f_0$ 的定义域）；
+    \item 停机准则与最优性条件不匹配：无约束算法寻找驻点 $\nabla f_0(x) = 0$，但约束问题的最优解往往位于 $\mathcal{X}$ 的边界上，此处梯度并不为零；
+    \item 即使无约束问题存在下无界（$\inf_{x \in \mathbb{R}^n} f_0(x) = -\infty$），约束问题在紧集 $\mathcal{X}$ 上仍可能有良好定义的有限最优解。
+  \end{itemize}
+
+  \item \textbf{以梯度下降法为例说明 $x^{k+1} = x^k - \alpha_k \nabla f_0(x^k)$ 可能产生不可行点}：
+  负梯度方向 $-\nabla f_0(x^k)$ 仅表示目标函数局部下降最快的方向，与可行域 $\mathcal{X}$ 的几何结构无关。当 $x^k$ 位于 $\mathcal{X}$ 的边界（或靠近边界）时，若 $-\nabla f_0(x^k)$ 指向可行域外部（即不是可行方向），则对任意步长 $\alpha_k > 0$，更新点 $x^{k+1} = x^k - \alpha_k\nabla f_0(x^k)$ 都会越过边界落入 $\mathbb{R}^n \setminus \mathcal{X}$；即便 $x^k$ 在可行域内部，若步长 $\alpha_k$ 稍大也可能一步跨出 $\mathcal{X}$。
+
+  \item \textbf{为什么约束最优解 $x^*$ 处未必满足 $\nabla f_0(x^*) = 0$}：
+  无约束情形下，$\nabla f_0(x^*) = 0$ 源于 $x^*$ 周围\textbf{任意方向}都是可行方向（从而既无下降方向也无反向下降方向）。而在约束情形下，只有指向可行域内部或沿边界切向的\textbf{可行方向}才允许移动；当 $x^*$ 位于可行域边界上时，只要求对所有可行方向 $d$ 满足一阶必要条件 $\nabla f_0(x^*)^\top d \ge 0$（即不存在“既可行又下降”的方向）。此时 $-\nabla f_0(x^*)$ 可以非零，只要它指向可行域外部（被边界约束“挡住”），就无法继续下降。
+
+  \item \textbf{边界最优解举例}：
+  \begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+    \item \textbf{一维例子}：$\min_{x \in \mathbb{R}} f_0(x) = (x - 2)^2 \;\text{s.t.}\; x \in \mathcal{X} = [0, 1]$。
+    无约束全局最优解为 $x = 2 \notin [0, 1]$；加上约束后，唯一约束最优解出现在右边界 $x^* = 1$ 处，此时 $f_0'(1) = 2(1 - 2) = -2 \neq 0$。若从 $x^0 = 1$ 出发执行一步无约束梯度下降，对任意 $\alpha_0 > 0$ 得 $x^1 = 1 - \alpha_0(-2) = 1 + 2\alpha_0 > 1 \notin [0, 1]$，立刻产生不可行点。
+    \item \textbf{二维例子}：$\min_{x_1, x_2} (x_1 - 2)^2 + (x_2 + 1)^2 \;\text{s.t.}\; x_1 \ge 0,\, x_2 \ge 0$。
+    最优解位于边界点 $x^* = (2, 0)^\top$，此时 $\nabla f_0(x^*) = (0, 2)^\top \neq 0$（负梯度 $(0, -2)^\top$ 指向 $x_2 < 0$ 的不可行区域）。
+  \end{itemize}
+
+  \item \textbf{为什么“如何处理约束”是约束优化算法的核心问题}：
+  约束优化必须在“\textbf{降低目标函数值}”与“\textbf{满足约束条件（可行性）}”两个往往相互冲突的目标之间取得平衡。约束的形式多种多样（线性/非线性、等式/不等式、非凸、高维耦合），且直接决定了可行域几何形状与最优性条件（KKT 系统）。因此，如何高效且数值稳定地处理约束——例如通过投影/可行方向保持每步可行、通过罚函数/增广拉格朗日法将约束融入目标函数转化为无约束子问题、或通过原-对偶/ADMM 分解约束——直接决定了算法的适用范围、收敛速度、计算复杂度和求解精度，是约束优化算法设计的核心。
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 2（等式约束的变量消去法与罚函数法）}{罚函数法，11.23 p.10，9/65}
+
+\begin{enumerate}
+  \item \textbf{什么情况下可以通过求解约束方程组消去部分变量}：
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{线性等式约束}：$Ax = b$（$A \in \mathbb{R}^{p\times n}$ 行满秩，$p < n$）。可通过高斯消元将 $p$ 个基变量显式表示为其余 $n - p$ 个自由变量的线性函数，或参数化为 $x = x_0 + Z u$（其中 $Ax_0 = b$，$Z$ 的列为 $\ker(A)$ 的基，$u \in \mathbb{R}^{n-p}$ 为无约束变量）；
+    \item \textbf{结构简单的非线性等式约束}：当 $h(x) = 0$ 可解析解出部分变量 $x_B = \psi(x_N)$（局部理论上需满足隐函数定理条件：关于被消去变量的雅可比子矩阵 $\frac{\partial h}{\partial x_B}$ 非奇异，且实际中需具备全局显式表达式）时，可将 $x_B = \psi(x_N)$ 代入目标函数 $f_0(\psi(x_N), x_N)$ 化为关于自由变量 $x_N$ 的无约束问题。
+  \end{itemize}
+
+  \item \textbf{变量消去法简单例子}：
+  考虑等式约束问题
+  \[
+    \min_{x_1, x_2 \in \mathbb{R}} \; x_1^2 + 2x_2^2 \qquad \text{s.t.} \qquad x_1 + x_2 = 1.
+  \]
+  由约束解出 $x_2 = 1 - x_1$ 并代入目标函数，转化为一维无约束问题：
+  \[
+    \min_{x_1 \in \mathbb{R}} \; \tilde{f}(x_1) := x_1^2 + 2(1 - x_1)^2 = 3x_1^2 - 4x_1 + 2.
+  \]
+  令 $\tilde{f}'(x_1) = 6x_1 - 4 = 0$，得 $x_1^* = \frac{2}{3}$，回代得 $x_2^* = 1 - \frac{2}{3} = \frac{1}{3}$，最优值为 $\frac{2}{3}$。
+
+  \item \textbf{为什么一般非线性等式约束很难通过变量消去处理}：
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{无闭式解析解}：一般非线性方程组（如高次多项式、超越方程组）无法用初等函数显式解出部分变量；
+    \item \textbf{多解与局部性}：即使隐函数定理保证局部存在 $x_B = \psi(x_N)$，也往往存在多个分支（如圆 $x_1^2 + x_2^2 = 1$ 有 $x_2 = \pm\sqrt{1 - x_1^2}$ 两支），难以全局统一参数化；
+    \item \textbf{破坏问题结构}：强行代入后复合目标函数高度复杂、求导困难，且可能破坏原问题良好的凸性、稀疏性或可分结构；
+    \item \textbf{计算与数值代价}：高维问题中求零空间或非线性消元的计算复杂度极高且数值稳定性差。
+  \end{itemize}
+
+  \item \textbf{罚函数法的算法框架（以二次罚函数法为例）}：
+  对等式约束问题 $\min_x f_0(x)\;\text{s.t.}\; h_i(x)=0\ (i=1,\dots,p)$，构造\textbf{二次罚函数}：
+  \[
+    P_E(x, \sigma) = f_0(x) + \frac{\sigma}{2}\sum_{i=1}^p h_i(x)^2,
+  \]
+  其中 $\sigma > 0$ 为罚因子（违背约束的惩罚权重）。算法框架如下：
+  \begin{enumerate}[label=Step \arabic*.,leftmargin=3.8em,itemsep=3pt]
+    \item \textbf{初始化}：给定初始点 $x^0 \in \mathbb{R}^n$、初始罚参数 $\sigma_0 > 0$、罚因子增长系数 $\rho > 1$（及收敛容差 $\varepsilon > 0$），令 $k = 0$。
+    \item \textbf{判断停机}：若满足收敛准则（如约束违背量 $\|h(x^k)\| \le \varepsilon$ 且满足近似 KKT 稳定性），则停止并输出 $x^k$。
+    \item \textbf{求解无约束子问题}：以 $x^k$ 作为初始点，采用无约束优化算法（近似）求解
+    \[
+      x^{k+1} = \arg\min_{x \in \mathbb{R}^n} P_E(x, \sigma_k).
+    \]
+    \item \textbf{更新罚因子}：增大罚因子 $\sigma_{k+1} = \rho \sigma_k$（使 $\sigma_k \to +\infty$），令 $k \leftarrow k + 1$，返回 Step 2。
+  \end{enumerate}
+  （注：随着 $\sigma_k \to +\infty$，不可行点代价趋于无穷，迭代点列被“推向”可行域；但 $\sigma_k$ 过大时子问题 Hessian 条件数恶化，这也是后续引入增广拉格朗日法 ALM 的动机。）
+
+  \item \textbf{变量消去法与罚函数法适用范围对比}：
+  \begin{center}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{>{\bfseries}p{2.5cm} p{5.7cm} p{5.7cm}}
+    \toprule
+    比较维度 & \textbf{变量消去法} & \textbf{罚函数法} \\
+    \midrule
+    适用约束类型 & 主要适用于线性等式约束及极少数可显式求解的简单非线性等式约束；难以直接处理不等式约束。 & 适用于一般非线性等式约束，且易于推广至不等式约束（如 $\frac{\sigma}{2}\sum [\max\{0, g_j(x)\}]^2$）。 \\
+    可行性特征 & 迭代全过程严格保持可行，且实现了问题降维（$n \to n - p$）。 & 属于外点法，迭代过程允许不可行，仅在 $\sigma_k \to +\infty$ 的极限意义下趋于可行。 \\
+    结构与规模 & 适用于中小规模问题；对稀疏/可分结构可能因消元填充（fill-in）而破坏原有结构。 & 通用性强，易于复用各类无约束优化求解器，适用于大规模与复杂非线性约束问题。 \\
+    数值稳定性 & 无病态罚参数问题，但依赖约束矩阵条件数与显式消元精度。 & 当 $\sigma_k$ 过大时子问题容易严重病态（ill-conditioned），需谨慎调节增长策略（或改用 ALM）。 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 3（增广拉格朗日函数的构造与对比）}{增广拉格朗日乘子法，11.25 p.29，27/65}
+
+\begin{enumerate}
+  \item \textbf{Lagrange 函数}：$L(x, \lambda) = f_0(x) + \sum_{i=1}^p \lambda_i h_i(x)$（$\lambda \in \mathbb{R}^p$）。
+  \item \textbf{二次罚函数}：$P_E(x, \sigma) = f_0(x) + \frac{\sigma}{2}\sum_{i=1}^p |h_i(x)|^2$（$\sigma > 0$）。
+  \item \textbf{增广拉格朗日函数}：$L_\sigma(x, \lambda) = f_0(x) + \sum_{i=1}^p \lambda_i h_i(x) + \frac{\sigma}{2}\sum_{i=1}^p |h_i(x)|^2$。
+  \item \textbf{为何可视为 Lagrange 函数与二次罚函数的组合}：一方面表达式满足 $L_\sigma(x,\lambda) = L(x,\lambda) + \frac{\sigma}{2}\sum_i |h_i(x)|^2 = P_E(x,\sigma) + \sum_i \lambda_i h_i(x)$；另一方面它等价于在目标函数上附加可行域内恒为零的二次罚项 $\frac{\sigma}{2}\sum_i |h_i(x)|^2$ 后的普通 Lagrange 函数，不改变最优解却改善了局部凸性与曲率。
+  \item \textbf{$L_\sigma(x,\lambda)$ 与 $P_E(x,\sigma)$ 的差别}：
+  \begin{center}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{>{\bfseries}p{2.4cm} p{5.7cm} p{5.7cm}}
+    \toprule
+    比较维度 & \textbf{二次罚函数 $P_E(x, \sigma)$} & \textbf{增广拉格朗日函数 $L_\sigma(x, \lambda)$} \\
+    \midrule
+    引入变量 & 仅含原变量 $x$ 与罚因子 $\sigma$，无对偶乘子信息。 & 同时引入对偶乘子估计 $\lambda$ 与罚因子 $\sigma$。 \\
+    一阶驻点 & $\nabla f_0(x) + \sum_i (\sigma h_i(x))\nabla h_i(x) = 0$。 & $\nabla f_0(x) + \sum_i (\lambda_i + \sigma h_i(x))\nabla h_i(x) = 0$。 \\
+    对 $\sigma$ 要求 & $\nabla f_0(x^*) \neq 0$ 时必须 $\sigma_k \to +\infty$。 & 无需 $\sigma_k \to +\infty$，有限 $\sigma$ 配合 $\lambda^k \to \lambda^*$ 即可精确收敛。 \\
+    条件数特性 & $\sigma_k \to +\infty$ 导致子问题严重病态。 & $\sigma_k$ 保持适中有限值，子问题条件数显著改善。 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{enumerate}
+
+% ============================================================
+\probtitle{习题 4（增广拉格朗日函数法 ALM 的原理分析）}{增广拉格朗日乘子法，11.25 p.30，28/65}
+
+\begin{enumerate}
+  \item \textbf{$x$-子问题的含义}：固定当前乘子估计 $\lambda^k$ 与罚因子 $\sigma_k$，通过求解无约束子问题 $\min_x L_{\sigma_k}(x, \lambda^k)$ 更新原变量 $x^{k+1}$，同时兼顾目标函数下降、线性对偶项平衡与二次约束违背惩罚。
+  \item \textbf{乘子更新公式的来源}：由 $x^{k+1}$ 的无约束一阶最优性条件 $\nabla_x L_{\sigma_k}(x^{k+1}, \lambda^k) = 0$ 得
+  \[
+    \nabla f_0(x^{k+1}) + \sum_{i=1}^p \big(\lambda_i^k + \sigma_k h_i(x^{k+1})\big)\nabla h_i(x^{k+1}) = 0.
+  \]
+  对比原问题 KKT 稳定性条件 $\nabla f_0(x^*) + \sum_{i=1}^p \lambda_i^*\nabla h_i(x^*) = 0$ 即得更新式 $\lambda_i^{k+1} = \lambda_i^k + \sigma_k h_i(x^{k+1})$。（亦等价于对增广对偶函数 $d_{\sigma_k}(\lambda) = \inf_x L_{\sigma_k}(x,\lambda)$ 执行步长为 $\sigma_k$ 的对偶梯度上升。）
+  \item \textbf{为何 $\lambda_i^k + \sigma_k h_i(x^{k+1})$ 近似 $\lambda_i^*$}：当 $x^{k+1}$ 逼近 $x^*$ 且满足约束规范（如 $\nabla h_i(x^*)$ 线性无关）时，KKT 稳定性方程中的乘子向量唯一，因此上述一阶条件中 $\nabla h_i(x^{k+1})$ 前的系数 $\lambda_i^k + \sigma_k h_i(x^{k+1})$ 必然逼近真实最优乘子 $\lambda_i^*$。
+  \item \textbf{为何能减弱对 $\sigma_k \to +\infty$ 的依赖}：二次罚函数法要求 $\sigma_k h_i(x^{k+1}) \to \lambda_i^* \neq 0$，故在 $h_i(x^{k+1}) \to 0$ 时必须令 $\sigma_k \to +\infty$；而 ALM 中由于 $\lambda_i^k$ 逐步逼近 $\lambda_i^*$，即使 $\sigma_k$ 保持有限常数，$\lambda_i^k + \sigma_k h_i(x^{k+1}) \to \lambda_i^*$ 仍可与 $h_i(x^{k+1}) \to 0$ 同时成立。
+  \item \textbf{当 $\lambda^k = 0$ 时的关系}：此时线性乘子项消失，$L_{\sigma_k}(x, 0) = f_0(x) + \frac{\sigma_k}{2}\sum_{i=1}^p |h_i(x)|^2 = P_E(x, \sigma_k)$，ALM 的 $x$-子问题完全退化为罚参数为 $\sigma_k$ 的二次罚函数法子问题。
+\end{enumerate}
+
+\end{document}

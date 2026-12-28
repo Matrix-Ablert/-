@@ -1,0 +1,212 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[left=2.5cm,right=2.5cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+
+\pagestyle{plain}
+\linespread{1.25}
+\setlength{\parskip}{4pt}
+\setlist[enumerate,1]{label=\arabic*.,leftmargin=*,itemsep=10pt}
+\setlist[enumerate,2]{label=(\arabic*),leftmargin=2em,itemsep=4pt,topsep=4pt}
+
+\newcommand{\srcnote}[1]{{\unskip\nobreak\hfill\penalty50\hskip1em\hbox{}\nobreak\hfill\mbox{\footnotesize\color{gray}[#1]}}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE 最优化理论（2026 秋）}\\[8pt]
+  {\Large 第一章习题：凸集、凸函数与凸优化}\\[8pt]
+  {\small\color{gray} 整理自 2026.09.14、2026.09.21、2026.10.12、2026.10.26 课件内嵌作业（共 13 题）}
+\end{center}
+\vspace{8pt}
+
+\begin{enumerate}
+
+\item 设 $x, y \in \mathbb{R}^n$。\srcnote{基础知识，09.14 p.8，33/123}
+  \begin{enumerate}
+    \item 写出 Cauchy-Schwarz 不等式。
+    \item 说明 Cauchy-Schwarz 不等式是 Hölder 不等式在什么情形下的特例。
+    \item 对 $p, q > 1$ 且 $1/p + 1/q = 1$，写出 Hölder 不等式。
+    \item 用 Hölder 不等式证明：
+    \[
+      |x^\top y| \le \|x\|_\infty \|y\|_1.
+    \]
+  \end{enumerate}
+
+\item 计算下列函数的梯度和 Hessian。\srcnote{基础知识，09.14 p.9，34/123}
+  \begin{enumerate}
+    \item $f(x) = \dfrac{1}{2} x^\top Q x + q^\top x + r$，其中 $Q \in \mathbb{S}^n$，$q \in \mathbb{R}^n$，$r \in \mathbb{R}$。
+    \item $f(x) = \dfrac{1}{2} \|Ax - b\|_2^2$，其中 $A \in \mathbb{R}^{m \times n}$，$b \in \mathbb{R}^m$。
+    \item $f(x) = \log\left(e^{x_1} + e^{x_2} + \cdots + e^{x_n}\right)$。
+    \item $f(x) = \|x\|_2^2$。
+  \end{enumerate}
+
+\item 设 $f : \mathbb{R}^n \to \mathbb{R}$ 连续可微。\srcnote{基础知识，09.14 p.10，35/123}
+  \begin{enumerate}
+    \item 写出 $f(x + d)$ 在 $x$ 处的一阶 Taylor 展开式。
+    \item 若 $f$ 二阶连续可微，写出二阶 Taylor 展开式。
+    \item 证明：若
+    \[
+      \nabla f(x)^\top d < 0,
+    \]
+    则 $d$ 是 $f$ 在 $x$ 处的一个下降方向。
+    \item 说明为什么 $-\nabla f(x)$ 是 $x$ 处的一个下降方向，前提是 $\nabla f(x) \neq 0$。
+  \end{enumerate}
+
+\item 判断下列集合是否为锥、凸锥或闭凸锥。\srcnote{凸集，09.21 p.8，53/123}
+  \begin{enumerate}
+    \item $C_1 = \mathbb{R}_+^n = \{x \in \mathbb{R}^n : x_i \ge 0,\; i = 1, \dots, n\}$。
+    \item $C_2 = \{x \in \mathbb{R}^2 : x_2 \ge |x_1|\}$。
+    \item $C_3 = \{x \in \mathbb{R}^2 : x_1^2 + x_2^2 \le 1\}$。
+    \item $C_4 = \{x \in \mathbb{R}^2 : x_1 > 0,\; x_2 > 0\}$。
+    \item $C_5 = \{0\}$。
+  \end{enumerate}
+
+\item 给定 $P \in \mathbb{S}_{++}^n$，$x_c \in \mathbb{R}^n$，定义椭球\srcnote{凸集，09.21 p.9，54/123}
+\[
+  E = \{x \in \mathbb{R}^n : (x - x_c)^\top P (x - x_c) \le 1\}.
+\]
+  \begin{enumerate}
+    \item 证明 $E$ 是凸集。（提示：可令 $u = P^{1/2}(x - x_c)$，将 $E$ 表示为单位球的仿射像。）
+    \item 当 $P = r^{-2}I$ 时，$E$ 是什么集合？
+    \item $P$ 的特征值如何影响椭球半轴长度？
+  \end{enumerate}
+
+\item 设 $\mathbb{S}_+^n = \{X \in \mathbb{S}^n : X \succeq 0\}$。\srcnote{凸集，09.21 p.10，55/123}
+  \begin{enumerate}
+    \item 证明 $\mathbb{S}^n$ 是凸锥。
+    \item 证明 $\mathbb{S}_+^n$ 是凸锥。
+    \item 证明 $\mathbb{S}_{++}^n$ 是凸集。
+    \item 说明为什么 $\mathbb{S}_{++}^n$ 不是凸锥。
+    \item 判断集合 $\{X \in \mathbb{S}^n : \operatorname{tr}(X) = 1,\; X \succeq 0\}$ 是否为凸集。
+  \end{enumerate}
+
+\item 证明以下命题。\srcnote{凸集，09.21 p.11，56/123}
+  \begin{enumerate}
+    \item 若 $C_1, C_2$ 是凸集，则 $C_1 \cap C_2$ 是凸集。
+    \item 若 $\{C_i\}_{i \in I}$ 是任意族凸集，则 $\bigcap_{i \in I} C_i$ 是凸集。
+    \item 若 $C \subseteq \mathbb{R}^n$ 是凸集，$f(x) = Ax + b$ 是仿射映射，则 $f(C)$ 是凸集。
+    \item 若 $D \subseteq \mathbb{R}^m$ 是凸集，$g(x) = Ax + b$，则 $g^{-1}(D) = \{x : g(x) \in D\}$ 是凸集。
+    \item 举例说明两个凸集的并集不一定是凸集。
+  \end{enumerate}
+
+\item 设 $f : \mathbb{R}^n \to \mathbb{R}$ 在凸定义域上连续可微。\srcnote{凸函数，10.12 p.25，88/123}
+  \begin{enumerate}
+    \item 写出凸函数的一阶条件：
+    \[
+      f(y) \ge f(x) + \nabla f(x)^\top (y - x).
+    \]
+    \item 用一阶条件证明：若 $\nabla f(x^*) = 0$，则 $x^*$ 是无约束凸优化问题
+    \[
+      \min_{x} \; f(x)
+    \]
+    的全局最优解。
+    \item 若 $f$ 非凸，$\nabla f(x^*) = 0$ 是否能推出 $x^*$ 是局部最优解？请举例说明。
+    \item 证明凸函数的梯度映射是单调的：
+    \[
+      \big(\nabla f(y) - \nabla f(x)\big)^\top (y - x) \ge 0.
+    \]
+  \end{enumerate}
+
+\item 定义\srcnote{凸函数，10.12 p.26，89/123}
+\[
+  f(x) = \log\left(\sum_{i=1}^n e^{x_i}\right), \quad x \in \mathbb{R}^n.
+\]
+  \begin{enumerate}
+    \item 计算 $\nabla f(x)$。
+    \item 设 $z_i = e^{x_i}$，$z = (z_1, \dots, z_n)^\top$，写出 $\nabla^2 f(x)$ 的矩阵形式。
+    \item 证明
+    \[
+      \nabla^2 f(x) = \frac{1}{(\mathbf{1}^\top z)^2}\left[(\mathbf{1}^\top z)\operatorname{diag}(z) - z z^\top\right].
+    \]
+    \item 利用 Cauchy-Schwarz 不等式证明 $\nabla^2 f(x) \succeq 0$。
+    \item 推出 $f$ 是凸函数。
+  \end{enumerate}
+
+\item 设 $C \subseteq \mathbb{R}^n$，定义示性函数\srcnote{凸函数，10.12 p.27，90/123}
+\[
+  \delta_C(x) = \begin{cases}
+    0, & x \in C, \\
+    +\infty, & x \notin C.
+  \end{cases}
+\]
+  \begin{enumerate}
+    \item 证明：$C$ 是凸集当且仅当 $\delta_C$ 是凸函数。
+    \item 若定义
+    \[
+      \delta'_C(x) = \begin{cases}
+        0, & x \in C, \\
+        1, & x \notin C,
+      \end{cases}
+    \]
+    判断 $\delta'_C$ 是否一定为凸函数。
+    \item 取 $C = [0, 1] \subseteq \mathbb{R}$，验证 $\delta'_C$ 不是凸函数。
+  \end{enumerate}
+
+\item 判断下列问题是否为凸优化问题，并说明理由。\srcnote{凸优化问题，10.26 p.9，121/123}
+  \begin{enumerate}
+    \item
+    \[
+      \begin{aligned}
+        \min_{x} \quad & x_1^2 + x_2^2 \\
+        \text{s.t.} \quad & x_1 + x_2 = 1, \\
+        & x_1 \ge 0,\; x_2 \ge 0.
+      \end{aligned}
+    \]
+    \item
+    \[
+      \begin{aligned}
+        \min_{x} \quad & |x_1| + |x_2| \\
+        \text{s.t.} \quad & x_1^2 + x_2^2 = 1.
+      \end{aligned}
+    \]
+    \item
+    \[
+      \begin{aligned}
+        \min_{x} \quad & e^{x_1} + e^{x_2} \\
+        \text{s.t.} \quad & x_1 + x_2 \le 0.
+      \end{aligned}
+    \]
+    \item
+    \[
+      \begin{aligned}
+        \min_{x} \quad & -\log x \\
+        \text{s.t.} \quad & x \ge 1.
+      \end{aligned}
+    \]
+  \end{enumerate}
+
+\item 设\srcnote{凸优化问题，10.26 p.10，122/123}
+\[
+  \min_{x \in X} \; f_0(x)
+\]
+是凸优化问题，其中 $f_0$ 为凸函数，$X$ 为凸集。
+  \begin{enumerate}
+    \item 证明任意局部最优解都是全局最优解。（提示：若 $\bar{x}$ 是局部最优但不是全局最优，则存在 $y \in X$ 使得 $f_0(y) < f_0(\bar{x})$，构造 $z = (1 - \theta)\bar{x} + \theta y$ 并推出矛盾。）
+    \item 若 $f_0$ 严格凸，证明最优解至多一个。
+    \item 若 $f_0$ 强凸，证明最优解至多一个。
+  \end{enumerate}
+
+\item 考虑问题\srcnote{凸优化问题，10.26 p.11，123/123}
+\[
+  \min_{x} \; f_0(x) \quad \text{s.t.} \quad x \ge 0,
+\]
+其中 $f_0 : \mathbb{R}^n \to \mathbb{R}$ 是连续可微凸函数。
+  \begin{enumerate}
+    \item 根据有约束凸优化的一阶最优性条件，证明 $x^*$ 最优当且仅当
+    \[
+      x^* \ge 0, \qquad \nabla f_0(x^*) \ge 0, \qquad x_i^*\,[\nabla f_0(x^*)]_i = 0, \quad i = 1, \dots, n.
+    \]
+    \item 将上述条件应用于
+    \[
+      f(x_1, x_2) = (x_1 - 2)^2 + (x_2 + 1)^2, \qquad x_1, x_2 \ge 0.
+    \]
+    \item 求该问题的最优解。
+    \item 验证互补性条件。
+  \end{enumerate}
+
+\end{enumerate}
+
+\end{document}

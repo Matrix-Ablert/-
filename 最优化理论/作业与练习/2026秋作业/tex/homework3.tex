@@ -1,0 +1,77 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[left=2.5cm,right=2.5cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+
+\pagestyle{plain}
+\linespread{1.25}
+\setlength{\parskip}{4pt}
+\setlist[enumerate,1]{label=\arabic*.,leftmargin=*,itemsep=12pt}
+\setlist[enumerate,2]{label=(\arabic*),leftmargin=2em,itemsep=4pt,topsep=4pt}
+
+\newcommand{\srcnote}[1]{{\unskip\nobreak\hfill\penalty50\hskip1em\hbox{}\nobreak\hfill\mbox{\footnotesize\color{gray}[#1]}}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE 最优化理论（2026 秋）}\\[8pt]
+  {\Large 第三章习题：无约束优化算法}\\[8pt]
+  {\small\color{gray} 整理自 2026.11.16 课件内嵌作业（共 4 题）}
+\end{center}
+\vspace{8pt}
+
+\begin{enumerate}
+
+\item 考虑二次函数\srcnote{线搜索，11.16 p.1，20/73}
+\[
+  f(x) = \frac{1}{2} x^\top Q x + q^\top x + r,
+\]
+其中 $Q \in \mathbb{R}^{n \times n}$ 对称正定。设当前点为 $x^k$，方向为 $d^k$。
+  \begin{enumerate}
+    \item 写出 $\phi(\alpha) = f(x^k + \alpha d^k)$。
+    \item 计算 $\phi'(\alpha)$。
+    \item 推导精确线搜索步长
+    \[
+      \alpha_k = -\frac{\nabla f(x^k)^\top d^k}{(d^k)^\top Q d^k}.
+    \]
+    \item 当 $d^k = -\nabla f(x^k)$ 时，写出对应的精确步长。
+    \item 说明为什么该步长为正。
+  \end{enumerate}
+
+\item 考虑 Armijo 回退法。给定初始步长 $\alpha_{\max} > 0$，缩减比例 $\gamma \in (0, 1)$，参数 $c_1 \in (0, 1)$。\srcnote{线搜索，11.16 p.2，21/73}
+  \begin{enumerate}
+    \item 写出 Armijo 回退法的伪代码。
+    \item 为什么每次不满足 Armijo 准则时令 $\alpha \leftarrow \gamma \alpha$？
+    \item 证明当 $d^k$ 是下降方向时，回退法在有限步内可找到满足 Armijo 准则的正步长。
+    \item 为什么 $\alpha = 0$ 虽然总满足 Armijo 型不等式，但不能作为有效步长？
+    \item 实际计算中为什么可能需要给 $\alpha$ 设置下界？
+  \end{enumerate}
+
+\item 考虑在 $x^k$ 处对 $f_0$ 作近似：\srcnote{梯度类算法，11.16 p.21，39/73}
+\[
+  f_0(x) \approx f_0(x^k) + \big\langle \nabla f_0(x^k),\, x - x^k \big\rangle + \frac{1}{2\alpha}\|x - x^k\|^2.
+\]
+  \begin{enumerate}
+    \item 对该近似模型关于 $x$ 求极小值。
+    \item 证明其极小点为
+    \[
+      x^{k+1} = x^k - \alpha \nabla f_0(x^k).
+    \]
+    \item 说明 $\alpha$ 如何影响近似模型的曲率。
+    \item 若 $\alpha$ 过大，可能出现什么问题？
+    \item 若 $f_0$ 不连续可微，为什么该思路需要修改？
+  \end{enumerate}
+
+\item 假设 $f_0 : \mathbb{R}^n \to \mathbb{R}$ 是连续可微的（可能是非凸函数），证明以下结论等价：\srcnote{梯度类算法，11.16 p.22，40/73}
+  \begin{enumerate}
+    \item 若 $f_0$ 二阶连续可微，则 $\nabla^2 f_0(x) \preceq L I,\;\; \forall x \in \mathbb{R}^n$；
+    \item $\langle \nabla f_0(x) - \nabla f_0(y),\, x - y \rangle \le L\|x - y\|^2,\;\; \forall x, y \in \mathbb{R}^n$；
+    \item $f_0(y) \le f_0(x) + \langle \nabla f_0(x),\, y - x \rangle + \dfrac{L}{2}\|x - y\|^2,\;\; \forall x, y \in \mathbb{R}^n$；
+    \item $\dfrac{L}{2}\|x\|^2 - f_0(x)$ 是凸函数。
+  \end{enumerate}
+
+\end{enumerate}
+
+\end{document}
