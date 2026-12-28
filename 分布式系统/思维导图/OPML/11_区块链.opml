@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>第11讲 区块链</title>
+    <dateCreated>Sat, 19 Dec 2026 21:06:51 +0800</dateCreated>
+    <ownerName>分布式系统课程复习导图</ownerName>
+  </head>
+  <body>
+    <outline text="第11讲 区块链 (Blockchain)" _note="对应 PPT：Lec-11-BlockChain.pdf（60页）&#10;【复习定位】2025 串讲纳入 Part III 系统实例；重点：80B 区块头、Merkle 树、六层架构、PoW/mempool 与四大高扩展技术。">
+      <outline text="§11.1 概念、特点与分类">
+        <outline text="定义：无单一可信第三方时的多方协作工具；以密码学保证不可篡改的链式分布式账本（Blockchain ≠ Bitcoin）"/>
+        <outline text="发展三阶段：1.0 加密数字货币（Bitcoin，非图灵完备，~7TPS）→ 2.0 智能合约（Ethereum）→ 3.0 价值互联网"/>
+        <outline text="★★ 四大技术特点">
+          <outline text="1. 透明可信：人人记账、共同验证"/>
+          <outline text="2. 防篡改可追溯：PBFT 确定性共识 / PoW 非确定性共识（51% 攻击代价高）；全历史可查"/>
+          <outline text="3. 隐私安全：私钥签名/钱包地址匿名；进阶：同态加密、零知识证明、盲/环签名"/>
+          <outline text="4. 系统高可靠：对等备份 + 拜占庭容错（PoW 51% / PBFT 1/3 / Ripple 1/5）"/>
+        </outline>
+        <outline text="★★ 三类区块链对比">
+          <outline text="公有链 (Public)：完全开放、人人可读写、效率低、概率终局、涉及发币监管">
+            <outline text="Bitcoin：基于 UTXO（未花费交易输出）模型，非图灵完备"/>
+            <outline text="Ethereum：Solidity 编写智能合约 → 编译字节码 → EVM 执行（图灵完备 + Gas 限额）"/>
+          </outline>
+          <outline text="联盟链 (Consortium)：需身份认证、节点可控、隐私隔离、无代币激励">
+            <outline text="Hyperledger Fabric 4 大设计：灵活链码 / 节点解耦 / 通道隐私隔离 / 可插拔共识"/>
+            <outline text="Fabric 4 种共识：Solo（单点不推荐）/ Kafka（CFT 生产推荐）/ Raft（主从）/ PBFT（3f+1）"/>
+          </outline>
+          <outline text="私有链 (Private)：仅单组织内部使用，效率最高、审计与权限控制最强"/>
+        </outline>
+      </outline>
+      <outline text="§11.2 技术原理与六层架构 [2025串讲]">
+        <outline text="★★★ 数据层：区块头 80B 与 Merkle 树 [2025串讲]" _note="[2025串讲 P.92]">
+          <outline text="比特币区块头共 【80 字节】（每 ~10 分钟出块）">
+            <outline text="version (4B)：版本号"/>
+            <outline text="prev (32B)：父区块头哈希（串联成不可篡改链）"/>
+            <outline text="time (4B)：矿工自报出块时间戳"/>
+            <outline text="bits (4B)：PoW 挖矿难度目标"/>
+            <outline text="nonce (4B)：PoW 工作量证明随机数解"/>
+            <outline text="Tx root (32B)：区块内全部交易构成的 Merkle 树根"/>
+          </outline>
+          <outline text="Merkle 树验证：叶=交易，中间=层层哈希；验证单笔 Tx 只需 O(log2 n) 长度的兄弟哈希路径"/>
+        </outline>
+        <outline text="★★ 六层软件架构（自底向上） [2025串讲]" _note="[2025串讲 P.93]">
+          <outline text="1. 数据层（链式结构 + Merkle 树 + 哈希/签名）"/>
+          <outline text="2. 网络层（P2P 扁平组网：比特币/Fabric 用 Gossip，以太坊用 Kademlia）"/>
+          <outline text="3. 共识层（授权/非授权；CFT: Paxos/Raft；BFT: PBFT/HotStuff；PoX: PoW/PoS/DPoS）"/>
+          <outline text="4. 激励层（发行机制：每 4 年减半，上限 2100 万 BTC；分配机制：矿池共享）"/>
+          <outline text="5. 合约层（智能合约：以数字代码定义并自动执行的承诺）"/>
+          <outline text="6. 应用层（金融清算、供应链溯源、政务票据、医疗/教育、版权存证）"/>
+        </outline>
+        <outline text="★★★ 比特币 PoW 与 mempool 流程 [2025串讲]" _note="[2025串讲 P.94]">
+          <outline text="验证与入池：矿工验证数字签名与交易 → 存入本地未确认交易池 mempool 并广播"/>
+          <outline text="PoW 难题：求 nonce (y) 使 SHA256(SHA256(x, y)) &lt; 2^n / D（求解 Ω(D)，验证 O(1)）"/>
+          <outline text="出块奖励：获胜矿工广播新块，通过第一笔 Coinbase Tx 获得区块奖励 + 手续费"/>
+        </outline>
+      </outline>
+      <outline text="§11.3 四大高扩展技术 [2025串讲]" _note="[2025串讲 P.95]">
+        <outline text="★★ 1. 区块分片 (Sharding)：将验证与打包并行拆分到多片，吞吐提升至千 TPS"/>
+        <outline text="★★ 2. 链下计算与侧链 (Off-chain / Sidechain)">
+          <outline text="侧链：双向锚定转移价值，扩展主链功能"/>
+          <outline text="支付通道 / 闪电网络：双向微支付通道；RSMC（防单向）+ HTLC（跨节点）"/>
+        </outline>
+        <outline text="★★ 3. 扩展性共识 (Scalable Consensus)">
+          <outline text="PoS（权益证明）：按持币量与时间降难度；快但仍依赖挖矿/代币"/>
+          <outline text="DPoS（委托权益证明）：持币者投票选代表节点出块；秒级确认但仍依赖代币"/>
+        </outline>
+        <outline text="★★ 4. 并发链结构 DAG（有向无环图）">
+          <outline text="单元：Block（区块）→ TX（单笔交易）"/>
+          <outline text="拓扑：同步单链（类单核单线程）→ 异步并发网络（类多核多线程）"/>
+          <outline text="粒度：多用户多交易 → 单用户单交易"/>
+        </outline>
+      </outline>
+    </outline>
+  </body>
+</opml>

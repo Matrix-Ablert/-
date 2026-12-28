@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>第9讲 共识协议</title>
+    <dateCreated>Sat, 19 Dec 2026 21:06:51 +0800</dateCreated>
+    <ownerName>分布式系统课程复习导图</ownerName>
+  </head>
+  <body>
+    <outline text="第9讲 共识协议 (Agreement Protocols)" _note="对应 PPT：Lec-09-ConsensusProto.pdf（72页）&#10;【复习定位】Paxos 为核心必考（三角色/两阶段/Safety反证/Liveness活锁）；Raft 重在特点/Term/日志匹配；BFT/PBFT 掌握 3f+1 与三阶段。">
+      <outline text="§9.1 Paxos（崩溃容错基础） [2025串讲]">
+        <outline text="★★ 系统假设与场景（重要易错）" _note="[2019秋选1/2] [样本选9]">
+          <outline text="部分同步（甚至异步）；消息可能丢失、重复、乱序"/>
+          <outline text="损坏消息可检测并忽略；操作确定性"/>
+          <outline text="核心边界：仅容忍崩溃失效，【不容忍拜占庭恶意行为】！"/>
+          <outline text="真题易错：DNS 不用 Paxos；共识常见场景不含故障检测"/>
+        </outline>
+        <outline text="★★★ 三大角色与核心符号" _note="[2019秋分析5(1)] [复习题#66]">
+          <outline text="Proposer（提议者）：接收请求，提出候选值"/>
+          <outline text="Acceptor（接受者）：对提案投票/承诺，决定共识核心"/>
+          <outline text="Learner（学习者）：从 Acceptor 学习最终选定值（同一进程可兼任）"/>
+          <outline text="rnd：全局唯一单调递增轮编号"/>
+          <outline text="last_rnd：Acceptor 见过的最大 rnd"/>
+          <outline text="v / vrnd：Acceptor 已接受的值及接受该值时的轮编号"/>
+        </outline>
+        <outline text="★★★ 两阶段（含 2b）完整流程 [2025串讲]" _note="[2019秋分析5(2)] [复习题#66] [2025串讲 P.71]">
+          <outline text="阶段 1a (Prepare)">
+            <outline text="Proposer：递增自身 rnd，广播 Prepare(rnd)"/>
+            <outline text="Acceptor：若 rnd &lt; last_rnd 则拒绝请求"/>
+            <outline text="Acceptor：若 rnd ≥ last_rnd（严格更大）则更新 last_rnd = rnd"/>
+            <outline text="Acceptor：返回 Promise(last_rnd, vrnd, v)，承诺不再接受更小 rnd 的 Phase 2"/>
+          </outline>
+          <outline text="阶段 1b (Promise)">
+            <outline text="Proposer：检查应答；若见更大 last_rnd 或不够多数派则退出本轮"/>
+            <outline text="Proposer：从所有应答中选【vrnd 最大】的已接受值 v（不能推翻可能已定的值）"/>
+            <outline text="Proposer：若所有应答的 v 均为空，才可选自己要写入的提案值"/>
+          </outline>
+          <outline text="阶段 2a (Accept)">
+            <outline text="Proposer：发送 Accept(rnd, v)（携带上一步选定的 v）"/>
+            <outline text="Acceptor：拒绝 rnd ≠ last_rnd 的请求（说明已承诺更大 rnd）"/>
+            <outline text="Acceptor：写入 (vrnd = rnd, v)，记此 v 为“已接受的值”"/>
+          </outline>
+          <outline text="阶段 2b (Learn)">
+            <outline text="Acceptor：向所有 Learner 发送 Learn(rnd, v)"/>
+            <outline text="Learner：收齐多数派 Learn 消息即确认 v 被最终选定"/>
+          </outline>
+        </outline>
+        <outline text="★★★ 正确性：Safety 反证法与 Liveness 活锁" _note="[2019秋分析5(3)] [复习题#66]">
+          <outline text="Safety 命题：若提案 n 选定了 v，则任何 m &gt; n 的 Phase 2 发出的值必为 v"/>
+          <outline text="反证链">
+            <outline text="假设 m 是首个 &gt; n 且在 Phase 2 发出 w ≠ v 的提案（由 P 提出）"/>
+            <outline text="P 在 Phase 1 获多数派 Q_p；当初选定 v 的多数派为 Q_v"/>
+            <outline text="多数派交集：Q_p ∩ Q_v 必非空，至少含一进程 A"/>
+            <outline text="A 已接受过 (n, v)，必在 Promise 中将其返回给 P → P 选 vrnd 最大值 v → w = v 矛盾"/>
+          </outline>
+          <outline text="Liveness 活锁：P1 prepare(n1) → P2 prepare(n2) → P1 accept(n1) 失败 → P1 prepare(n3) 循环覆盖"/>
+          <outline text="缓解方案：选举单一 Leader（Multi-Paxos）或引入随机退避延时"/>
+          <outline text="变种：Multi-Paxos / Fast Paxos / EPaxos"/>
+          <outline text="三大局限：难理解（阶段目的不直观）/ 不完整（仅单值、无活性）/ 效率低（两轮 RPC）"/>
+        </outline>
+      </outline>
+      <outline text="§9.2 Raft（工程友好的强 Leader 共识） [2025串讲]">
+        <outline text="★★ 设计目标、RSM 与三大子问题" _note="[复习题#67]">
+          <outline text="核心目标：可理解性 (Understandability) + 完整工程实现基础"/>
+          <outline text="复制状态机 (RSM)：日志同序 → 状态机状态一致（仅非拜占庭故障）"/>
+          <outline text="三大子问题：领导者选举 / 日志复制 / 安全性"/>
+          <outline text="相比 Paxos 优势：强 Leader、正常提交仅 1 轮 RPC（Paxos 两轮）、随机超时防活锁"/>
+        </outline>
+        <outline text="★★ 任期 (Term) 与领导者选举">
+          <outline text="三种角色状态：Follower（被动） / Candidate（拉票） / Leader（发心跳/复制日志）"/>
+          <outline text="Term 规则：每任期最多 1 个 Leader；RPC 发现更大 Term 立即退回 Follower"/>
+          <outline text="选举安全性：每节点每任期只投 1 票（持久化），多数派当选"/>
+          <outline text="选举活性：随机选举超时 [T, 2T]（如 150–300ms），避免平票活锁"/>
+        </outline>
+        <outline text="★★★ 日志复制与日志匹配特性 [2025串讲]" _note="[2025串讲 P.72]">
+          <outline text="提交流程：Leader 追加日志 → 发 AppendEntries RPC → 多数派复制后提交并返回客户端"/>
+          <outline text="Log Matching Property 1：不同节点若某日志条目 &lt;index, term&gt; 相同，则命令与此前全部日志相同"/>
+          <outline text="Log Matching Property 2：若某条目已提交，则此前所有条目均已提交"/>
+          <outline text="一致性检查：AppendEntries 附带前一条的 &lt;index, term&gt;；Follower 不匹配则拒绝，Leader 递减索引重试并强制覆盖"/>
+        </outline>
+      </outline>
+      <outline text="§9.3 BFT（基本拜占庭协议） [2025串讲]">
+        <outline text="★★ 拜占庭将军问题与 3f+1 结论" _note="[复习题#71] [2025串讲 P.73]">
+          <outline text="假设：同步系统，恶意节点可向不同备份发不同值（非一致通信）"/>
+          <outline text="反例：3k 个节点（如 n=3, k=1）两备份均收 {T, F}，无法得出结论"/>
+          <outline text="结论：至少需要 【n ≥ 3f + 1】 个节点才能容忍 f 个拜占庭故障"/>
+          <outline text="递归 Oral Msg(f) 算例（n=10, f=3，当前节点 P3）">
+            <outline text="Round 1：P0 用 Oral Msg(3) 发给所有其他节点（含 P3）"/>
+            <outline text="Round 2：P3 向除 P0/P3 外 8 节点发 Oral Msg(2) 并收 8 条"/>
+            <outline text="Round 3：P3 发 8×7 = 56 条 Oral Msg(1) 并收 56 条"/>
+            <outline text="Round 4：P3 发 56×6 = 336 条 Oral Msg(0)，层层取 Majority 决定"/>
+          </outline>
+          <outline text="复杂度：f+1 轮，指数级空间与消息数 O(n^f)（不适合工程）"/>
+        </outline>
+      </outline>
+      <outline text="§9.4 PBFT（实用拜占庭容错） [2025串讲]">
+        <outline text="★★ 系统模型、改进与 View">
+          <outline text="Castro &amp; Liskov (OSDI 1999)：异步系统（活性需最终时间界）+ 多项式消息 + SMR 连续请求"/>
+          <outline text="容错规模：n ≥ 3f + 1；所有消息密码学签名可验真"/>
+          <outline text="视图 (View)：primary = v mod n；客户端收齐 f+1 个相同 REPLY 即确认"/>
+        </outline>
+        <outline text="★★★ 正常三阶段流程与证书 [2025串讲]" _note="[复习题#71] [2025串讲 P.74]">
+          <outline text="Request（Client → Primary）：&lt;REQUEST, operation, ts, client&gt;"/>
+          <outline text="Pre-prepare（Primary → Backups）：&lt;{PRE-PREPARE, v, seq#, msg_digest}, msg&gt; 分配全局序号"/>
+          <outline text="Prepare（Backup 互相广播）：&lt;PREPARE, v, seq#, msg_digest, i&gt; 形成 P-certificate（视图内有序）"/>
+          <outline text="Commit（Backup 互相广播）：&lt;COMMIT, v, seq#, msg_digest, i&gt; 形成 C-certificate（跨视图有序）"/>
+          <outline text="Reply（各副本 → Client）：&lt;REPLY, v, ts, client, i, response&gt;"/>
+        </outline>
+        <outline text="★ 视图更换 (View Change) 与垃圾回收">
+          <outline text="触发：Backup 超时未收到 Pre-prepare/未完成执行 → 广播 VIEW-CHANGE(v+1, s, C, P, i)"/>
+          <outline text="新主 (v+1) mod n：收集 2f+1 个 VC → 构造集合 O → 广播 NEW-VIEW"/>
+          <outline text="垃圾回收：每 K 请求生成 2f+1 签名的稳定检查点并清理旧日志 + 滑动窗口防 DoS"/>
+        </outline>
+      </outline>
+    </outline>
+  </body>
+</opml>

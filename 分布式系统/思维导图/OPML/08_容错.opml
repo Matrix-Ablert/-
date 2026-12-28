@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>第8讲 容错</title>
+    <dateCreated>Sat, 19 Dec 2026 21:06:12 +0800</dateCreated>
+    <ownerName>分布式系统课程复习导图</ownerName>
+  </head>
+  <body>
+    <outline text="第8讲 容错 (Fault Tolerance)" _note="对应 PPT：Lec-08-FT.pdf（66页）&#10;【复习定位】超级高频章！可靠性vs可用性、可靠RPC(M/P/C 6顺序表)、2PC恢复矩阵、检查点与恢复线判定均属核心必考。">
+      <outline text="§8.1 基本概念 [2025串讲]">
+        <outline text="★★★ 可依赖性、可靠性 vs 可用性（必考简答）" _note="[2024回忆简c] [样本简4] [复习题#53-54] [2025串讲 P.17]">
+          <outline text="可依赖性 (Dependability) 四大需求：可靠性、可用性、安全性 (Safety)、可维护性"/>
+          <outline text="可靠性 R(t)：在 [0, t) 内【持续无故障运行】的条件概率"/>
+          <outline text="可用性 A(t)：在 [0, t) 内系统【可使用的时间比例】"/>
+          <outline text="度量公式：MTBF = MTTF + MTTR；长期可用性 A(∞) = MTTF / (MTTF + MTTR)"/>
+          <outline text="高频简答：为何可用性高的系统可靠性不一定高？">
+            <outline text="可用性看“总停机时间比例”，可靠性看“连续不故障运行能力”"/>
+            <outline text="若系统每次崩溃恢复极快 (MTTR→0)，即使频繁宕机 (MTTF小)，A 仍接近 100%，但 R 极低"/>
+          </outline>
+        </outline>
+        <outline text="★★ 故障/错误/失效 与 5 类失效模型 [2025串讲]" _note="[复习题#55] [2025串讲 P.18]">
+          <outline text="因果链：Fault（故障/根因）→ Error（错误/内部异常状态）→ Failure（失效/对外偏离）"/>
+          <outline text="故障三时间特性：暂时 (Transient) / 间歇 (Intermittent) / 持久 (Permanent)"/>
+          <outline text="5 类失效模型（从弱到强）">
+            <outline text="1. 崩溃失效 (Crash)：停止运行，之前工作正常"/>
+            <outline text="2. 遗漏失效 (Omission)：该收/发的响应未收/发"/>
+            <outline text="3. 定时失效 (Timing)：响应超出规定时间区间"/>
+            <outline text="4. 响应失效 (Response)：响应值错误或状态转移错误"/>
+            <outline text="5. 任意/拜占庭失效 (Byzantine)：任意恶意/非恶意表现（含 Commission 做不该做的）"/>
+          </outline>
+          <outline text="Dependability（意外故障）vs Security（主动恶意攻击）"/>
+        </outline>
+        <outline text="★★ 三类系统模型 &amp; 三大冗余方式" _note="[复习题#56]">
+          <outline text="同步 (Synchronous)：时延/速率有界（理论模型，现实难实现）"/>
+          <outline text="异步 (Asynchronous)：无任何界假设（太悲观）"/>
+          <outline text="部分同步 (Partially sync)：大部分时间同步，超时偶有误判（现实可用模型）"/>
+          <outline text="三大冗余：信息冗余（校验/纠错码）、时间冗余（重试/事务）、物理实体冗余（副本/备机）"/>
+        </outline>
+      </outline>
+      <outline text="§8.2 进程容错与共识概览 [2025串讲]">
+        <outline text="★★★ K-容错进程组 [2025串讲]" _note="[2025串讲 P.68]">
+          <outline text="目标：进程组对外透明，屏蔽最多 K 个成员失效"/>
+          <outline text="停止失效 (crash/omission)：需要 【K + 1】 个成员"/>
+          <outline text="任意/拜占庭失效（输出表决屏蔽）：需要 【2K + 1】 个成员"/>
+          <outline text="易错辨析：拜占庭共识（无全局可信输出表决时达成一致）需 【3K + 1】 个成员"/>
+        </outline>
+        <outline text="★★ FLP 不可能性与共识协议分类 [2025串讲]" _note="[2025串讲 P.69-70]">
+          <outline text="共识三属性：一致输出 (Agreement) + 有效值 (Validity) + 有限步终止 (Termination)"/>
+          <outline text="FLP (1985)：异步系统中哪怕只有 1 个进程可能崩溃，也不存在确定性共识协议"/>
+          <outline text="分类谱：准确检测失效（泛洪）→ 最终检测/崩溃容错（Paxos/Raft/ZAB）→ 拜占庭（BFT/PBFT/PoW）"/>
+        </outline>
+        <outline text="★★ 故障检测 (Timeout)" _note="[复习题#57]">
+          <outline text="基本方法：心跳 + timeout（主动查询 vs 被动等待）"/>
+          <outline text="最终准确性：怀疑后若收到消息则撤销怀疑并增大 timeout"/>
+        </outline>
+      </outline>
+      <outline text="§8.3 可靠 C-S 通信 [2025串讲]">
+        <outline text="★★★ 可靠 RPC 的 5 类错误 [2025串讲]" _note="[复习题#58,62] [2025串讲 P.76]">
+          <outline text="错误1 不能定位服务器：抛出异常（略损透明性）"/>
+          <outline text="错误2 请求消息丢失：设置 timeout 并重发"/>
+          <outline text="错误3 服务器宕机（核心）：at-least-once / at-most-once / guarantee-nothing / Exactly-once 不可能"/>
+          <outline text="错误4 应答消息丢失：服务端设计为幂等 (idempotent) 操作（读 / 严格覆盖写）"/>
+          <outline text="错误5 客户端宕机产生孤儿 (Orphan) 计算">
+            <outline text="消灭 (Extermination)：重启查日志杀死孤儿（难处理孙孤儿）"/>
+            <outline text="再生 (Reincarnation)：重启广播新 epoch，杀旧周期孤儿"/>
+            <outline text="优雅再生 (Gentle reincarnation)：新周期尝试认领，无主再杀"/>
+            <outline text="到期 (Expiration)：每个 RPC 给时限 T，重启等待 T 后孤儿自动终结"/>
+          </outline>
+        </outline>
+        <outline text="★★★ M/P/C 六种顺序 × 四种策略表（真题大题）" _note="[2019秋分析4] 已与参考答案逐格复核！">
+          <outline text="符号：M=发确认消息，P=完成文档更新，C=服务器崩溃；策略=Always/Never/Only ACKed/Only not ACKed"/>
+          <outline text="先发确认后更新 (M→P)">
+            <outline text="M → P → C：DUP | OK | DUP | OK"/>
+            <outline text="M → C (→P)：OK | ZERO | OK | ZERO"/>
+            <outline text="C (→M→P)：OK | ZERO | ZERO | OK"/>
+          </outline>
+          <outline text="先更新后发确认 (P→M)">
+            <outline text="P → M → C：DUP | OK | DUP | OK"/>
+            <outline text="P → C (→M)：DUP | OK | OK | DUP"/>
+            <outline text="C (→P→M)：OK | ZERO | ZERO | OK"/>
+          </outline>
+          <outline text="结论：任何一列都不全是 OK ⇒ 单靠客户端重传不可能实现 Exactly-once！工程靠幂等或请求ID去重"/>
+        </outline>
+        <outline text="★★ 可靠组通信与原子多播 [2025串讲]" _note="[复习题#59] [2025串讲 P.75]">
+          <outline text="Ack 内爆 (Ack implosion) 三级优化：仅丢包发 NACK → 组播 NACK 反馈抑制 → 树状层次聚合"/>
+          <outline text="虚拟同步 (Virtual synchrony)：消息交付与组视图变化同步（全交付或全忽略）"/>
+          <outline text="4 种消息交付顺序：无序 / FIFO / 因果序 / 全序"/>
+        </outline>
+      </outline>
+      <outline text="§8.4 分布式提交 (2PC / 3PC) [2025串讲]">
+        <outline text="★★★ 两阶段提交协议 (2PC) 流程（必考大题） [2025串讲]" _note="[2024回忆分析e] [样本分析5] [复习题#60] [2025串讲 P.77-78]">
+          <outline text="角色：1 个 Coordinator (协作者) + 多个 Participants (参与者)"/>
+          <outline text="阶段1a：Coord 写日志进入 WAIT，发 VOTE_REQUEST"/>
+          <outline text="阶段1b：Part 同意则写日志进 READY 回 VOTE_COMMIT；拒绝则写日志进 ABORT 回 VOTE_ABORT"/>
+          <outline text="阶段2a：全部 VOTE_COMMIT 则 Coord 写日志发 GLOBAL_COMMIT；否则发 GLOBAL_ABORT"/>
+          <outline text="阶段2b：READY 参与者按决策提交/中止并写日志"/>
+        </outline>
+        <outline text="★★★ 2PC 故障恢复全状态表（必背）">
+          <outline text="参与者 INIT 状态失效：尚未投票，直接本地 Abort"/>
+          <outline text="参与者 ABORT / COMMIT 状态失效：均幂等，按本地日志重做即可"/>
+          <outline text="参与者 READY 状态失效（问其他存活参与者 Q）">
+            <outline text="Q 为 COMMIT ⇒ 转为 COMMIT"/>
+            <outline text="Q 为 ABORT ⇒ 转为 ABORT"/>
+            <outline text="Q 为 INIT ⇒ 转为 ABORT"/>
+            <outline text="若所有人都处于 READY 且 Coord 宕机 ⇒ 永久阻塞！必须等 Coord 恢复"/>
+          </outline>
+          <outline text="协作者 WAIT 状态失效：尚未决策，恢复后重发 VOTE_REQUEST 或直接 Abort"/>
+          <outline text="协作者已写 COMMIT/ABORT 决策后失效：恢复后重广播该最终决策"/>
+        </outline>
+        <outline text="★ 三阶段提交 (3PC) [2025串讲]" _note="[2025串讲 P.79]">
+          <outline text="改进：增加 PreCommit（预提交）阶段，打破 2PC 阻塞"/>
+          <outline text="特性：若所有正确参与者都阻塞在 READY，则安全进入 Abort（非核心计算考题）"/>
+        </outline>
+      </outline>
+      <outline text="§8.5 系统恢复 [2025串讲]">
+        <outline text="★★ 后向恢复 vs 前向恢复" _note="[复习题#61]">
+          <outline text="后向恢复 (Backward)：记录历史状态并回滚（检查点、消息日志、重发）"/>
+          <outline text="前向恢复 (Forward)：直接纠错向前推进（如纠删码 Erasure code）"/>
+        </outline>
+        <outline text="★★★ 检查点与恢复线判定（超高频） [2025串讲]" _note="[2019秋分析2(4)] [样本简3] [2024回忆分析b(iii)] [复习题#63-64] [2025串讲 P.80-82]">
+          <outline text="恢复线 (Recovery line)：最近一次全局一致的检查点集合（分布式快照）"/>
+          <outline text="一致割集黄金法则：绝不能出现“接收在恢复线左侧、发送在右侧”的孤儿消息箭线！"/>
+          <outline text="允许情况：发送在左、接收在右（在途消息可重发）"/>
+          <outline text="协调检查点 (Coordinated)：同步拍全局快照，无多米诺效应"/>
+          <outline text="独立检查点 (Independent)：各进程自主拍，易引发级联回滚——多米诺效应 (Domino effect)"/>
+        </outline>
+        <outline text="★ 消息日志与面向恢复计算 (RoC) [2025串讲]" _note="[2025串讲 P.83]">
+          <outline text="检查点 + 消息重放 (Replay) 降低快照频率与开销（悲观/乐观/因果日志）"/>
+          <outline text="RoC（Berkeley/Stanford）：组件分离、仅局部重启不影响整体可用"/>
+        </outline>
+      </outline>
+    </outline>
+  </body>
+</opml>

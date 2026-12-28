@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>第4讲 进程通信</title>
+    <dateCreated>Sat, 19 Dec 2026 21:05:29 +0800</dateCreated>
+    <ownerName>分布式系统课程复习导图</ownerName>
+  </head>
+  <body>
+    <outline text="第4讲 进程通信 (IPC)" _note="对应 PPT：Lec-04-IPC.pdf（55页）&#10;【复习定位】重点掌握 RPC 全 10 步流程、异步 RPC 变种、瞬态/持久通信分类、Overlay 多播三指标及 Gossip 模型。">
+      <outline text="基础：分布式通信模型分类 [2025串讲]">
+        <outline text="★★★ 四象限组合特征" _note="[2025串讲 P.25]">
+          <outline text="瞬态 (Transient)：消息不存储，需双方即时活跃（Socket / MPI / RPC）"/>
+          <outline text="持久 (Persistent)：消息暂存在通信服务器直到被取走（消息队列 MQ）"/>
+          <outline text="同步 (Synchronous)：发送方阻塞等待接收/应答"/>
+          <outline text="异步 (Asynchronous)：发送方发出后立即继续执行"/>
+        </outline>
+        <outline text="★★ 瞬态同步通信的问题与解耦" _note="[复习题#32]">
+          <outline text="问题1：客户端等待回应期间被阻塞，不能做其他工作"/>
+          <outline text="问题2：双方必须同时在线，任一方失效必须即刻处理"/>
+          <outline text="解决方案：改用异步通信 (Async RPC) 或持久通信 (MQ)"/>
+        </outline>
+      </outline>
+      <outline text="§4.1 远程过程调用 (RPC) [2025串讲]">
+        <outline text="核心目标：透明调用远端过程，向程序员隐藏消息传递细节"/>
+        <outline text="★★★ RPC 完整 10 步流程（必背）" _note="[2019秋简4] [样本选3] [复习题#21] [2025串讲 P.26] 注意：服务器调用接口称为服务器存根 (Server Stub)。">
+          <outline text="步骤 1：Client 以本地调用方式调用 Client Stub"/>
+          <outline text="步骤 2：Client Stub 将参数打包/序列化 (marshalling) 成消息"/>
+          <outline text="步骤 3：Client Stub 调用本地 OS 发送消息"/>
+          <outline text="步骤 4：Client OS 经网络将消息传给 Server OS"/>
+          <outline text="步骤 5：Server OS 将消息递交给 Server Stub（服务器存根）"/>
+          <outline text="步骤 6：Server Stub 解包参数并调用实际 Server 过程"/>
+          <outline text="步骤 7：Server 执行计算并将结果返回给 Server Stub"/>
+          <outline text="步骤 8：Server Stub 打包结果并调用 Server OS 发回"/>
+          <outline text="步骤 9：Server OS 经网络传回 Client OS"/>
+          <outline text="步骤 10：Client OS 交 Client Stub 解包后返回给 Client"/>
+        </outline>
+        <outline text="★★ 参数传递与序列化难点">
+          <outline text="字符编码差异：ASCII vs EBCDIC vs Unicode"/>
+          <outline text="数值与字节序差异：整数/浮点格式、大端序 (big-endian) vs 小端序 (little-endian)"/>
+          <outline text="引用参数 (Pass-by-reference)：应尽量避免，必要时用深拷贝或全局引用"/>
+        </outline>
+        <outline text="★★ C-S 绑定与 IDL 五步开发" _note="[2025串讲 P.27]">
+          <outline text="两步绑定：通过目录服务器先定位服务器主机，再定位主机上的进程/端口"/>
+          <outline text="IDL 流程：uuidgen 生成原型 → 编辑接口 → 编译生成头文件与 Stub → 写业务代码 → 链接生成可执行文件"/>
+        </outline>
+        <outline text="★★ 异步 RPC 变种与主流框架" _note="[2025串讲 P.28]">
+          <outline text="常规同步 RPC：阻塞等待执行结果返回"/>
+          <outline text="异步 RPC (Asynchronous)：Server 收请求即回 ACK，Client 立刻继续（无显式返回值）"/>
+          <outline text="延迟异步 RPC (Deferred async)：先回 ACK，完成后回调 Client 返回结果"/>
+          <outline text="单向 RPC (One-way)：连 ACK 都不等待"/>
+          <outline text="多播 RPC：同时将请求发往一组服务器"/>
+          <outline text="典型实现：DCE/RPC、ONC RPC (Sun/NFS)、Java RMI、XML-RPC/SOAP、Thrift"/>
+          <outline text="Google gRPC：基于 Protobuf，跨语言跨平台、比 XML 小 3~10 倍快 20~100 倍、向后兼容"/>
+        </outline>
+      </outline>
+      <outline text="§4.2 面向消息的通信 (MOM) [2025串讲]">
+        <outline text="★★ 瞬态消息通信" _note="[复习题#22] [2025串讲 P.29]">
+          <outline text="Berkeley Socket 原语：socket / bind / listen / accept / connect / send / recv / close"/>
+          <outline text="ZeroMQ：高层“配对”异步 socket，支持 3 模式：Req-Rep / Pub-Sub / Pipeline (PUSH/PULL)"/>
+          <outline text="MPI：面向高性能并行计算专用网络，实体标识为 (groupID, processID)"/>
+        </outline>
+        <outline text="★★ 持久消息队列 (MQ)" _note="[2025串讲 P.30-31]">
+          <outline text="核心组件：Queue Manager (QM) + 本地队列 + 应用程序 + 消息通道代理 (MCA)"/>
+          <outline text="三项关键技术问题">
+            <outline text="目的队列逻辑地址映射：Name-address (host+port) 表"/>
+            <outline text="映射表分发：静态配置复制（维护难）vs 消息路由器动态分发"/>
+            <outline text="异构消息格式转换：消息代理/转换器（同时提供 Pub-Sub 主题路由）"/>
+          </outline>
+          <outline text="实例：IBM WebSphere MQ（Channel 逻辑信道、显式路由表 (destQM, sendQ)）"/>
+        </outline>
+      </outline>
+      <outline text="§4.3 流通信与多播通信 [2025串讲]">
+        <outline text="★ 流通信与 QoS">
+          <outline text="连续时间相关数据流；三种传输模式：异步 / 同步 / 等时 (isochronous)"/>
+          <outline text="QoS 指标：比特率、建链延迟、端到端延迟、抖动 (jitter)、RTT"/>
+          <outline text="QoS 保障技术：缓冲 (Buffer)、编码、帧交错 (Frame interleaving)"/>
+        </outline>
+        <outline text="★★ 点对点 / 广播 / 多播对比" _note="[复习题#23]">
+          <outline text="点对点 (Unicast)：一对一"/>
+          <outline text="广播 (Broadcast)：发往全网所有节点"/>
+          <outline text="多播 (Multicast)：发往一组特定目标节点（应用层实现：Overlay 或 Gossip）"/>
+        </outline>
+        <outline text="★★ 覆盖网多播 (Overlay Multicast) [2025串讲]" _note="[2025串讲 P.32-33]">
+          <outline text="结构：Tree（低成本）或 Mesh（高鲁棒），在虚拟链路上多播"/>
+          <outline text="三大性能评价指标（必背）">
+            <outline text="Link stress（链路压力）：同一数据包穿越同一物理链路的次数"/>
+            <outline text="Stretch / RDP（相对延迟惩罚）：覆盖网延迟 ÷ 底层物理网络延迟"/>
+            <outline text="Tree cost（树代价）：聚合全部链路代价总和"/>
+          </outline>
+          <outline text="结构化 P2P 高效广播（成本均 N-1）">
+            <outline text="超立方体 (Hypercube)：只向更高维度边转发"/>
+            <outline text="Chord：按区间递归二分转发（如节点 9 划分 28/18/14/11）"/>
+          </outline>
+        </outline>
+        <outline text="★★★ Gossip 多播与传播模型 [2025串讲]" _note="[复习题#24] [2025串讲 P.34]">
+          <outline text="核心特点：仅依赖本地信息随机选邻居；无交付保证，仅保证“最终交付”"/>
+          <outline text="适用场景：大规模多对多信息扩散（去中心化、容错强）"/>
+          <outline text="三种交互模式：Push / Pull / Push-Pull"/>
+          <outline text="反熵模型 (Anti-Entropy)：P 随机选 Q 双向交换差异更新 → 实现最终一致"/>
+          <outline text="谣言传播 (Rumor Spreading)：P 收到 x 后推给随机邻居 Q；若 Q 已有则以概率 p_stop 停止"/>
+        </outline>
+      </outline>
+    </outline>
+  </body>
+</opml>

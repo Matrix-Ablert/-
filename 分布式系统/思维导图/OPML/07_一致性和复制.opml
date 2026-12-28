@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>第7讲 一致性和复制</title>
+    <dateCreated>Sat, 19 Dec 2026 21:06:12 +0800</dateCreated>
+    <ownerName>分布式系统课程复习导图</ownerName>
+  </head>
+  <body>
+    <outline text="第7讲 一致性和复制 (Consistency &amp; Replication)" _note="对应 PPT：Lec-07-ConsisRep.pdf（51页）&#10;【复习定位】超级高频章！CAP、Quorum 表决、GitHub 单调写、顺序/因果/单调读/读写一致判定与强度排序几乎年年必考。">
+      <outline text="§7.1 复制与副本管理 [2025串讲]">
+        <outline text="★★ 复制目的与核心冲突">
+          <outline text="目的：可靠性 (Reliability) + 可扩展性 (Scalability)（区别于冷备：各副本均对外服务）"/>
+          <outline text="两大问题：副本放置（何处/何时/谁）+ 一致性维护"/>
+          <outline text="两类冲突：读写冲突 (Read-write) 与 写写冲突 (Write-write)"/>
+        </outline>
+        <outline text="★★ 副本放置：服务器放置 vs 内容放置 [2025串讲]" _note="[复习题#48] [2025串讲 P.54]">
+          <outline text="服务器放置（K out of N）：感知客户(高开销) / 不感知客户(贪心选大度路由) / 基于区域(低开销)"/>
+          <outline text="三类数据内容副本">
+            <outline text="1. 永久/初始副本 (Permanent/Seed)：静态配置"/>
+            <outline text="2. 服务器初始化临时副本 (Server-initiated)：按计数阈值 D 删、R 复制、D~R 移动"/>
+            <outline text="3. 客户初始化缓存 (Client-initiated cache)：客户端自行管理"/>
+          </outline>
+        </outline>
+        <outline text="★★ 内容分发：分发什么 &amp; 怎么分发 [2025串讲]" _note="[复习题#49] [2025串讲 P.55]">
+          <outline text="分发内容三选择：仅传失效通知 / 传完整数据 / 传更新操作（取决于带宽与读写比）"/>
+          <outline text="Push（服务器推）：适用永久/临时副本，读多写少 (high read-to-update ratio)"/>
+          <outline text="Pull（客户拉）：适用客户端缓存，写多读少 (low read-to-update ratio)"/>
+          <outline text="Lease（租约，混合）：租期内服务器 Push，到期后客户端 Pull（难点：定租期）"/>
+        </outline>
+      </outline>
+      <outline text="§7.2 副本一致性模型 [2025串讲]">
+        <outline text="★★★ CAP 定理（选择必会） [2025串讲]" _note="[样本选5 C] [2025串讲 P.57]">
+          <outline text="Eric Brewer(2000) 提出，Gilbert &amp; Lynch(2002) 证明：C/A/P 三者不可兼得"/>
+          <outline text="C (Consistency 一致性)：读要么返回最新数据，要么读取失败"/>
+          <outline text="A (Availability 可用性)：任何非故障节点请求都得到响应数据"/>
+          <outline text="P (Partition Tolerance 分区容错性)：消息丢失或延迟时系统仍继续工作"/>
+          <outline text="真题算例：分区时 N2 仍返回旧数据给用户 B ⇒ 选 AP（满足 P 与 A，放弃 C）"/>
+        </outline>
+        <outline text="★★★ 一致性强度排序链（高频必背）" _note="[2019秋分析3(4)] [样本分析4b] [2024回忆分析d(i)]">
+          <outline text="严格/强一致 → 顺序一致性 (Sequential) &gt; 因果一致性 (Causal) &gt; 入口/组一致性 &gt; 单调读/最终一致性"/>
+        </outline>
+        <outline text="★★★ 以数据为中心的一致性（读写并重） [2025串讲]">
+          <outline text="连续一致性 (Continuous / Conit)" _note="[复习题#43] [2025串讲 P.58]">
+            <outline text="数值偏差 (numerical)：副本间数值差值上限（如股价差 ≤0.01 元）"/>
+            <outline text="陈旧度偏差 (staleness)：时间滞后上限（如天气差 ≤1 小时）"/>
+            <outline text="顺序偏差 (ordering)：未提交的本地临时操作数上限"/>
+            <outline text="Conit：定义一致性维持粒度的单位"/>
+          </outline>
+          <outline text="顺序一致性 (Sequential Consistency)" _note="[2019秋分析3] [样本分析4c] [2024回忆分析d] [复习题#44] [2025串讲 P.59]">
+            <outline text="定义（无全局时间概念）：所有读写等价于按【同一个全局顺序】执行，且各自保持程序序"/>
+            <outline text="判定要点：所有读进程看到 x 的写值变化顺序必须完全一致"/>
+          </outline>
+          <outline text="因果一致性 (Causal Consistency)" _note="[2019秋分析3] [样本分析4c] [2024回忆分析d(ii)] [复习题#44] [2025串讲 P.60]">
+            <outline text="定义：有潜在因果关系的写操作在所有进程上【同序可见】；并发写可异序"/>
+            <outline text="典型判例：若 P1 写 x=1 后 P2 读到 x=1 再写 x=2，则 w(x)1→w(x)2，所有人必须先见 1 再见 2"/>
+          </outline>
+          <outline text="组操作 / 入口一致性 (Entry Consistency)">
+            <outline text="通过锁/同步变量把临界区内读写打包：Acquire → R/W → Release"/>
+            <outline text="规则1：锁保护的关联数据全部更新完毕前，不允许其他进程获取锁"/>
+            <outline text="规则2：更新前须互斥 (exclusive) 获取锁"/>
+            <outline text="规则3：非互斥读锁须确保获得最新副本"/>
+          </outline>
+        </outline>
+        <outline text="★★★ 最终一致性与以客户为中心（读多写少） [2025串讲]" _note="[样本选7 B] [2024回忆选] [2019秋选4] [样本分析4d] [复习题#45-47]">
+          <outline text="最终一致性：无新更新时所有副本最终收敛相同；优=高可用低延迟，缺=短期读旧值"/>
+          <outline text="重要区分：客户为中心仅保证【单个客户】自身访问一致，不保证多客户并发全局序"/>
+          <outline text="单调读 (Monotonic Reads)：读过某值后不会再读到更旧值（例：邮件服务）"/>
+          <outline text="单调写 (Monotonic Writes)：自己新写必须在旧写完成之后（例：软件库、GitHub!）"/>
+          <outline text="读写一致 (Read Your Writes / 写后读)：自己总能看到自己最新写（例：改密码/刷新网页）"/>
+          <outline text="写读一致 (Writes Follow Reads / 读后写)：读后写的版本必 ≥ 已读版本（例：BBS 跟帖）"/>
+          <outline text="真题高频：GitHub / 代码管理系统采用【单调写 (Monotonic Writes)】一致性模型！"/>
+          <outline text="样本判定修正：x1|x4（并发）不满足读写一致 → 改为 x1;x4（串行先后）"/>
+        </outline>
+      </outline>
+      <outline text="§7.3 副本一致性协议 [2025串讲]">
+        <outline text="★★ 连续一致性偏差限定协议" _note="[复习题#50] [2025串讲 P.61]">
+          <outline text="限定数值偏差：Gossip 传播 TW[i,j]，超阈值 δ_i/(N-1) 时立即推送补齐"/>
+          <outline text="限定陈旧度：维护实时向量时钟 RVC_k，超界即拉取更新"/>
+          <outline text="限定顺序偏差：限制本地临时写队列长度"/>
+        </outline>
+        <outline text="★★ 基于主备协议 (Primary-based) [2025串讲]" _note="[复习题#51] [2025串讲 P.62-63]">
+          <outline text="远程写 (Remote-write)：所有写转发到固定主副本，备份完再返回；读可就近本地"/>
+          <outline text="本地写 (Local-write)：写前先将主副本迁移至写入服务器；适合移动/频写场景"/>
+        </outline>
+        <outline text="★★★ 复制写协议：主动复制 &amp; Quorum 表决 [2025串讲]">
+          <outline text="主动复制 (Active Replication)：操作转发所有副本，靠全序多播/中心排序器保证同序"/>
+          <outline text="团体表决协议 (Quorum-Based，Gifford 算法)" _note="【勘误提示】注意区分两个条件的防冲突对象：N_R+N_W&gt;N 防读写冲突，N_W&gt;N/2 防写写冲突。[样本选6 D] [复习题#52] [2025串讲 P.65]">
+            <outline text="设共 N 个副本，读团体 N_R，写团体 N_W"/>
+            <outline text="条件1（防读写冲突）：N_R + N_W &gt; N（读必含至少 1 个最新写副本）"/>
+            <outline text="条件2（防写写冲突）：N_W &gt; N / 2（禁止两个写团体并行无交集）"/>
+            <outline text="真题陷阱：N=10 时 (6, 5) 虽然 6+5=11&gt;10，但 N_W=5 不满足 &gt;5 ⇒ 非法！"/>
+          </outline>
+        </outline>
+        <outline text="★★ 客户为中心一致性实现协议 [2025串讲]" _note="[2025串讲 P.66]">
+          <outline text="每写操作唯一标识；客户端维护 read set（读操作集）和 write set（写操作集）"/>
+          <outline text="单调读/写：携带读/写集，执行前核验本地已包含所有集合内写"/>
+          <outline text="读写一致：读之前检查 write set；写读一致：写之前检查 read set 并并入 write set"/>
+        </outline>
+      </outline>
+    </outline>
+  </body>
+</opml>

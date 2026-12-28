@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>第6讲 协同与同步</title>
+    <dateCreated>Sat, 19 Dec 2026 21:06:12 +0800</dateCreated>
+    <ownerName>分布式系统课程复习导图</ownerName>
+  </head>
+  <body>
+    <outline text="第6讲 协同与同步 (Coordination &amp; Sync)" _note="对应 PPT：Lec-06-CoorSyn.pdf（58页）&#10;【复习定位】全课程绝对重中之重！常占 25-35 分（物理时钟计算 + 逻辑/向量时钟 + 互斥 + 选举）。">
+      <outline text="§6.1 物理时钟同步 [2025串讲]">
+        <outline text="★★ 基础概念：UTC / 精度 / 准确度 / 漂移率" _note="[复习题#33]">
+          <outline text="UTC：基于铯 133 原子钟均值+闰秒（无线广播 ±10ms，卫星 ±0.5ms）"/>
+          <outline text="精度 / 内同步：∀t,p,q |C_p(t) - C_q(t)| ≤ π（机器间相互对齐）"/>
+          <outline text="准确度 / 外同步：∀t,p |C_p(t) - t| ≤ α（与外部 UTC 对齐）"/>
+          <outline text="最大时钟漂移率 ρ：1 - ρ ≤ F(t)/F ≤ 1 + ρ"/>
+        </outline>
+        <outline text="★★★ Cristian / NTP 外同步计算（必考大题） [2025串讲]" _note="【六大必考大题之一】[2019秋分析1] [样本分析1] [2024回忆分析a] [2025串讲 P.42]">
+          <outline text="四时间戳公式（B发T1, A收T2/发T3, B收T4）">
+            <outline text="往返网络延迟 δ = (T4 - T1) - (T3 - T2)"/>
+            <outline text="时钟偏移 θ = ((T2 - T1) + (T3 - T4)) / 2"/>
+            <outline text="无处理时间简化版（T2=T3=T_A）：估计真实时间 = T_A + (T4 - T1)/2"/>
+            <outline text="偏移量 = 估计真实时间 - T4（&gt;0 说明 B 慢了，&lt;0 说明 B 快了）"/>
+            <outline text="NTP 优化：采样多组 (θ, δ)，选取最小 δ（最稳网络）对应的 θ"/>
+          </outline>
+          <outline text="样本卷算例：B 发 11:10:200, 收 11:10:600, A 返 11:10:500" _note="[样本分析1] [2019秋分析1] [2024回忆分析a]">
+            <outline text="无处理时间：RTT = 400(1/100s)=4s → 真实时间=11:10:500+200=11:10:700 → B 慢了 1s"/>
+            <outline text="若 A 处理耗时 200(2s)：网络 RTT=2s → 真实时间=11:10:500+100=11:10:600 → B 准确不快不慢"/>
+          </outline>
+          <outline text="校准易错点（必答）：时钟快了绝不能直接往回调！">
+            <outline text="做法：降低硬件时钟中断频率/减缓软件时钟步长，等待追上"/>
+            <outline text="原因：保证时间戳单调递增（防止 Make 编译/日志/事件序错乱）"/>
+          </outline>
+        </outline>
+        <outline text="★★★ Berkeley 内同步算法（无 UTC 时必答）" _note="[2019秋分析1(3)] [样本分析1(b)] [2024回忆分析a(c)] [复习题#34]">
+          <outline text="适用场景：集群内无外部 UTC 时间服务器"/>
+          <outline text="步骤1：时间守护进程周期性轮询所有节点当前时钟"/>
+          <outline text="步骤2：剔除明显异常值后计算集群平均时间"/>
+          <outline text="步骤3：向各节点发送各自【相对调整值】（快了减慢，慢了调快）"/>
+        </outline>
+        <outline text="★ 无线网络时钟同步 (RBS)">
+          <outline text="参考广播同步：发送者广播参考消息但不参与同步，各接收者互校本地时间"/>
+          <outline text="利用线性回归 (LR) 估计接收者间的相对时钟漂移与偏移"/>
+        </outline>
+      </outline>
+      <outline text="§6.2 逻辑时钟与向量时钟 [2025串讲]">
+        <outline text="★★★ Happens-before 因果关系 (a → b) [2025串讲]" _note="[2019秋分析2] [样本分析2a] [2024回忆分析b(i)] [2025串讲 P.16]">
+          <outline text="P1：同一进程中若 a 先于 b 发生，则 a → b"/>
+          <outline text="P2：若 a 是消息发送事件，b 是该消息接收事件，则 a → b"/>
+          <outline text="传递性：若 a → b 且 b → c，则 a → c"/>
+          <outline text="并发定义 (a ∥ b)：若 a ↛ b 且 b ↛ a，则 a 与 b 并发无因果关系"/>
+        </outline>
+        <outline text="★★★ Lamport 逻辑时钟 [2025串讲]" _note="[复习题#35] [2019秋分析2] [样本分析2b] [2024回忆分析b(ii)] [2025串讲 P.43-44]">
+          <outline text="三条更新规则">
+            <outline text="本地事件：C_i = C_i + 1"/>
+            <outline text="发送消息 m：先 C_i = C_i + 1，消息附带 ts(m) = C_i"/>
+            <outline text="接收消息 m：C_j = max(C_j, ts(m)) + 1"/>
+          </outline>
+          <outline text="核心性质与局限：a → b ⇒ C(a) &lt; C(b)，但逆命题不成立（无法判定并发）"/>
+          <outline text="应用示例：副本银行账户并发更新（+100$ 与 +1%）无序致 $1111 vs $1110 不一致"/>
+        </outline>
+        <outline text="★★★ 全序多播 (Total-ordered Multicast) [2025串讲]" _note="[样本分析2d] [复习题#36-37] [2025串讲 P.45]">
+          <outline text="前提假设：底层通信可靠且满足 FIFO 顺序"/>
+          <outline text="算法流程：发带时间戳消息 → 各节点按时间戳入本地队并广播 ACK"/>
+          <outline text="交付条件（两条同时满足）：m_i 在本地队头 且 收到所有其他进程的 ACK（或更大时间戳消息）"/>
+          <outline text="应用：副本数据库一致更新；基于 Lamport 互斥访问（ENTER/ALLOW）"/>
+        </outline>
+        <outline text="★★★ 向量时钟 (Vector Clock) [2025串讲]" _note="[2019秋分析2] [样本分析2b/2c] [2024回忆分析b(ii)]">
+          <outline text="规则：每个进程 P_i 维护长度 N 的向量 VC_i[1..N]">
+            <outline text="本地事件 / 发消息前：VC_i[i] += 1，消息附带 ts(m) = VC_i"/>
+            <outline text="收消息 m：对 ∀k ≠ i, VC_j[k] = max(VC_j[k], ts(m)[k])；同时 VC_j[j] += 1"/>
+          </outline>
+          <outline text="因果判定（双向充要！）">
+            <outline text="ts(a) &lt; ts(b) ⇔ ∀k ts(a)[k] ≤ ts(b)[k] 且 ∃k' ts(a)[k'] &lt; ts(b)[k']"/>
+            <outline text="等价于：a → b ⇔ ts(a) &lt; ts(b)"/>
+            <outline text="并发判定：ts(a) 与 ts(b) 不可比（互有分量大于对方）⇒ 并发"/>
+          </outline>
+          <outline text="样本例题：o=(0,0,0,1) 与 e=(5,4,1,0) 互有更大分量 ⇒ 无因果关系（并发）"/>
+        </outline>
+        <outline text="★★ 因果有序多播 (Causally Ordered) [2025串讲]" _note="[样本分析2d] [复习题#38] [2025串讲 P.46]">
+          <outline text="区别于全序：无因果关系的消息可以按任意顺序交付（更弱、开销更小）"/>
+          <outline text="P_j 延迟交付来自 P_i 的 m，直到同时满足两个条件：">
+            <outline text="条件1：ts(m)[i] = VC_j[i] + 1（这是 P_j 期待 P_i 的下一条）"/>
+            <outline text="条件2：∀k ≠ i, ts(m)[k] ≤ VC_j[k]（m 依赖的所有前驱已交付）"/>
+          </outline>
+        </outline>
+      </outline>
+      <outline text="§6.3 分布式互斥算法 [2025串讲]">
+        <outline text="基本要求：互斥性 + 公平性（无饥饿）+ 活性（无死锁）"/>
+        <outline text="三大经典类别：集中式、分布式 (R&amp;A)、令牌环（真题易考干扰项“队列/选举”）" _note="[样本选8 D] [复习题#39]"/>
+        <outline text="★★ 1. 集中式算法 (Centralized)">
+          <outline text="流程：REQUEST → 协调者回 GRANT → 用完发 RELEASE"/>
+          <outline text="开销：消息数 3 条/次，进入延迟 2 跳"/>
+          <outline text="缺点：单点故障、性能瓶颈"/>
+        </outline>
+        <outline text="★★★ 2. Ricart &amp; Agrawala 分布式算法（高频简答） [2025串讲]" _note="[2024回忆简d] [样本简5] [2019秋选3] [复习题#40] [2025串讲 P.47]">
+          <outline text="请求：向其他所有 N-1 个进程广播 (资源名, PID, 逻辑时钟)"/>
+          <outline text="接收方三种响应规则">
+            <outline text="自己不在 CS 且无需求：立即回复 OK"/>
+            <outline text="自己已在 CS：不回复，将对方请求放入本地队列"/>
+            <outline text="自己也在等待：比较时间戳（相同则 PID 小者优先）→ 对方早则回 OK，自己早则入队"/>
+          </outline>
+          <outline text="进入与退出：收齐 N-1 个 OK 进入 CS；退出后向队列中所有等待者发送 OK"/>
+          <outline text="样本例题：P0 与 P1 同为时钟 5，P0 PID 小优先 → P0 先获 P1/P2 的 OK，完成后再给 P1 发 OK"/>
+          <outline text="开销与三大缺点：消息 2(N-1)、延迟 2(N-1)；N 个故障点（任一宕机阻塞）/ 成员维护贵 / 消息多"/>
+        </outline>
+        <outline text="★★ 3. 非集中式算法 (Quorum / Decentralized)">
+          <outline text="机制：每资源设 N 个协作者，获 m &gt; N/2 票 Yes 即可进 CS（否则发释放重试）"/>
+          <outline text="优点：容错性好；消息数 2mk + m（k 为尝试次数），延迟 2mk"/>
+          <outline text="健壮性：协作者崩溃重启忘许可，若 k ≥ 2m - N 个失效则破坏互斥"/>
+        </outline>
+        <outline text="★★ 4. 令牌环算法 (Token Ring) [2025串讲]" _note="[2025串讲 P.48]">
+          <outline text="机制：逻辑环传递令牌，持有者可进 CS"/>
+          <outline text="开销：消息数 1 ~ ∞，进入延迟 0 ~ N-1；缺点=令牌丢失/节点故障难检测"/>
+        </outline>
+        <outline text="★★★ 四种互斥算法指标对比表 [2025串讲]" _note="[2025串讲 P.49] [2019秋选3]">
+          <outline text="Centralized：消息 3，延迟 2"/>
+          <outline text="Distributed (R&amp;A)：消息 2(N-1)，延迟 2(N-1)"/>
+          <outline text="Token ring：消息 1..∞，延迟 0..N-1"/>
+          <outline text="Decentralized：消息 2mk+m，延迟 2mk"/>
+        </outline>
+      </outline>
+      <outline text="§6.4 选举算法 [2025串讲]">
+        <outline text="基本假设：进程 ID 唯一且全员互知；目标=选出存活的最大 ID 进程"/>
+        <outline text="★★★ 1. Bully 算法（霸道算法，高频简答） [2025串讲]" _note="[2024回忆简b] [样本简2] [2025串讲 P.50]">
+          <outline text="步骤1：发现 Leader 失效的进程 P 向所有 ID &gt; P 的进程发送 ELECTION"/>
+          <outline text="步骤2：若收到任一更高 ID 进程的 OK 回复，P 退出选举，由更高者继续发起"/>
+          <outline text="步骤3：若无人回复 OK，P 宣布当选，向所有进程广播 COORDINATOR"/>
+          <outline text="样本例题：6 进程(0~5)中 5 失效，1 与 3 同时发起 → 2/3/4 回 1，4 回 3 → 4 查 5 无响应当选并广播"/>
+        </outline>
+        <outline text="★★ 2. Ring 算法（环算法） [2025串讲]" _note="[2025串讲 P.51]">
+          <outline text="进程组织成逻辑环，消息跳过崩溃节点沿环传递"/>
+          <outline text="ELECTION 消息每跳追加自身 ID；回到发起者后选列表最大 ID"/>
+          <outline text="改为 COORDINATOR 消息绕环通知全网新 Leader 与存活成员"/>
+        </outline>
+        <outline text="★ 3. 无线网络 &amp; 大规模超级节点选举" _note="[复习题#41] [2025串讲 P.52]">
+          <outline text="无线网络：动态拓扑广播建树 → 自底向上反向汇聚选最优容量节点"/>
+          <outline text="DHT 超级节点：按 m 位 ID 前 k 位标识选取"/>
+          <outline text="基于空间 token：排斥力驱动 token 扩散分布，持有超阈值即晋升"/>
+        </outline>
+      </outline>
+      <outline text="§6.5 定位系统">
+        <outline text="★ 物理定位 (GPS)：最多 72 颗卫星原子钟测距定位；室内靠 WiFi 等"/>
+        <outline text="★ 逻辑坐标系统：Landmark 节点或去中心化距离估计，用于副本放置/路由"/>
+      </outline>
+    </outline>
+  </body>
+</opml>

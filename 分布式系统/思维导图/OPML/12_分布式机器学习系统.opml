@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>第12讲 分布式机器学习系统</title>
+    <dateCreated>Sat, 19 Dec 2026 21:06:51 +0800</dateCreated>
+    <ownerName>分布式系统课程复习导图</ownerName>
+  </head>
+  <body>
+    <outline text="第12讲 分布式机器学习系统 (Distributed ML)" _note="对应 PPT：Lec-11-DistML.pdf（49页）&#10;【复习定位】重点：参数服务器 (PS) 与 BSP/ASP/SSP 一致性、4 种 AllReduce、3D 并行、ZeRO 分片、大模型推理调度与联邦学习隐私。">
+      <outline text="§12.1 分布式机器学习基础">
+        <outline text="核心挑战：70B 模型训练状态约 16×70B ≈ 1120GB（远超单卡）；四问题=分区/通信/同步/容错"/>
+        <outline text="★★★ 数据并行：参数服务器 (PS) vs 去中心化 P2P" _note="[复习题#74]">
+          <outline text="数据并行原则：每 Worker 持完整模型副本，切分 mini-batch"/>
+          <outline text="参数服务器 (PS)：Server 存参数/聚合梯度，Worker 执行 Push(梯度)/Pull(参数)；易异步但易中心瓶颈"/>
+          <outline text="去中心化 P2P (All-Reduce)：无中心节点，节点对等集合通信"/>
+        </outline>
+        <outline text="★★ 四种 AllReduce 算法对比（N 节点, 数据量 M）">
+          <outline text="Reduce + Broadcast：2 轮 | 消息 M | 总量 2(N-1)M | 中心瓶颈扩展差"/>
+          <outline text="指针跳跃（树形）：2log2N 轮 | 消息 M | 总量 2(N-1)M | 无中心但负载不均"/>
+          <outline text="Butterfly：log2N 轮 | 消息 M | 总量 NMlog2N | 完全对称低延迟但总流量大"/>
+          <outline text="RingAllReduce（归约+分发）：2(N-1) 轮 | 消息 M/N | 总量 2(N-1)M | 每节点均衡约 2M，带宽利用极佳"/>
+          <outline text="算例（N=8, M=1GB）：单 Server PS 收 8GB/发 8GB；Ring 每节点仅发 ~1.75GB"/>
+        </outline>
+        <outline text="★★★ 同步一致性：BSP vs SSP vs ASP" _note="[复习题#75]">
+          <outline text="BSP（批量同步 / 强一致）">
+            <outline text="机制：每轮屏障等待全体 worker 到齐后才更新"/>
+            <outline text="优缺点：收敛最稳定；慢节点（掉队者）严重拖慢整体吞吐"/>
+          </outline>
+          <outline text="SSP（有界陈旧 / 连续一致）">
+            <outline text="机制：允许最快与最慢 worker 迭代差 ≤ 阈值 s"/>
+            <outline text="优缺点：异构集群折中方案；需维护版本且阈值 s 调参敏感"/>
+          </outline>
+          <outline text="ASP（异步 / 最终一致）">
+            <outline text="机制：谁先算完谁先更新，几乎无同步等待"/>
+            <outline text="优缺点：吞吐最高；梯度陈旧风险高，易震荡或发散"/>
+          </outline>
+          <outline text="ML 本质：SGD 带噪声，允许“以一致性换性能”"/>
+        </outline>
+        <outline text="★★ 模型并行 &amp; 通信优化 &amp; 检查点">
+          <outline text="流水线并行 (PP)：层间切分，点对点通信，代价=气泡（GPipe 同步 / PipeDream 异步多版本）"/>
+          <outline text="张量并行 (TP)：层内切分，每层 AllReduce（强同步，在关键路径上，带宽要求极高）"/>
+          <outline text="α-β 通信模型：T = α + n/β（α=启动延迟，β=带宽）"/>
+          <outline text="四大优化：计算通信重叠 / 梯度分桶 (摊薄 α) / 梯度累积 / 压缩（量化+Top-k 稀疏化）"/>
+          <outline text="检查点 Young 公式：最优间隔 ≈ √(2 · t_save · MTBF)；例：60s/6h → ≈27 分钟"/>
+        </outline>
+      </outline>
+      <outline text="§12.2 大模型训练系统">
+        <outline text="★ 6 层系统栈：调度(Slurm/K8s/Ray) / 启动(torchrun) / 并行框架(Megatron/DeepSpeed/FSDP) / 通信(NCCL/RDMA) / 存储 / 监控"/>
+        <outline text="★★ 3D 并行与拓扑感知放置">
+          <outline text="SPMD 模式（同代码用 rank 区分）+ Gang 调度（所有 GPU 同时到位防死锁）"/>
+          <outline text="张量并行 (TP)：每层通信在关键路径 → 放【机内 NVLink】"/>
+          <outline text="流水线并行 (PP)：点对点通信量小 → 【跨机】"/>
+          <outline text="数据并行 (DP)：每轮同步可重叠 → 【跨机组 IB/RoCE】"/>
+        </outline>
+        <outline text="★★ 参数分片 (ZeRO / FSDP) &amp; 弹性容错">
+          <outline text="ZeRO-1/2/3 与 FSDP：逐级分片优化器状态 (O) / 梯度 (G) / 参数 (P) → 以通信换显存"/>
+          <outline text="容错区别：MapReduce 松耦合只重跑失败任务；同步训练紧耦合通常全作业回滚检查点 + 弹性重分片"/>
+        </outline>
+      </outline>
+      <outline text="§12.3 大模型推理系统">
+        <outline text="★★ 双阶段计算与核心指标">
+          <outline text="Prefill（预填充，计算密集）+ Decode（逐 token 生成，访存/通信敏感）"/>
+          <outline text="指标：TTFT（首 token 延迟）/ TPOT/ITL（每 token 间隔）/ 吞吐 / Goodput（达 SLO 有效吞吐）"/>
+          <outline text="实例内并行 (TP/PP) + 多实例横向无共享扩展"/>
+        </outline>
+        <outline text="★★ 两级分发调度与容错">
+          <outline text="集群级路由 (Routing)：负载均衡 vs 前缀 KV 缓存亲和 vs 会话保持"/>
+          <outline text="实例级调度：Continuous Batching（每步重拼批，替代静态批）+ Chunked Prefill + PagedAttention"/>
+          <outline text="容错与保护：故障局部化（仅丢在途 KV）、限流熔断降级、显存不足 swap/recompute"/>
+        </outline>
+      </outline>
+      <outline text="§12.4 联邦学习系统 (Federated Learning)">
+        <outline text="★★ 核心范式：数据不动、模型动（不共享原始数据，广域网掉线常态）"/>
+        <outline text="★★ 跨机构 (cross-silo) vs 跨设备 (cross-device)">
+          <outline text="cross-silo：几十家、基本在线、有合约、数据充足、半可信、重安全合规"/>
+          <outline text="cross-device：百万级、随时离线、匿名、数据少、不可信、重通信能耗容错"/>
+        </outline>
+        <outline text="★ 架构、流程与通信/容错">
+          <outline text="3 种架构：中心化聚合 / 去中心化 (Gossip/环/链) / 层次式 (边缘先聚合降上行)"/>
+          <outline text="6 步流程：选参与方 → 下发模型 → 本地训练 → 上传更新 → 聚合 → 新版本（支持同步/异步/半同步）"/>
+          <outline text="通信特点：上行 ≈ K·M，RTT 大 → 减少轮数通常比压字节更划算；容错靠超时截断+冗余邀请"/>
+        </outline>
+        <outline text="★★ 安全隐私：安全聚合 vs 差分隐私">
+          <outline text="安全聚合 (Secure Agg)：成对掩码+秘密共享抵消（防服务器窥探单更新；与掉线/鲁棒冲突）"/>
+          <outline text="差分隐私 (DP)：本地梯度裁剪+加高斯噪声（防逆向推断；牺牲模型精度，与 ε 成反比）"/>
+          <outline text="三角权衡：隐私、鲁棒（防投毒）、效率三者无法同时最优"/>
+        </outline>
+      </outline>
+    </outline>
+  </body>
+</opml>

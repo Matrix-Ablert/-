@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>第2讲 分布式系统体系结构</title>
+    <dateCreated>Sat, 19 Dec 2026 21:05:29 +0800</dateCreated>
+    <ownerName>分布式系统课程复习导图</ownerName>
+  </head>
+  <body>
+    <outline text="第2讲 分布式系统体系结构 (Architectures)" _note="对应 PPT：Lec-02-Arch.pdf（39页）&#10;【复习定位】重点区分软件体系结构 vs 系统体系结构，掌握 Pub-Sub 解耦、集中式/P2P/混合式三种部署形态。">
+      <outline text="§2.1 体系结构样式 (Software Architecture)">
+        <outline text="★★★ 软件 vs 系统体系结构 [2025串讲]" _note="[样本选2] [复习题#7-8] 注意原卷答案给 C 时的辨析备注：软件样式=分层/对象/资源/事件(数据共享)；系统架构=集中式/非集中式/混合式。">
+          <outline text="软件体系结构 (Software Architecture)：软件组件如何组织与交互（逻辑耦合样式）"/>
+          <outline text="系统体系结构 (System Architecture)：确定组件、交互及【物理部署位置】后的实例"/>
+          <outline text="关系公式：组织架构 (Style) × 部署形态 (Type) = 系统体系结构"/>
+          <outline text="真题辨析：集中式属于系统体系结构；分层/对象/资源/事件属于软件体系结构"/>
+        </outline>
+        <outline text="★★ 1. 分层架构样式 (Layered)" _note="[复习题#9]">
+          <outline text="三种变体：纯分层 / 混合分层 / 带向上调用 (upcalls) 分层"/>
+          <outline text="代表1：通信协议栈">
+            <outline text="Service：向下提供/向上暴露的数据发送功能"/>
+            <outline text="Protocol：同层参与方交换信息的规则与步骤"/>
+            <outline text="Interface：相邻层间调用的服务接口"/>
+          </outline>
+          <outline text="代表2：应用分层（如搜索引擎：接口层 / 处理层 / 数据层）"/>
+        </outline>
+        <outline text="★★ 2. 基于对象样式 (Object-based)">
+          <outline text="对象 = 数据 + 操作封装（屏蔽内部实现）"/>
+          <outline text="耦合方式：通过 RPC / RMI 跨网络过程调用"/>
+          <outline text="典型代表：CORBA、分布式远程对象系统"/>
+        </outline>
+        <outline text="★★ 3. 基于资源样式 (Resource-centered / REST)">
+          <outline text="核心思想：将系统视为可由远程应用增删查改的资源集合"/>
+          <outline text="RESTful 四大特征">
+            <outline text="所有资源可通过统一命名机制标识（URI）"/>
+            <outline text="所有服务提供相同标准化接口（GET/POST/PUT/DELETE）"/>
+            <outline text="传入/传出消息完全自描述"/>
+            <outline text="执行完后不记录调用者状态（无状态 Stateless）"/>
+          </outline>
+          <outline text="RESTful API vs 传统 API">
+            <outline text="优势：接口少、标准化、易于跨平台集成与缓存"/>
+            <outline text="代价：操作参数空间设计复杂（上下文需靠参数弥补）"/>
+          </outline>
+        </outline>
+        <outline text="★★ 4. 基于事件 / 发布-订阅 (Event-based / Pub-Sub) [2025串讲]" _note="[样本选2 B] [2025串讲 P.11]">
+          <outline text="时间解耦 (Temporal decoupling)：异步处理，发送/接收无需同时在线"/>
+          <outline text="引用解耦 (Referential decoupling)：发布者不直接指定目标节点"/>
+          <outline text="传输内容：事件通知，或事件+数据"/>
+          <outline text="真题考点：事件驱动架构实现了时间和空间解耦"/>
+        </outline>
+        <outline text="★ 5. 数据共享样式 (Data-shared / Shared Data Space)">
+          <outline text="组件通过共享数据空间（如黑板/元空间）间接交换信息"/>
+          <outline text="天然具备时间与空间解耦特性"/>
+        </outline>
+      </outline>
+      <outline text="§2.2 中间件组织 (Middleware)">
+        <outline text="★★ 中间件定位与作用 [2025串讲]" _note="[2025串讲 P.13]">
+          <outline text="实现开放性 (Openness) 的重要手段，粘合异构组件"/>
+          <outline text="通用服务：应用层通信协议、数据包装/解包装、命名、复制与缓存"/>
+        </outline>
+        <outline text="★ 适配器 / 包裹器 (Adapters / Wrappers)">
+          <outline text="作用：解决客户与服务接口不兼容问题（如 Amazon S3 前端 Web Server）"/>
+          <outline text="专用 Wrapper：面向特定 client，扩展性差"/>
+          <outline text="中间件化 Wrapper (Broker 代理)：通用性好、可扩展（如消息代理）"/>
+        </outline>
+        <outline text="★ 拦截器 (Interceptors)">
+          <outline text="定位：分布式系统级的“中断”"/>
+          <outline text="机制：打断常规控制流，插入应用特定代码（如日志/鉴权/路由）"/>
+          <outline text="两个拦截层级：Request level + Message level"/>
+        </outline>
+        <outline text="★ 自适应 / 可修改中间件 (Modifiable)">
+          <outline text="核心思想：将功能需求与非功能需求（如可靠性）分离（AOP、注解）"/>
+          <outline text="技术1：计算反射 (Reflection)：运行时自省并动态调整自身行为"/>
+          <outline text="技术2：基于组件的设计：设计时静态配置或运行时动态重组"/>
+        </outline>
+      </outline>
+      <outline text="§2.3 体系结构类型 (部署形态) [2025串讲]">
+        <outline text="★★ 1. 集中式架构 (Centralized)">
+          <outline text="主流协议：HTTP/HTTPS (REST)、AJAX（异步）、RPC (XMLRPC/SOAP/gRPC)"/>
+          <outline text="经典应用分层三层模型" _note="[复习题#9]">
+            <outline text="用户接口层 (UI / Presentation)"/>
+            <outline text="应用处理逻辑层 (Application / Processing)"/>
+            <outline text="数据管理层 (Data / Storage)"/>
+          </outline>
+          <outline text="5 种 C-S 逻辑切分组织 (a)–(e)：从瘦客户端到胖客户端"/>
+          <outline text="多层架构 (Multitiered)：服务器在处理请求时也可充当下游服务的客户端"/>
+        </outline>
+        <outline text="★★★ 2. 非集中式架构 (Decentralized / P2P) [2025串讲]">
+          <outline text="★★★ 结构化 P2P (Structured P2P)" _note="[复习题#10-11] [2019秋分析6] [样本分析6] [2024回忆分析f]">
+            <outline text="拓扑：节点按特定几何结构组织覆盖网（环/超立方体/网格）"/>
+            <outline text="映射：语义无关 Hash，key = hash(value)，建立数据-键值-节点对应"/>
+            <outline text="代表1：Chord（环形 DHT，succ(k) + 指状表 shortcuts，详见第5讲）"/>
+            <outline text="代表2：CAN（d 维笛卡尔空间分区）、超立方体（按维度位路由）"/>
+          </outline>
+          <outline text="★★ 非结构化 P2P (Unstructured P2P)" _note="[复习题#12,14]">
+            <outline text="拓扑：覆盖网近似随机图"/>
+            <outline text="邻居维护：每节点维护 c 个活跃邻居的部分视图 (Partial View)"/>
+            <outline text="视图更新方式：纯 Push 或纯 Pull 易出现孤岛 → 主流采用 Exchange（双向交换）"/>
+            <outline text="搜索方法1：泛洪 (Flooding)：向所有邻居转发，重复忽略，加 TTL 限制，通信代价极高"/>
+            <outline text="搜索方法2：随机游走 (Random Walk)：随机选 1 邻居转发，代价低但需停止机制且耗时"/>
+          </outline>
+          <outline text="★★ 分层 P2P (Hierarchical / Superpeers)" _note="[复习题#13]">
+            <outline text="超级对等节点 (Superpeer) 作用：提高搜索定位效率、打破网络对称性、充当代理"/>
+            <outline text="实例：Skype 呼叫连接三种场景">
+              <outline text="均在公网：TCP 传控制报文 + UDP 直传数据"/>
+              <outline text="一方防火墙内：经超级节点 S 用 TCP 中继控制 + UDP 直传数据"/>
+              <outline text="均在防火墙内：S 用 TCP 中继控制 + 另一中继超级节点 R 用双 TCP 转发音频"/>
+            </outline>
+          </outline>
+        </outline>
+        <outline text="★ 3. 混合式架构 (Hybrid)" _note="[样本选2 D]">
+          <outline text="边缘服务器系统 (Edge-server)：CDN，边缘节点过滤/转码/缓存加速"/>
+          <outline text="协作分布式系统：集中式 + P2P（如 BitTorrent：全局跟踪目录 + P2P 分片下载）"/>
+          <outline text="真题要点：点对点与集中式可共存于同一个软件系统中"/>
+        </outline>
+        <outline text="★ 架构样式 × 部署形态 组合示例">
+          <outline text="Layered + Centralized → 传统单中心业务系统 / Multitier Web 三层"/>
+          <outline text="Object-based + Centralized → RMI / CORBA 远程对象服务器"/>
+          <outline text="Resource-centered + Hybrid → CDN + 源站 + 边缘缓存"/>
+          <outline text="Event-based + Decentralized → 去中心化 Pub-Sub 系统"/>
+        </outline>
+      </outline>
+    </outline>
+  </body>
+</opml>

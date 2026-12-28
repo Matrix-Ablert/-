@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>第10讲 Hadoop 分布式计算框架</title>
+    <dateCreated>Sat, 19 Dec 2026 21:06:51 +0800</dateCreated>
+    <ownerName>分布式系统课程复习导图</ownerName>
+  </head>
+  <body>
+    <outline text="第10讲 分布式计算框架 Hadoop（含 NFS/GFS/K8s 补充）" _note="对应 PPT：Lec-10-Hadoop.pdf（99页）&#10;【复习定位】MapReduce 是六大必考大题之一；同时掌握 YARN、HDFS 容错/HA、ZooKeeper，并在末尾补充真题高频老考点 NFS/GFS/擦除编码/Kubernetes。">
+      <outline text="§10.1 Hadoop 基础与生态 [2025串讲]" _note="[2025串讲 P.85]">
+        <outline text="目标：廉价商用硬件海量数据批处理，核心理念=【移动计算而非移动数据】"/>
+        <outline text="核心三件套：HDFS（存储）+ MapReduce（计算）+ YARN（资源调度）"/>
+        <outline text="周边生态：ZooKeeper（协调）/ Hive（数仓）/ HBase（NoSQL）/ Pig / Sqoop / Flume / Kafka / Spark"/>
+      </outline>
+      <outline text="§10.2 MapReduce 计算范型（必考大题） [2025串讲]">
+        <outline text="★★★ 完整 6 步数据流" _note="[2024回忆分析c(iii)] [样本分析3c] [复习题#76] [2025串讲 P.86]">
+          <outline text="1. InputSplit：切分输入文件，每个 Mapper Java 进程处理一个分片"/>
+          <outline text="2. Map：读取 (k1, v1) 输出中间 (k2, v2) 对（OutputCollector + Reporter）"/>
+          <outline text="3. Combine（可选）：Map 端本地预聚合，减少网络传输"/>
+          <outline text="4. Partition（默认 hash(key) mod R）：决定每条中间记录发往哪个 Reducer"/>
+          <outline text="5. Shuffle &amp; Sort：拉取合并并自动按 key 排序聚集成 (k2, [v2...])"/>
+          <outline text="6. Reduce：聚合同一 key 的值列表，输出最终 (k3, v3)"/>
+        </outline>
+        <outline text="★ MRv1 进程角色与 IPC 协议">
+          <outline text="JobClient ↔ JobSubmissionProtocol ↔ JobTracker"/>
+          <outline text="TaskTracker ↔ InterTrackerProtocol ↔ JobTracker"/>
+          <outline text="TaskTracker ↔ TaskUmbilicalProtocol ↔ Child"/>
+        </outline>
+        <outline text="★★★ MapReduce vs 一般 HPC 对比与容错" _note="[2024回忆分析c] [样本分析3] [复习题#77]">
+          <outline text="一般 HPC (MPI) 容错：主要依赖【检查点 (Checkpoint)】，而非冗余执行"/>
+          <outline text="MapReduce 容错：任务级【冗余重跑】（失败自动重试）"/>
+          <outline text="透明度优势：屏蔽并行化、容错、数据本地性优化、负载均衡；用户只写 Map/Reduce"/>
+          <outline text="慢任务处理（推测执行）：主动检测变慢任务，在另一节点启备份竞速，取先完成者并终止慢者"/>
+          <outline text="Map 任务过于复杂怎么办：细粒度拆分分片/任务并行化，或使用 Combiner / 多阶段 MR 流水线"/>
+        </outline>
+      </outline>
+      <outline text="§10.3 YARN 资源管理与调度 [2025串讲]">
+        <outline text="★★★ 四大核心组件" _note="[2025串讲 P.87]">
+          <outline text="ResourceManager (RM)：主守护进程 = Scheduler（纯调度，不监控重启）+ ApplicationsManager（启停/监控/重启 AM）"/>
+          <outline text="NodeManager (NM)：每从节点一个，监控资源与容器、发心跳、加载辅助服务（如 Shuffle）"/>
+          <outline text="ApplicationMaster (AM)：每应用一个，向 RM 申请 Container 并协调任务生命周期"/>
+          <outline text="Container：封装受限 CPU/内存资源的 Unix 进程 / Linux cgroup"/>
+        </outline>
+        <outline text="★★ 应用运行 4 步与调度器">
+          <outline text="运行：Client 提交 → RM 在 NM 启 AM → AM 向 RM 申更多 Container → AM 在 NM 启任务"/>
+          <outline text="FIFO 调度器：简单，但大作业会饿死小作业"/>
+          <outline text="Capacity 调度器：为小作业预留专用队列，降等待但降整体利用率"/>
+          <outline text="Fair 调度器：动态切分大作业资源给小作业，无须预留，资源效率高"/>
+          <outline text="延迟调度 (Delay Scheduling)：短暂等待心跳机会以提升数据本地性"/>
+          <outline text="DRF（主导资源公平性）：对多维资源（CPU/RAM）的主导份额执行 max-min 公平分配"/>
+        </outline>
+        <outline text="★★ YARN 高可用与重启恢复 [2025串讲]" _note="[2025串讲 P.88]">
+          <outline text="RM HA：Active-Standby 双活 + ZooKeeper ActiveStandbyElector 自动切换"/>
+          <outline text="RM / NM Restart：借助持久化 state-store 加载状态恢复，用户无需重交作业"/>
+        </outline>
+      </outline>
+      <outline text="§10.4 HDFS 分布式文件系统 [2025串讲]">
+        <outline text="★★ 架构与块设计原则" _note="[2025串讲 P.89]">
+          <outline text="Master-Slave（NameNode + DataNode），支持联邦多 NameNode 分管命名空间"/>
+          <outline text="默认块大小 【128MB】：减少元数据量、利于大文件顺序读写"/>
+          <outline text="默认 【3 副本】放置：本地 1 份 + 同机架另 1 节点 + 异机架 1 节点"/>
+          <outline text="Hadoop 3.0 纠删码 (EC)：省空间，但限制 append/hflush 且重构需跨网读"/>
+        </outline>
+        <outline text="★★★ NameNode 数据结构与 Secondary NN 5 步">
+          <outline text="FsImage：维护完整文件目录树与元数据；EditLog：记录增量变更日志"/>
+          <outline text="SNN 合并 5 步：请求切 edit.new → HTTP GET 拉取 → 内存合并 → POST 回传新 FsImage → 替换旧文件"/>
+        </outline>
+        <outline text="★★★ 容错与 NameNode HA [2025串讲]" _note="[2025串讲 P.90]">
+          <outline text="DataNode 失效：多副本 + 心跳 + Block Report 自动重建"/>
+          <outline text="数据完整性：每 512B 计算 CRC32 Checksum；校验失败自动切其他副本"/>
+          <outline text="NameNode HA：主备双 NN + 至少 3 个 JournalNode (Quorum 同步日志) + ZK 自动切换"/>
+          <outline text="隔离机制 (Fencing)：租约独占保证仅 1 个 NN 有 JournalNode 写权限，防止脑裂"/>
+        </outline>
+        <outline text="★ 读写流水线 (Pipeline)">
+          <outline text="写流程：create → NN 分配块 → DataStreamer 流式经 Pipeline 转发 → 反向收齐 ACK"/>
+          <outline text="写途中 DN 失效：关流水线 → 数据包回队列 → 剔除坏节点 → 重建流水线续写 → NN 补副本"/>
+        </outline>
+      </outline>
+      <outline text="§10.5 ZooKeeper 分布式协调服务 [2025串讲]">
+        <outline text="设计原则：优化读多写少（常 5 节点）；API 无阻塞 (wait-free)；客户端 FIFO、写线性一致；先写 WAL 日志再拍快照"/>
+        <outline text="★★★ 数据模型 znode / API / Watch" _note="[2025串讲 P.91]">
+          <outline text="树状全内存命名空间，znode 兼文件与目录（KB 级小数据）"/>
+          <outline text="6 大 API：create / delete / exists / getData / setData / getChildren"/>
+          <outline text="两种标志：EPHEMERAL（临时，随会话结束自动删）/ SEQUENTIAL（单调递增序号）"/>
+          <outline text="Watch 机制：一次性触发器，仅通知“发生变更”，需重新读取并注册"/>
+        </outline>
+        <outline text="★★ 四大经典协调模式">
+          <outline text="组成员管理：成员创建 EPHEMERAL 子节点，监听 getChildren"/>
+          <outline text="简单分布式锁：抢建同一 EPHEMERAL 锁节点（存在惊群效应 herd effect）"/>
+          <outline text="无惊群队列锁：建 SEQ|EPHE 子节点 → 最小者持锁 → 其他人只 Watch 比自己小的最大号"/>
+          <outline text="Leader 选举：抢建 leader 临时节点，失败者 Watch 该节点"/>
+        </outline>
+      </outline>
+      <outline text="★★ 考点补充：历年真题高频老考点 (NFS / GFS / 擦除编码 / K8s)">
+        <outline text="NFS 文件系统" _note="[样本选10 C] [复习题#68]">
+          <outline text="架构：基于 VFS（虚拟文件系统），远程访问模型；自动挂载且不允许嵌套挂载"/>
+          <outline text="v3 无状态（请求自包含，故障易恢复但加锁难）vs v4 有状态（支持文件锁/共享预约）"/>
+        </outline>
+        <outline text="GFS (Google File System)" _note="[复习题#69]">
+          <outline text="Master 仅内存存文件名→块映射（控/数据流分离）；Chunk 大小 64MB；主备流式复制"/>
+        </outline>
+        <outline text="文件共享语义 4 类：UNIX / 会话 (Session) / 不可变 / 事务语义" _note="[复习题#70,73]"/>
+        <outline text="P2P 高可用：多副本复制 vs 擦除编码 (m 数据块扩成 n 块，集齐 m 可重构，冗余因子 n/m)" _note="[复习题#72]"/>
+        <outline text="Kubernetes 核心模块（2019 简答题）" _note="[2019秋简3] [复习题#78]">
+          <outline text="Master 控制平面：kube-apiserver（统一入口）/ etcd（状态存储）/ kube-scheduler（调度）/ kube-controller-manager（控制器）"/>
+          <outline text="Worker Node：kubelet（Pod 生命周期代理）/ kube-proxy（Service ClusterIP 转发）/ Container Runtime"/>
+          <outline text="Service：为一组动态 Pod 提供稳定虚拟 IP 与负载均衡访问抽象"/>
+        </outline>
+      </outline>
+    </outline>
+  </body>
+</opml>

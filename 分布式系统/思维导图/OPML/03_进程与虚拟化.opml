@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>第3讲 进程与虚拟化</title>
+    <dateCreated>Sat, 19 Dec 2026 21:05:29 +0800</dateCreated>
+    <ownerName>分布式系统课程复习导图</ownerName>
+  </head>
+  <body>
+    <outline text="第3讲 进程与虚拟化 (Processes &amp; Virtualization)" _note="对应 PPT：Lec-03-Proc.pdf（51页）&#10;【复习定位】掌握多线程优势、三类虚拟化、有状态/无状态服务器、强弱代码迁移及虚拟机动静态迁移。">
+      <outline text="§3.1 进程与线程">
+        <outline text="★★ 概念与三类上下文">
+          <outline text="线程：最小的可执行指令流软件处理器"/>
+          <outline text="进程：包含多个线程的软件处理器（提供资源隔离上下文）"/>
+          <outline text="处理器上下文：栈指针、地址寄存器、程序计数器 (PC) 等"/>
+          <outline text="线程上下文：处理器上下文 + 线程状态等"/>
+          <outline text="进程上下文：线程上下文 + MMU 寄存器值 + TLB 等"/>
+        </outline>
+        <outline text="★★ 为何使用多线程而非多进程" _note="[复习题#16]">
+          <outline text="1. 避免不必要阻塞：一线程 I/O 阻塞时可切至同进程其他线程"/>
+          <outline text="2. 发挥并行性：多线程可在多核/多处理器上并行执行"/>
+          <outline text="3. 切换开销低：避免内核态进程上下文切换（不刷 TLB/页表）"/>
+          <outline text="4. 改善程序结构：用直观阻塞调用编写并发逻辑，代码更简洁"/>
+        </outline>
+        <outline text="★ 多线程客户端与 TLP">
+          <outline text="客户端（如 Web 浏览器）派生多线程分别拉取文本/图片隐藏网络延迟"/>
+          <outline text="线程级并行度 TLP = Σ i·c_i（典型 Web 浏览器约 1.5 ~ 2.5）"/>
+        </outline>
+        <outline text="★★ 三种服务器并发模型对比">
+          <outline text="多线程模型：并行；使用会阻塞的系统调用（易编程，需锁保护）"/>
+          <outline text="单线程进程模型：非并行；使用会阻塞的系统调用（最简单，吞吐低）"/>
+          <outline text="有限状态机 (FSM)：单线程并行处理并发连接；非阻塞系统调用（高性能、难编程）"/>
+        </outline>
+      </outline>
+      <outline text="§3.2 虚拟化 (Virtualization)">
+        <outline text="★ 作用与四层计算机接口">
+          <outline text="四大作用：应用适配（硬件快变）、环境多样性、可移植性与迁移、故障/攻击隔离"/>
+          <outline text="四层接口：特权指令集、通用指令集、系统调用接口、库函数接口"/>
+        </outline>
+        <outline text="★★★ 三类虚拟化技术 [2025串讲]" _note="[复习题#17] [2025串讲 P.14]">
+          <outline text="1. 进程虚拟机 (Process VM，如 JVM)：运行在 OS 之上的解释器，提供独立指令集"/>
+          <outline text="2. 原生虚拟机监控器 (Native VMM / Type-1)：直接位于硬件上，支持多种 Guest OS"/>
+          <outline text="3. 主机虚拟机监控器 (Hosted VMM / Type-2)：运行在 Host OS 上，借用其能力简化实现"/>
+        </outline>
+        <outline text="★ 指令虚拟化与“可虚拟化”条件">
+          <outline text="特权指令：用户模式下执行会触发系统陷入 (trap)"/>
+          <outline text="控制敏感指令：可能影响机器配置（如修改重定位寄存器/中断表）"/>
+          <outline text="行为敏感指令：执行效果依赖于当前上下文"/>
+          <outline text="可虚拟化充要条件：所有敏感指令都属于特权指令"/>
+        </outline>
+      </outline>
+      <outline text="§3.3 客户-服务器 (Client-Server)">
+        <outline text="★ 客户端与透明性实现">
+          <outline text="X Window System：经典网络化图形界面，网络透明、模块化"/>
+          <outline text="客户端存根可实现：访问、位置/迁移、副本、故障透明性"/>
+        </outline>
+        <outline text="★★ 迭代 vs 并发服务器 [2025串讲]" _note="[2025串讲 P.21]">
+          <outline text="迭代服务器 (Iterative)">
+            <outline text="机制：单进程按顺序逐个处理请求"/>
+            <outline text="优点：编程简单、无并发访问冲突（适合短请求）"/>
+            <outline text="缺点：长请求会阻塞后续所有客户端"/>
+          </outline>
+          <outline text="并发服务器 (Concurrent)">
+            <outline text="机制：为每个请求派生子进程/线程并发处理"/>
+            <outline text="优点：响应快、不阻塞"/>
+            <outline text="缺点：需处理共享数据并发同步问题"/>
+          </outline>
+        </outline>
+        <outline text="★★★ 有状态 vs 无状态服务器 [2025串讲]" _note="[复习题#18] [样本选10] [2025串讲 P.21]">
+          <outline text="有状态 (Stateful，load on server)">
+            <outline text="机制：服务器保存客户端状态（记住做过什么）"/>
+            <outline text="优点：减少每次请求的通信数据量"/>
+            <outline text="缺点：消息丢失易致状态错位，容错与恢复复杂"/>
+          </outline>
+          <outline text="无状态 (Stateless，load on client，如 RESTful/NFSv3)">
+            <outline text="机制：不保存客户端状态，每个请求自包含完整信息"/>
+            <outline text="优点：灵活、易扩展、容错性好"/>
+            <outline text="缺点：单次请求报文较长（开销大）"/>
+          </outline>
+        </outline>
+        <outline text="★★ 服务器发现与中断机制 [2025串讲]" _note="[2025串讲 P.22]">
+          <outline text="静态分配：约定固定知名端口（如 HTTP 80）"/>
+          <outline text="目录服务器 (Daemon)：类似通讯录查表绑定"/>
+          <outline text="超级服务器 (Superserver)：统一监听并按需派生子服务"/>
+          <outline text="服务器中断：强行关闭客户端未必有效 → 采用带外数据 (out-of-band data) / TCP urgent data + 信号"/>
+        </outline>
+        <outline text="★ 对象服务器与 Apache Web Server">
+          <outline text="对象服务器三层：Adapter（定位/激活）→ Skeleton（反序列化）→ Servant（业务逻辑）"/>
+          <outline text="线程策略：单线程 / 每对象一线程（自动串行）/ 每次调用一线程 / 线程池"/>
+          <outline text="Apache：APR 可移植运行时 + Hook 钩子分阶段动态加载模块"/>
+        </outline>
+        <outline text="★★ 服务器集群与请求分发 [2025串讲]" _note="[2025串讲 P.23]">
+          <outline text="TCP handoff：交换机转发请求，需要 IP 转发与 IP 重写"/>
+          <outline text="局域网分发策略：传输层（轮询/端口/负载）vs 请求内容 vs 混合策略（Distributor→Dispatcher）"/>
+          <outline text="广域网分发策略：DNS 轮询（经代理易失局部性）、HTTP 重定向、专用调度"/>
+        </outline>
+      </outline>
+      <outline text="§3.4 代码迁移与虚拟机迁移 [2025串讲]">
+        <outline text="★★ 迁移三大目的" _note="[2019秋简2]">
+          <outline text="负载均衡 / 性能优化：高负载迁往低负载，或汇聚节省资源"/>
+          <outline text="减少通信开销：将计算移动到数据所在端（端边云协同）"/>
+          <outline text="动态配置：按需安装协议/运行时库"/>
+        </outline>
+        <outline text="★★★ 代码迁移三段模型与分类" _note="[2019秋简2] [复习题#19] [2025串讲 P.24]">
+          <outline text="三段组成：代码段 (Code)、资源段 (Resource)、执行段 (Execution：数据/栈/状态)"/>
+          <outline text="弱迁移 (Weak mobility)：仅迁代码段（+少量初始化数据），从固定入口重启（如 JSP）"/>
+          <outline text="强迁移 (Strong mobility)：同时迁代码段+执行段，从中断处恢复执行（如进程/VM 迁移）"/>
+          <outline text="发起方向：发送方发起 (sender-initiated，如上传) vs 接收方发起 (receiver-initiated，如下载)"/>
+          <outline text="真题易错：虚拟化迁移属于【强迁移】！"/>
+        </outline>
+        <outline text="★★ 局部资源引用处理">
+          <outline text="按标识绑定 / 按值绑定 / 按类型绑定"/>
+          <outline text="处理动作：解除绑定 / 重绑定到目标端同类资源 / 随代码一起迁移"/>
+        </outline>
+        <outline text="★★ 异构系统与虚拟机迁移" _note="[复习题#20]">
+          <outline text="异构难题：上下文依赖硬件/OS/运行时 → 用虚拟机屏蔽平台差异"/>
+          <outline text="进程级 VM 迁移：字节码（Java）或脚本解释执行"/>
+          <outline text="系统级 VM 静态迁移：停机 → 复制全部内存 → 目标机重启（停机久）"/>
+          <outline text="系统级 VM 动态迁移 (Live Migration)：预拷贝内存+循环重传脏页，或按需拉取页面"/>
+          <outline text="性能限制：完整迁移常耗时数十秒，切换期仍有数秒不可用"/>
+        </outline>
+      </outline>
+    </outline>
+  </body>
+</opml>

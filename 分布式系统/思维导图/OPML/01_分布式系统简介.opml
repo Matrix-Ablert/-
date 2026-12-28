@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>第1讲 分布式系统简介</title>
+    <dateCreated>Sat, 19 Dec 2026 21:05:29 +0800</dateCreated>
+    <ownerName>分布式系统课程复习导图</ownerName>
+  </head>
+  <body>
+    <outline text="第1讲 分布式系统简介 (DS Intro)" _note="对应 PPT：Lec-01-DSIntro-new.pdf（47页）&#10;【复习定位】概念基石章；高频简答：可扩展性（3维度+3技术）；常考概念：透明性8类、开放性、策略vs机制、集群vs网格vs云计算。">
+      <outline text="§1.1 分布式系统简介">
+        <outline text="★★★ 经典定义 [2025串讲]" _note="[复习题#1] [2025串讲 P.4]">
+          <outline text="常规定义：若干独立自主计算机的集合，对用户像单个耦合系统"/>
+          <outline text="核心特征：物理分布、逻辑集中；个体独立、整体统一"/>
+          <outline text="Lamport 定义：你甚至不知道它存在的计算机失效，会导致你自己的计算机不可用"/>
+        </outline>
+        <outline text="★★★ 六大典型特征 [2025串讲]" _note="[样本选1 D] 分布式系统的网络拓扑结构是不变的（错误）。">
+          <outline text="构成组件被所有用户共享"/>
+          <outline text="系统资源可能不允许访问（权限/隔离）"/>
+          <outline text="软件运行在多个计算单元甚至节点上"/>
+          <outline text="允许多点控制（无单一全局控制中心）"/>
+          <outline text="允许多点失效（局部失效 Failure locality）"/>
+          <outline text="没有全局时钟 / 无完整全局信息（仅靠本地信息决策）"/>
+          <outline text="真题易错：网络拓扑结构是动态变化的，不是固定不变的"/>
+        </outline>
+        <outline text="★ 典型系统形态演进" _note="[样本选1 C] 分布式系统与并行系统既有区别又有联系。">
+          <outline text="多处理器 (Multiprocessor)：共享物理内存，编程简单但核数扩展受限"/>
+          <outline text="分布式共享内存 (DSM)：多机虚拟共享内存，性能难达多处理器，现少用"/>
+          <outline text="多计算机 (Multicomputer)：消息传递，扩展性强"/>
+          <outline text="分布式计算 vs 并行计算：既有区别又有联系，无严格确定界限"/>
+          <outline text="典型实例：GPU 超节点集群、大模型训练/服务框架、云边物联网、OceanBase、比特币区块链"/>
+        </outline>
+        <outline text="★ Enslow 三维分类模型">
+          <outline text="控制维度 (Control)：Master-slave / 自主事务型 / 全分布式协作"/>
+          <outline text="硬件维度 (Hardware)：同构 vs 异构；专用 vs 通用"/>
+          <outline text="数据维度 (Data)：本地数据本地目录 / 部分复制主目录 / 全复制"/>
+        </outline>
+      </outline>
+      <outline text="§1.1.2 分布式系统四大目标 [2025串讲]">
+        <outline text="★★ 目标1：资源访问 (Resource Access)" _note="[2025串讲 P.6]">
+          <outline text="对象：文件、数据、算力、外设等"/>
+          <outline text="目标：让用户方便、普适、随时随地共享访问"/>
+        </outline>
+        <outline text="★★★ 目标2：透明性 (Transparency) [2025串讲]" _note="[复习题#2] [2025串讲 P.7]">
+          <outline text="核心思想：向用户和应用隐藏分布式系统的“分布性”"/>
+          <outline text="8 类透明性清单（必背）" _note="[复习题#2] 区分重点：迁移=空闲/静态移动；重定位=使用中动态移动。">
+            <outline text="1. 访问 (Access)：隐藏数据表示形式与访问方式差异"/>
+            <outline text="2. 位置 (Location)：隐藏资源所处的物理/网络位置"/>
+            <outline text="3. 迁移 (Migration)：隐藏资源是否移动到另一位置（静态/静止时）"/>
+            <outline text="4. 重定位 (Relocation)：隐藏资源在【使用过程中】是否移动"/>
+            <outline text="5. 复制 (Replication)：隐藏资源是否存在多个副本"/>
+            <outline text="6. 并发 (Concurrency)：隐藏资源是否被相互竞争的用户共享"/>
+            <outline text="7. 故障 (Failure)：隐藏资源的故障发生与恢复过程"/>
+            <outline text="8. 持久化 (Persistence)：隐藏数据在主存还是磁盘中"/>
+          </outline>
+          <outline text="★★ 透明性的局限与权衡">
+            <outline text="完全透明难以实现：网络与节点失效难区分（宕机 vs 变慢）"/>
+            <outline text="完全透明难以实现：无法确定失效前最后执行了哪一步"/>
+            <outline text="性能代价：容错与副本一致性机制需要额外时间与通信开销"/>
+            <outline text="不透明有时有益：及时暴露性能瓶颈与故障，便于排查"/>
+            <outline text="不透明有时有益：支持基于位置的服务 (LBS) 与用户参与容错"/>
+          </outline>
+        </outline>
+        <outline text="★★ 目标3：开放性 (Openness) [2025串讲]" _note="[复习题#3] [2025串讲 P.8]">
+          <outline text="定义：按标准化准则（语法与语义）提供服务"/>
+          <outline text="四项具体要求">
+            <outline text="良好定义的接口 (Well-defined interfaces)"/>
+            <outline text="良好的互操作性 (Interoperability)"/>
+            <outline text="支持可移植性 (Portability)"/>
+            <outline text="易于扩展 (Extensibility)"/>
+          </outline>
+          <outline text="★★ 策略 (Policy) 与机制 (Mechanism) 分离" _note="[复习题#3] 策略与机制分离是实现开放性的关键手段。">
+            <outline text="区别：策略决定“做什么”，机制提供“怎么做”（分离可提升灵活性）"/>
+            <outline text="策略示例1：为客户端缓冲数据设置何种一致性级别"/>
+            <outline text="机制示例1：允许动态设定缓冲策略"/>
+            <outline text="策略示例2：允许下载的程序执行什么操作"/>
+            <outline text="机制示例2：支持为移动代码设置不同信任级别"/>
+            <outline text="策略示例3：带宽波动时如何调整 QoS 需求"/>
+            <outline text="机制示例3：为每个数据流提供可调 QoS 参数"/>
+            <outline text="策略示例4：通信安全水平设多高 / 机制：提供多种加密算法"/>
+          </outline>
+        </outline>
+        <outline text="★★★ 目标4：可扩展性 (Scalability) [2025串讲]" _note="【超高频简答】[2024回忆简a] [2019秋简1] [样本简1] [复习题#4] [2025串讲 P.9]">
+          <outline text="★★★ 三个维度（高频必背）">
+            <outline text="1. 规模可扩展性 (Size)：易增加更多用户与资源（最基本最常用）">
+              <outline text="本质：计算(CPU/MEM)、存储(容量/IO)、网络(带宽/延迟)处理能力"/>
+              <outline text="理论基础：M/M/1 排队论模型（到达率 λ、服务率 μ）"/>
+            </outline>
+            <outline text="2. 地理可扩展性 (Geography)：应对广域远距离用户与资源">
+              <outline text="LAN 不能直接扩到 WAN 原因1：广域延迟高（同步交互受限）"/>
+              <outline text="LAN 不能直接扩到 WAN 原因2：WAN 连接常不可靠（流媒体易断）"/>
+              <outline text="LAN 不能直接扩到 WAN 原因3：缺乏广播/多点通信协议"/>
+            </outline>
+            <outline text="3. 管理可扩展性 (Administrative)：跨越独立管理域协同">
+              <outline text="难点：使用方法、管理规则与安全策略冲突"/>
+              <outline text="场景：远程控制 IoT 设备、多数据中心跨域协作"/>
+            </outline>
+          </outline>
+          <outline text="★★★ 三大实现技术（高频必背）">
+            <outline text="1. 隐藏通信延迟 (Hiding communication latency)">
+              <outline text="将等待远程响应的时间与其他本地计算重叠"/>
+              <outline text="方法：异步通信、分离的响应信息处理器"/>
+              <outline text="方法：将计算从服务器移到客户端（如 JSP/前端校验）"/>
+            </outline>
+            <outline text="2. 分布技术 (Distributing components)">
+              <outline text="把大型组件/数据划分为更小部分分散到多机"/>
+              <outline text="例子：DNS 命名空间划分为多层 zone"/>
+            </outline>
+            <outline text="3. 复制技术 (Replicating components)">
+              <outline text="在多台机器创建服务副本与数据缓存"/>
+              <outline text="优点：降低延迟、分担负载、提高可用性"/>
+              <outline text="关键难点：副本一致性维护开销"/>
+            </outline>
+          </outline>
+        </outline>
+      </outline>
+      <outline text="§1.2 分布式系统分类 [2025串讲]">
+        <outline text="★★ 分布式计算系统 (HPC)" _note="[复习题#5-6] 集群(同构/LAN/单管理) vs 网格(异构/WAN/多组织)。">
+          <outline text="集群系统 (Cluster Computing)">
+            <outline text="互联：通过高速 LAN 局域网连接"/>
+            <outline text="节点：同构（相同 OS、相近硬件配置）"/>
+            <outline text="管理：单个集中管理节点，单一管理域"/>
+          </outline>
+          <outline text="网格计算 (Grid Computing)">
+            <outline text="互联：跨地域广域网 WAN"/>
+            <outline text="节点：异构（不同硬件/OS）"/>
+            <outline text="管理：涉及多个独立组织与管理域"/>
+          </outline>
+          <outline text="云计算 (Cloud Computing)">
+            <outline text="模式：服务化计算，弹性按需分配（Provisioning/Monitoring Manager）"/>
+            <outline text="三层服务：IaaS（基础设施）/ PaaS（平台）/ SaaS（软件）"/>
+            <outline text="真题辨析：是否适用所有企业？否！" _note="[复习题#6]">
+              <outline text="制约因素1：核心数据隐私、安全与行业合规要求"/>
+              <outline text="制约因素2：对公网带宽与云厂商锁定风险的依赖"/>
+              <outline text="制约因素3：遗留系统改造成本与长期租赁总成本权衡"/>
+            </outline>
+          </outline>
+        </outline>
+        <outline text="★ 分布式信息系统 (DIS)">
+          <outline text="事务处理系统 (TPS)：通过 TP Monitor (TPM) 协调多资源事务"/>
+          <outline text="企业应用集成 (EAI) 四种方式">
+            <outline text="文件传输：实现简单但不灵活，需约定格式与更新通知"/>
+            <outline text="共享数据库：较灵活，但需统一模式且易成中心瓶颈"/>
+            <outline text="远程过程调用 (RPC)：适合执行序列行为，但要求双方同时在线"/>
+            <outline text="消息传递 (MOM)：允许调用方与被调方在时间和空间上解耦"/>
+          </outline>
+        </outline>
+        <outline text="★ 分布式普适系统 (Pervasive / IoT)">
+          <outline text="普适计算：分布式、隐蔽交互、上下文感知、自主性、智能"/>
+          <outline text="移动计算：设备位置动态变化、服务发现难、无稳定路由（机会路由）"/>
+          <outline text="无线传感器网络：节点海量、内存/算力/能耗极低，从感知向智能控制演进"/>
+        </outline>
+      </outline>
+    </outline>
+  </body>
+</opml>

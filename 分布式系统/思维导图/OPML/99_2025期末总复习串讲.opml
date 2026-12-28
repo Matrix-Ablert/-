@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>2025 期末总复习串讲</title>
+    <dateCreated>Sat, 19 Dec 2026 21:06:51 +0800</dateCreated>
+    <ownerName>分布式系统课程复习导图</ownerName>
+  </head>
+  <body>
+    <outline text="2025 期末总复习串讲（官方重点 + 答题模板）" _note="对应 PPT：FinalReview-2025.pdf（96页）&#10;【考前冲刺专用】完整覆盖官方串讲三大板块，并附六大高频分析计算大题的标准作答模板。">
+      <outline text="Part I 基本概念 (P.3–18)">
+        <outline text="★★★ 定义与四大目标 [P.4–9]">
+          <outline text="常规定义 + Lamport 定义；物理分布、逻辑集中"/>
+          <outline text="资源访问 / 透明性（8 类及局限） / 开放性（策略与机制） / 可扩展性（3 维度 + 3 技术）"/>
+        </outline>
+        <outline text="★★ 系统分类与体系结构 [P.10–12]">
+          <outline text="计算(Cluster/Grid/Cloud) / 信息(TPS/EAI) / 普适(Ubiquitous/Mobile/WSN)"/>
+          <outline text="样式：Layered / Object / Event(Pub-Sub) / Resource(REST) / Data-shared"/>
+          <outline text="部署：Centralized / Decentralized(P2P) / Hybrid"/>
+        </outline>
+        <outline text="★★ 通信中间件与虚拟化 [P.13–14]">
+          <outline text="中间件：应用协议/编解包/命名/复制缓存"/>
+          <outline text="虚拟化：Process VM / Native VMM / Hosted VMM"/>
+        </outline>
+        <outline text="★★★ 命名 / 因果 / 容错模型 [P.15–18]">
+          <outline text="名称、实体、访问点、地址；Location independent"/>
+          <outline text="Happens-before (P1/P2/传递) + 并发；核心是“排序”"/>
+          <outline text="Dependability + 5 类失效模型（重点 Byzantine）"/>
+        </outline>
+      </outline>
+      <outline text="Part II 基本技术 (P.19–83)">
+        <outline text="★★ 客户端/服务器与代码迁移 [P.20–24]">
+          <outline text="Iterative vs Concurrent；Stateful vs Stateless (RESTful)"/>
+          <outline text="Server Discovery (daemon/superserver)；TCP handoff；强/弱迁移 4 样式"/>
+        </outline>
+        <outline text="★★★ 进程间通信 IPC [P.25–34]">
+          <outline text="RPC 10 步 + 绑定 + Async/Deferred Async RPC"/>
+          <outline text="Socket/ZeroMQ/MPI (瞬态) vs MQ (持久+队列寻址/路由)"/>
+          <outline text="Overlay 多播 3 指标 (Link stress / Stretch / Tree cost) + Gossip"/>
+        </outline>
+        <outline text="★★★ 命名系统 [P.35–40]">
+          <outline text="无结构：广播/转发指针/宿主机/Chord DHT/分层定位树"/>
+          <outline text="结构化：命名图/闭包/三层命名空间/迭代 vs 递归"/>
+          <outline text="基于属性：目录服务 / LDAP"/>
+        </outline>
+        <outline text="★★★ 协同与同步 [P.41–52]">
+          <outline text="NTP/Cristian/Berkeley + 禁止回调时间"/>
+          <outline text="Lamport 时钟 / 向量时钟 / 全序 vs 因果多播"/>
+          <outline text="互斥：R&amp;A / 令牌环 / 4 算法比较表；选举：Bully / Ring / 无线"/>
+        </outline>
+        <outline text="★★★ 副本与一致性 [P.53–66]">
+          <outline text="副本类型/Push vs Pull；CAP 定理"/>
+          <outline text="数据为中心（连续/顺序/因果/组操作）vs 客户为中心（4 模型）"/>
+          <outline text="协议：连续偏差限定 / 主备(远程写/本地写) / 主动复制 / Quorum / 读写集检查"/>
+        </outline>
+        <outline text="★★★ 容错与共识 [P.67–83]">
+          <outline text="K-容错组（K+1 vs 2K+1）；FLP 与协议分类谱"/>
+          <outline text="Paxos / Raft (Log Matching) / BFT (3f+1) / PBFT (3 阶段)"/>
+          <outline text="可靠 RPC（Exactly-once 不可能）；2PC / 3PC；检查点恢复线（协调 vs 独立）+ 消息日志"/>
+        </outline>
+      </outline>
+      <outline text="Part III 系统实例 (P.84–95)">
+        <outline text="★★★ Hadoop 生态 [P.85–91]">
+          <outline text="MapReduce 流程与容错；YARN 4 组件与 HA"/>
+          <outline text="HDFS 架构与 HA (ZK + JournalNode + Fencing)；ZooKeeper (znode/WAL/Watch)"/>
+        </outline>
+        <outline text="★★ 区块链系统 [P.92–95]">
+          <outline text="比特币 80B 区块头 + 哈希链；六层架构；PoW + mempool"/>
+          <outline text="四大高扩展：Sharding / 链下与侧链 / 可扩展共识 / DAG"/>
+        </outline>
+      </outline>
+      <outline text="★★★ 六大高频计算/分析大题标准作答模板">
+        <outline text="1. 物理时钟同步计算（10分）">
+          <outline text="写明 T1/T2/T3/T4 → 算 RTT 与偏移 θ → 明确“快/慢了多少秒”"/>
+          <outline text="答出“不能往回调，应调慢中断频率/步长”；无 UTC 答“Berkeley 算法及流程”"/>
+        </outline>
+        <outline text="2. 逻辑/向量时钟与恢复线（10分）">
+          <outline text="Happens-before：沿进程线+消息箭线反向 DFS 找全集（防漏传递性）"/>
+          <outline text="逐事件标 Lamport 值与向量值 → 用“是否可比”判因果/并发 → 区分全序 vs 因果多播"/>
+          <outline text="恢复线：逐条检查跨线消息，只要有一条“收在左、发在右”即非法"/>
+        </outline>
+        <outline text="3. 一致性模型判定与排序（10分）">
+          <outline text="背出强弱链：顺序 &gt; 因果 &gt; 单调读（&gt; 最终）"/>
+          <outline text="判顺序看“所有读进程是否同序”；判因果看“有因果写是否同序”；判单调读/读写一致看单进程序列并改 | 为 ;"/>
+        </outline>
+        <outline text="4. Chord DHT 与指状表（10分）">
+          <outline text="写哈希环空间 2^m 与 succ(k) → 按表算 FT_p[i]=succ((p+2^{i-1}) mod 2^m)"/>
+          <outline text="逐跳写出最大前驱转发路径直到落入 (prev, succ] → 答去中心化优点与典型应用"/>
+        </outline>
+        <outline text="5. 2PC 或 Paxos（10分）">
+          <outline text="2PC：写两阶段消息 + 分参与者(INIT/ABORT/COMMIT/READY)与协调者(WAIT/已决策)列恢复动作"/>
+          <outline text="Paxos：列 3 角色 → 画 Prepare/Promise 与 Accept/Accepted/Learn → 用多数派交集证 Safety、用交替Prepare 解释活锁"/>
+        </outline>
+        <outline text="6. MapReduce 与 HPC 对比（10分）">
+          <outline text="HPC 容错=Checkpoint；MR 容错=任务冗余重跑 + 透明优势"/>
+          <outline text="画/写 Map → Combine → Partition/Shuffle/Sort → Reduce；慢任务=推测执行"/>
+        </outline>
+      </outline>
+    </outline>
+  </body>
+</opml>

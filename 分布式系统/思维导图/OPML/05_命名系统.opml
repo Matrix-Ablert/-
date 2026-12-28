@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>第5讲 命名系统</title>
+    <dateCreated>Sat, 19 Dec 2026 21:06:12 +0800</dateCreated>
+    <ownerName>分布式系统课程复习导图</ownerName>
+  </head>
+  <body>
+    <outline text="第5讲 命名系统 (Naming Systems)" _note="对应 PPT：Lec-05-Naming.pdf（48页）&#10;【复习定位】超级高频章！Chord DHT 环与指状表几乎年年 10 分大题；命名空间三层与 DNS 迭代/递归常考选择。">
+      <outline text="§5.1 基本概念 [2025串讲]">
+        <outline text="★★ 四大基础概念" _note="[2025串讲 P.15]">
+          <outline text="名称 (Name)：用于标识实体的字符串"/>
+          <outline text="实体 (Entity)：系统中的任意事物（主机、用户、文件、消息等）"/>
+          <outline text="访问点 (Access point)：访问实体的入口/途径（一种特殊实体）"/>
+          <outline text="地址 (Address)：实体访问点的名称（与位置无关地解耦名称与位置）"/>
+        </outline>
+        <outline text="★★ 标识符 (Identifier) 三大唯一性性质">
+          <outline text="1. 一个标识符至多引用一个实体"/>
+          <outline text="2. 每个实体最多由一个标识符引用"/>
+          <outline text="3. 一个标识符始终引用同一个实体（不可复用）"/>
+          <outline text="命名 = 绑定名称与地址；解析 = 将名称/标识符映射为地址"/>
+        </outline>
+      </outline>
+      <outline text="§5.2 无结构命名 (Flat / Unstructured) [2025串讲]">
+        <outline text="特点：纯标识符（常为随机串），完全不含位置信息；核心问题=如何解析"/>
+        <outline text="★ 简单解析方案">
+          <outline text="广播 / 多播（如 ARP 查 IP→MAC）：仅限 LAN，浪费非目标节点资源"/>
+          <outline text="转发指针（如 SSP 存根-接枝对）：适合移动实体，但长链脆弱、地理扩展差"/>
+          <outline text="基于宿主机（如移动 IP）：单层转发指针；缺点=宿主机需伴随终生、有地理绕路问题"/>
+        </outline>
+        <outline text="★★★ Chord DHT 分布式哈希表（必考大题） [2025串讲]" _note="【六大必考大题之一】[2019秋分析6] [样本分析6] [2024回忆分析f] [2025串讲 P.37]">
+          <outline text="环形空间与数据归属">
+            <outline text="ID 生成：用一致性哈希（如 SHA-1）映射到 m 位环 [0, 2^m - 1]"/>
+            <outline text="归属规则：键 k 存储在 id ≥ k 的最小节点 succ(k)（环回至最小节点）"/>
+          </outline>
+          <outline text="指状表 (Finger Table) 公式">
+            <outline text="公式：FT_p[i] = succ((p + 2^{i-1}) mod 2^m)，其中 i = 1, 2, ..., m"/>
+            <outline text="含义：第 i 项指向顺时针距 p 至少 2^{i-1} 的首个节点（跳跃捷径）"/>
+            <outline text="查询规则：若 p &lt; k ≤ FT_p[1] 直接交给后继；否则找最大 FT_p[j] ≤ k 转发"/>
+            <outline text="复杂度：每次跳距至少减半，查找耗时 O(log N)"/>
+          </outline>
+          <outline text="真题算例复核：m=5 (环0~31), 节点 {4,17,20,28,30}, 插入 k=29" _note="[样本分析6] 已编程二次复核！[2019秋分析6] [2024回忆分析f] 同样题型。">
+            <outline text="节点 4 指状表：[+1→17, +2→17, +4→17, +8→17, +16→20]"/>
+            <outline text="节点 17 指状表：[+1→20, +2→20, +4→28, +8→28, +16→4]"/>
+            <outline text="节点 20 指状表：[+1→28, +2→28, +4→28, +8→28, +16→4]"/>
+            <outline text="节点 28 指状表：[+1→30, +2→30, +4→4, +8→4, +16→17]"/>
+            <outline text="节点 30 指状表：[+1→4, +2→4, +4→4, +8→17, +16→17]"/>
+            <outline text="路由路径：4 查表选 f[5]=20 → 20 选 28 → 28 查后继 f[1]=30 ⇒ 存入节点 30"/>
+          </outline>
+          <outline text="节点加入/退出、对比与优化" _note="[2019秋分析6(4)] [复习题#11,25]">
+            <outline text="加入/退出：新节点按 succ 找到后继、迁移归属键，并周期性更新相关指状表"/>
+            <outline text="与集中式 NFS 对比优点：去中心化无单点故障、高扩展、强容错、负载均衡"/>
+            <outline text="负载均衡优化：引入虚拟节点 (Virtual nodes)"/>
+            <outline text="物理拓扑不匹配优化：拓扑感知 ID / 邻近路由优化（多后继）/ 邻节点选择"/>
+            <outline text="典型应用：去中心化分布式文件系统、P2P 存储、分布式参数服务器"/>
+            <outline text="其他常见 DHT：CAN、Pastry"/>
+          </outline>
+        </outline>
+        <outline text="★★ 分层定位树 (Hierarchical Location) [2025串讲]" _note="[复习题#26] [2025串讲 P.38]">
+          <outline text="树结构：叶节点存实体真实地址；中间节点存指向子域的指针（有副本则多指针）"/>
+          <outline text="查找流程：从请求方叶节点向上找 → 遇首个知晓目标的节点 → 向下追踪至叶节点"/>
+          <outline text="插入副本：请求向上转发到首个知晓实体的节点，沿途建立指向新副本的指针链"/>
+        </outline>
+      </outline>
+      <outline text="§5.3 结构化命名 (Structured Naming) [2025串讲]">
+        <outline text="★★ 命名图、闭包、硬软链接与挂载" _note="[复习题#27-29]">
+          <outline text="命名图 (Naming graph)：叶节点=实体，目录节点=存带标签边"/>
+          <outline text="闭包机制 (Closure)：知道从何处/如何启动名称解析（如 DNS/本地根/电话/IP）"/>
+          <outline text="硬链接 (Hard link)：路径直接指向目标节点实体（按名沿路径查）"/>
+          <outline text="软链接 (Soft link)：叶节点存储另一绝对路径名，需先读内容再二次解析"/>
+          <outline text="挂接点 (Mounting point)：当前命名空间中存储外部节点 ID 的目录节点"/>
+          <outline text="挂载点 (Mount point)：外部命名空间中被接入的“根”目录节点（如 NFS 挂载）"/>
+        </outline>
+        <outline text="★★★ 经典三层命名空间架构（选择高频） [2025串讲]" _note="[样本选4 D] [复习题#30] [2025串讲 P.39]">
+          <outline text="1. 全局层 (Global)：极稳定、变化少 → 缓存效果好、高可用/高吞吐、复制部署"/>
+          <outline text="2. 行政层 (Administrational)：单组织管理 → 可用性要求最高、更新响应较快"/>
+          <outline text="3. 管理层 (Managerial)：本地主机/文件、变化频 → 缓存效果差、响应速度要求高"/>
+          <outline text="真题易错：正确名称是【全局层、行政层、管理层】（不是静态层/局部层/外部层）"/>
+        </outline>
+        <outline text="★★★ 迭代 vs 递归名称解析 [2025串讲]" _note="[样本选4 D] [复习题#31] [2025串讲 P.39]">
+          <outline text="迭代式 (Iterative)：每层服务器仅返回下一跳地址，由客户端自己逐级请求"/>
+          <outline text="递归式 (Recursive)：服务器替客户端向下一跳查询并最终逐级回传结果"/>
+          <outline text="递归式两大优点：服务器端缓存命中率更高；服务器间广域通信开销更低"/>
+        </outline>
+      </outline>
+      <outline text="§5.4 基于属性的命名 (目录服务) [2025串讲]">
+        <outline text="★ 概念与 RDF 三元组">
+          <outline text="按 &lt;属性, 值&gt; 条件查找实体，难点=匹配比对计算代价高"/>
+          <outline text="规范化表示：RDF（如 &lt;Person, name, Alice&gt;）；小规模可集中式存储保证完备搜索"/>
+        </outline>
+        <outline text="★ LDAP 层次化分布式目录服务">
+          <outline text="核心角色：DSA（存 DIT 树分区的服务器）与 DUA（客户端代理）"/>
+          <outline text="与 DNS 区别：支持复杂属性条件搜索，如 search('(C=NL)(O=VU)(OU=*)(CN=Main)')"/>
+          <outline text="扩展：LDAP Forest（如微软 Active Directory）+ 与 DNS 结合定位根"/>
+        </outline>
+        <outline text="★ 去中心化目录服务（P2P 属性查询）">
+          <outline text="方案1：分布式索引服务器（按属性建独立 server，客户端对结果求交集）"/>
+          <outline text="方案2：空间填充曲线（Hilbert 曲线将 N 维属性映射到 1 维，保留局部性后交 Chord）"/>
+        </outline>
+      </outline>
+    </outline>
+  </body>
+</opml>
